@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Queue\CallQueuedClosure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
@@ -18,7 +19,7 @@ it('stores cache entries in redis', function () {
 it('pushes jobs to a redis queue', function () {
     $queue = 'env-test-'.Str::uuid();
 
-    Queue::connection('redis')->pushRaw('{"job":"noop"}', $queue);
+    Queue::connection('redis')->pushOn($queue, CallQueuedClosure::create(function () {}));
 
     expect(Redis::llen("queues:{$queue}"))->toBe(1);
 
