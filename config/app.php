@@ -17,6 +17,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | Semantic version of the application. It is bumped automatically by
+    | release-please when a release pull request is merged into main.
+    |
+    */
+
+    'version' => '0.0.0', // x-release-please-version
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |
