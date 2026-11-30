@@ -56,6 +56,10 @@ it('runs tests against postgres 17 and redis 7', function () {
 
     expect($services['postgres']['image'])->toBe('postgres:17-bookworm')
         ->and($services['redis']['image'])->toStartWith('redis:7');
+
+    // .env.example points at Sail hosts, so the job must override them.
+    expect(testsWorkflow()['jobs']['tests']['env'] ?? [])
+        ->toMatchArray(['DB_HOST' => '127.0.0.1', 'REDIS_HOST' => '127.0.0.1']);
 });
 
 it('runs the sail smoke check only when the environment changes', function () {
