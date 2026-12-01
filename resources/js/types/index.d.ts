@@ -10,4 +10,8 @@ export type Translations = {
 /**
  * Props shared with every admin page.
  */
-export type SharedProps = Record<string, never>;
+export type SharedProps = {
+    app: {
+        version: string;
+    };
+};
