@@ -42,6 +42,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'locale' => app()->getLocale(),
             'locales' => config('app.locales'),
+            'flash' => fn (): ?array => $request->session()->get('flash'),
         ];
     }
 }

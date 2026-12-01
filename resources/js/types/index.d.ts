@@ -13,6 +13,14 @@ export type Translations = {
 };
 
 /**
+ * A one-time message about the result of the previous action.
+ */
+export type FlashMessage = {
+    type: 'success' | 'error';
+    message: string;
+};
+
+/**
  * Props shared with every admin page.
  */
 export type SharedProps = {
@@ -21,4 +29,5 @@ export type SharedProps = {
     };
     locale: Locale;
     locales: Locale[];
+    flash: FlashMessage | null;
 };
