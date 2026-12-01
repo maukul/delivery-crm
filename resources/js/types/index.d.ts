@@ -1,0 +1,13 @@
+/**
+ * A translatable value: Ukrainian is required, other locales are optional.
+ */
+export type Translations = {
+    uk: string;
+    ru?: string;
+    en?: string;
+};
+
+/**
+ * Props shared with every admin page.
+ */
+export type SharedProps = Record<string, never>;
