@@ -1,4 +1,9 @@
 /**
+ * A supported interface and content locale.
+ */
+export type Locale = 'uk' | 'ru' | 'en';
+
+/**
  * A translatable value: Ukrainian is required, other locales are optional.
  */
 export type Translations = {
@@ -14,4 +19,6 @@ export type SharedProps = {
     app: {
         version: string;
     };
+    locale: Locale;
+    locales: Locale[];
 };

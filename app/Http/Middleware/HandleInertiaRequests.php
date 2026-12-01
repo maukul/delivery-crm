@@ -40,6 +40,8 @@ class HandleInertiaRequests extends Middleware
             'app' => [
                 'version' => config('app.version'),
             ],
+            'locale' => app()->getLocale(),
+            'locales' => config('app.locales'),
         ];
     }
 }
