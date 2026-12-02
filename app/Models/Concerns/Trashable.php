@@ -1,0 +1,180 @@
+<?php
+
+namespace App\Models\Concerns;
+
+use App\Exceptions\TrashActionDenied;
+use App\Support\Database\ReferenceInspector;
+use App\Support\Translations\Translations;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+/**
+ * Trash behavior shared by every entity: soft delete, restore and force
+ * delete guarded by the rules for related data.
+ *
+ * A model configures it with properties:
+ * - `protected array $trashChildren` — HasMany relations whose active
+ *   records block moving the model to the trash;
+ * - `protected array $trashParents` — BelongsTo relations whose trashed
+ *   record blocks restoring the model;
+ * - `protected array $uniqueWhileActive` — columns, or lists of columns
+ *   for composite keys, that must stay unique among active records.
+ *
+ * The guards run in model events, so direct calls cannot bypass them.
+ *
+ * @mixin Model
+ */
+trait Trashable
+{
+    use SoftDeletes;
+
+    public static function bootTrashable(): void
+    {
+        static::deleting(function (Model $model): void {
+            /** @var static $model */
+            $model->isForceDeleting() ? $model->guardForceDelete() : $model->guardMoveToTrash();
+        });
+
+        static::restoring(function (Model $model): void {
+            /** @var static $model */
+            $model->guardRestore();
+        });
+    }
+
+    /**
+     * Ability names of the trash actions for a resource.
+     *
+     * @return array{delete: string, trash: string, restore: string, force-delete: string}
+     */
+    public static function trashAbilities(string $resource): array
+    {
+        return [
+            'delete' => "{$resource}.delete",
+            'trash' => "{$resource}.trash",
+            'restore' => "{$resource}.restore",
+            'force-delete' => "{$resource}.force-delete",
+        ];
+    }
+
+    /**
+     * The name shown in the trash: the `name` attribute in the interface
+     * locale.
+     */
+    public function trashTitle(): string
+    {
+        $name = $this->getAttribute('name');
+
+        return $name instanceof Translations ? $name->get() : (string) $name;
+    }
+
+    /**
+     * References without foreign keys, such as polymorphic links, per type.
+     *
+     * @return array<string, int>
+     */
+    protected function extraReferences(): array
+    {
+        return [];
+    }
+
+    /**
+     * @throws TrashActionDenied
+     */
+    protected function guardMoveToTrash(): void
+    {
+        $counts = [];
+
+        foreach ($this->trashConfiguration('trashChildren') as $name) {
+            /** @var HasMany<Model, $this> $relation */
+            $relation = $this->{$name}();
+            $count = $relation->count();
+
+            if ($count > 0) {
+                $counts[$relation->getRelated()->getTable()] = $count;
+            }
+        }
+
+        if ($counts !== []) {
+            throw TrashActionDenied::hasActiveChildren($counts);
+        }
+    }
+
+    /**
+     * @throws TrashActionDenied
+     */
+    protected function guardRestore(): void
+    {
+        foreach ($this->trashConfiguration('trashParents') as $name) {
+            /** @var BelongsTo<Model, $this> $relation */
+            $relation = $this->{$name}();
+            $parent = $relation->withoutGlobalScope(SoftDeletingScope::class)->first();
+
+            if ($parent !== null && method_exists($parent, 'trashed') && $parent->trashed()) {
+                $title = method_exists($parent, 'trashTitle') ? $parent->trashTitle() : (string) $parent->getKey();
+
+                throw TrashActionDenied::parentTrashed($parent, $title);
+            }
+        }
+
+        foreach ($this->trashConfiguration('uniqueWhileActive') as $columns) {
+            $columns = (array) $columns;
+            $existing = $this->activeDuplicate($columns);
+
+            if ($existing !== null) {
+                throw TrashActionDenied::uniqueConflict($columns, $existing);
+            }
+        }
+    }
+
+    /**
+     * @throws TrashActionDenied
+     */
+    protected function guardForceDelete(): void
+    {
+        $counts = app(ReferenceInspector::class)->references($this);
+
+        foreach ($this->extraReferences() as $type => $count) {
+            if ($count > 0) {
+                $counts[$type] = ($counts[$type] ?? 0) + $count;
+            }
+        }
+
+        if ($counts !== []) {
+            throw TrashActionDenied::hasReferences($counts);
+        }
+    }
+
+    /**
+     * Another active record with the same values in the columns; a null
+     * value never conflicts, as in a database unique index.
+     *
+     * @param  list<string>  $columns
+     */
+    private function activeDuplicate(array $columns): ?Model
+    {
+        $query = $this->newQuery()->whereKeyNot($this->getKey());
+
+        foreach ($columns as $column) {
+            $value = $this->getAttributes()[$column] ?? null;
+
+            if ($value === null) {
+                return null;
+            }
+
+            $query->where($column, $value);
+        }
+
+        return $query->first();
+    }
+
+    /**
+     * @return list<string|list<string>>
+     */
+    private function trashConfiguration(string $property): array
+    {
+        return property_exists($this, $property) ? $this->{$property} : [];
+    }
+}
