@@ -38,10 +38,21 @@ it('shortens index names longer than the database allows', function () {
 });
 
 /**
+ * Drop the unique code index for the current test: its `deleted_at IS NULL`
+ * predicate matches every active-record query, and on a near-empty table the
+ * planner would pick it over the translation indexes under test.
+ */
+function dropCodeIndex(): void
+{
+    DB::statement('drop index fixture_countries_code_active_unique');
+}
+
+/**
  * Explain a query with sequential scans discouraged and return the plan.
  */
 function explainPlan(Builder $query): string
 {
+    dropCodeIndex();
     DB::statement('set local enable_seqscan = off');
 
     return collect(DB::select('explain '.$query->toSql(), $query->getBindings()))

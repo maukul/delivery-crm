@@ -2,7 +2,9 @@
 
 namespace Tests\Fixtures\Models;
 
+use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
+use App\Models\Contracts\HasTrash;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -14,15 +16,26 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Tests\Fixtures\Factories\CountryFactory;
 
 /**
- * A test-only parent entity with a searchable translated name.
+ * A test-only parent entity with a searchable translated name and a code
+ * that is unique among active records.
  */
 #[Table('fixture_countries')]
 #[Fillable(['code', 'name', 'secret_note'])]
 #[UseFactory(CountryFactory::class)]
-class Country extends Model
+class Country extends Model implements HasTrash
 {
     /** @use HasFactory<CountryFactory> */
-    use HasFactory, Translatable, UsesTimestampTz;
+    use HasFactory, Translatable, Trashable, UsesTimestampTz;
+
+    /**
+     * @var list<string>
+     */
+    protected array $trashChildren = ['regions'];
+
+    /**
+     * @var list<string>
+     */
+    protected array $uniqueWhileActive = ['code'];
 
     /**
      * @return array<string, string>
@@ -40,5 +53,13 @@ class Country extends Model
     public function regions(): HasMany
     {
         return $this->hasMany(Region::class, 'fixture_country_id');
+    }
+
+    /**
+     * @return HasMany<Shipment, $this>
+     */
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class, 'fixture_country_id');
     }
 }
