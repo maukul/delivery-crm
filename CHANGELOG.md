@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.1.0](https://github.com/maukul/delivery-crm/compare/v1.0.0...v1.1.0) (2026-12-02)
+
+
+### Features
+
+* **db:** add migration helper for translation columns ([64e93e1](https://github.com/maukul/delivery-crm/commit/64e93e1c04c4777e87f4f404880409435c0d4524))
+* **db:** add translations check functions ([89dc1bb](https://github.com/maukul/delivery-crm/commit/89dc1bb31f000e5471278aae0d4933135f468ff8))
+* **i18n:** add translations cast ([e570261](https://github.com/maukul/delivery-crm/commit/e5702612765c2885cccd4f8889e1feae4ad46b39))
+* **i18n:** add translations value object ([b42fd35](https://github.com/maukul/delivery-crm/commit/b42fd35f1872509acb61952ada58cbdf89c7a4be))
+* **i18n:** add uk, ru and en interface translations ([ab1819f](https://github.com/maukul/delivery-crm/commit/ab1819f4a99e20ed417ff30cc2495df71f60a0bd))
+* **i18n:** content translations with database, cast and request checks ([ae7beeb](https://github.com/maukul/delivery-crm/commit/ae7beebb496af7ef6e225a44e9cb8c115848103f))
+* **i18n:** search and sort by translation in interface language ([dbbd10e](https://github.com/maukul/delivery-crm/commit/dbbd10e3d2d71201da7eab3dc3a96327be4c22d8))
+* **i18n:** switch admin interface language per session ([4110d90](https://github.com/maukul/delivery-crm/commit/4110d90d5d67e97eb2dccce3a4fde04153dd3ad6))
+* **i18n:** validate and normalize translation fields ([8404d0b](https://github.com/maukul/delivery-crm/commit/8404d0b9190d1b72050165fe2fe3f9fdde0f07d1))
+* **ui:** add admin base on inertia, vue 3 and typescript ([0246aaf](https://github.com/maukul/delivery-crm/commit/0246aaf1b6d2945d79fd4f6b41919324e3e3cc68))
+* **ui:** add admin route group with service page ([e65f486](https://github.com/maukul/delivery-crm/commit/e65f486e1a8e23963b51c9b260d46f430a69540a))
+* **ui:** add inertia with vue 3 and typescript ([cd2c6a4](https://github.com/maukul/delivery-crm/commit/cd2c6a45418ab36f8e5b863916c8bd820c0cc64c))
+* **ui:** share flash messages with admin pages ([8c9a1c4](https://github.com/maukul/delivery-crm/commit/8c9a1c4c23bbee94066dfdd3e7d5030525f8f962))
+
+
+### Bug Fixes
+
+* **i18n:** validate column names in translation expressions ([3d057b9](https://github.com/maukul/delivery-crm/commit/3d057b9e1413df89fc9fd1f633166581d5b0410f))
+
 ## 1.0.0 (2026-12-01)
 
 
