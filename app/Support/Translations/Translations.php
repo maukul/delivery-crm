@@ -2,6 +2,7 @@
 
 namespace App\Support\Translations;
 
+use App\Rules\KnownLocales;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\Jsonable;
 use JsonSerializable;
@@ -66,6 +67,28 @@ final readonly class Translations implements Arrayable, Jsonable, JsonSerializab
         $ordered = array_intersect_key(array_flip($locales), $value);
 
         return new self(array_replace($ordered, $value));
+    }
+
+    /**
+     * Form Request rules for a translations field.
+     *
+     * @param  list<string>  $required
+     * @return array<string, list<mixed>>
+     */
+    public static function rules(string $attribute, array $required = [self::FALLBACK_LOCALE], int $max = 255): array
+    {
+        $required = [self::FALLBACK_LOCALE, ...$required];
+        $rules = [$attribute => ['required', 'array', new KnownLocales]];
+
+        foreach (self::locales() as $locale) {
+            $rules["{$attribute}.{$locale}"] = [
+                in_array($locale, $required, true) ? 'required' : 'nullable',
+                'string',
+                "max:{$max}",
+            ];
+        }
+
+        return $rules;
     }
 
     /**
