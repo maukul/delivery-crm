@@ -171,6 +171,7 @@ return [
         'birthday' => 'день народження',
         'body' => 'тіло',
         'city' => 'місто',
+        'code' => 'код',
         'color' => 'color',
         'company' => 'company',
         'compilation' => 'компіляція',

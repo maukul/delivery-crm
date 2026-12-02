@@ -82,7 +82,7 @@ it('searches the trash by title in the interface language', function (TrashEntit
     $entity->createTrashed(['name' => ['uk' => 'Львів', 'en' => 'Lviv']]);
     $entity->create(['name' => ['uk' => 'Київщина', 'en' => 'Kyiv region']]);
 
-    $this->get($entity->url('trash').'?search=киї')
+    $this->get($entity->url('trash').'?'.http_build_query(['search' => 'киї']))
         ->assertInertia(fn (Assert $page) => $page
             ->where('search', 'киї')
             ->has('items.data', 1)
@@ -95,7 +95,7 @@ it('counts trash matches in other languages', function (TrashEntity $entity) {
     $entity->createTrashed(['name' => ['uk' => 'Київ', 'en' => 'Kyiv']]);
 
     $this->withSession(['locale' => 'en'])
-        ->get($entity->url('trash').'?search=киї')
+        ->get($entity->url('trash').'?'.http_build_query(['search' => 'киї']))
         ->assertInertia(fn (Assert $page) => $page
             ->has('items.data', 0)
             ->where('otherLocaleCounts', ['uk' => 1, 'ru' => 0])

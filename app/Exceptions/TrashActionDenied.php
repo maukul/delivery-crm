@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Lang;
 use RuntimeException;
 
 /**
@@ -58,5 +59,62 @@ final class TrashActionDenied extends RuntimeException
     public static function hasReferences(array $counts): self
     {
         return new self(self::HAS_REFERENCES, ['counts' => $counts]);
+    }
+
+    /**
+     * The reason in the interface language, with the details filled in.
+     */
+    public function translatedMessage(): string
+    {
+        return match ($this->reason) {
+            self::HAS_ACTIVE_CHILDREN => __('trash.denied.has_active_children', [
+                'children' => self::countsList($this->details['counts']),
+            ]),
+            self::PARENT_TRASHED => __('trash.denied.parent_trashed', ['parent' => $this->details['title']]),
+            self::UNIQUE_CONFLICT => $this->details['id'] === null
+                ? __('trash.denied.unique_conflict_unknown', ['fields' => self::fieldList($this->details['fields'])])
+                : __('trash.denied.unique_conflict', [
+                    'fields' => self::fieldList($this->details['fields']),
+                    'id' => $this->details['id'],
+                ]),
+            self::HAS_REFERENCES => __('trash.denied.has_references', [
+                'references' => self::countsList($this->details['counts']),
+            ]),
+            default => $this->getMessage(),
+        };
+    }
+
+    /**
+     * Record types with their counts, named by `models.{table}` when that
+     * translation exists.
+     *
+     * @param  array<string, int|null>  $counts
+     */
+    private static function countsList(array $counts): string
+    {
+        $items = [];
+
+        foreach ($counts as $table => $count) {
+            $type = Lang::has("models.{$table}") ? __("models.{$table}") : $table;
+            $items[] = $count === null ? $type : __('trash.count', ['type' => $type, 'count' => $count]);
+        }
+
+        return implode(', ', $items);
+    }
+
+    /**
+     * Field names, named by `validation.attributes.{field}` when that
+     * translation exists.
+     *
+     * @param  list<string>  $fields
+     */
+    private static function fieldList(array $fields): string
+    {
+        $names = array_map(
+            fn (string $field): string => Lang::has("validation.attributes.{$field}") ? __("validation.attributes.{$field}") : $field,
+            $fields,
+        );
+
+        return implode(', ', $names);
     }
 }
