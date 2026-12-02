@@ -13,6 +13,14 @@ trait NormalizesTranslations
 {
     protected function prepareForValidation(): void
     {
+        $this->normalizeTranslations();
+    }
+
+    /**
+     * Call from prepareForValidation() when the request overrides it.
+     */
+    protected function normalizeTranslations(): void
+    {
         foreach ($this->translationFields as $field) {
             if ($this->has($field)) {
                 $this->merge([$field => Translations::normalize($this->input($field))]);

@@ -41,6 +41,8 @@ final class TranslationsColumn
      */
     public static function constrain(string $table, string $column, array $required = ['uk'], bool $searchable = true): void
     {
+        self::assertIdentifier($table);
+        self::assertIdentifier($column);
         $required = self::requiredLocales($required);
         $locales = implode(', ', array_map(fn (string $locale): string => "'{$locale}'", $required));
         $check = "is_translations({$column}, ARRAY[{$locales}])";
@@ -70,6 +72,8 @@ final class TranslationsColumn
      */
     public static function sortExpression(string $column, string $locale): string
     {
+        self::assertIdentifier($column);
+
         $text = $locale === 'uk'
             ? "({$column}->>'uk')"
             : "COALESCE({$column}->>'{$locale}', {$column}->>'uk')";
@@ -82,6 +86,8 @@ final class TranslationsColumn
      */
     public static function searchExpression(string $column, string $locale): string
     {
+        self::assertIdentifier($column);
+
         return "lower({$column}->>'{$locale}')";
     }
 
@@ -91,6 +97,18 @@ final class TranslationsColumn
     public static function indexName(string $table, string $column, string $locale, string $kind): string
     {
         return self::identifier("{$table}_{$column}_{$locale}_{$kind}");
+    }
+
+    /**
+     * Allow only plain or table-qualified identifiers in raw SQL.
+     *
+     * @throws InvalidArgumentException
+     */
+    private static function assertIdentifier(string $name): void
+    {
+        if (preg_match('/^[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)?$/i', $name) !== 1) {
+            throw new InvalidArgumentException("Invalid column or table name [{$name}].");
+        }
     }
 
     private static function identifier(string $name): string

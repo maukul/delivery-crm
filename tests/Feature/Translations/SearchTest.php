@@ -99,3 +99,20 @@ it('sorts by the interface language with a uk fallback', function () {
     expect(Country::query()->orderByTranslation('name')->pluck('id')->all())
         ->toBe([$beta->id, $alpha->id, $gamma->id]);
 });
+
+it('rejects a column name that is not a plain identifier', function (Closure $query) {
+    expect($query)->toThrow(InvalidArgumentException::class);
+})->with([
+    'search' => fn () => Country::query()->whereTranslationContains("name->>'uk')) or true --", 'кир')->get(),
+    'sort' => fn () => Country::query()->orderByTranslation('name; drop table fixture_countries')->get(),
+    'counts' => fn () => TranslationSearch::otherLocaleCounts(Country::query(), 'name)', 'кир'),
+]);
+
+it('counts other locales regardless of the page of the base query', function () {
+    seedSearchExamples();
+    app()->setLocale('en');
+
+    $base = Country::query()->orderBy('id')->forPage(2, 1);
+
+    expect(TranslationSearch::otherLocaleCounts($base, 'name', 'кир'))->toBe(['uk' => 3, 'ru' => 1]);
+});
