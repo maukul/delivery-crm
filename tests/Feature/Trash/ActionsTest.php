@@ -90,7 +90,7 @@ it('does not find a record in the wrong state', function (Closure $action) {
 
     expect(fn () => $action($active->id, $trashed->id))->toThrow(ModelNotFoundException::class);
 })->with([
-    'move a trashed record' => fn () => fn (int $active, int $trashed) => app(MoveToTrash::class)->handle(Country::class, $trashed),
-    'restore an active record' => fn () => fn (int $active) => app(RestoreFromTrash::class)->handle(Country::class, $active),
-    'remove an active record' => fn () => fn (int $active) => app(ForceDeleteFromTrash::class)->handle(Country::class, $active),
+    'move a trashed record' => fn (int $active, int $trashed) => app(MoveToTrash::class)->handle(Country::class, $trashed),
+    'restore an active record' => fn (int $active) => app(RestoreFromTrash::class)->handle(Country::class, $active),
+    'remove an active record' => fn (int $active) => app(ForceDeleteFromTrash::class)->handle(Country::class, $active),
 ]);

@@ -4,6 +4,7 @@ namespace Tests\Fixtures\Models;
 
 use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
+use App\Models\Contracts\HasTrash;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -20,7 +21,7 @@ use Tests\Fixtures\Factories\DistrictFactory;
 #[Table('fixture_districts')]
 #[Fillable(['fixture_region_id', 'name'])]
 #[UseFactory(DistrictFactory::class)]
-class District extends Model
+class District extends Model implements HasTrash
 {
     /** @use HasFactory<DistrictFactory> */
     use HasFactory, Translatable, Trashable, UsesTimestampTz;
