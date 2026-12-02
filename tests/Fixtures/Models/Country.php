@@ -6,17 +6,22 @@ use App\Models\Concerns\UsesTimestampTz;
 use App\Support\Translations\AsTranslations;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Tests\Fixtures\Factories\CountryFactory;
 
 /**
  * A test-only parent entity with a searchable translated name.
  */
 #[Table('fixture_countries')]
 #[Fillable(['code', 'name', 'secret_note'])]
+#[UseFactory(CountryFactory::class)]
 class Country extends Model
 {
-    use UsesTimestampTz;
+    /** @use HasFactory<CountryFactory> */
+    use HasFactory, UsesTimestampTz;
 
     /**
      * @return array<string, string>
