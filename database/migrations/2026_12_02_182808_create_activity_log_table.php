@@ -12,12 +12,17 @@ return new class extends Migration
             $table->id();
             $table->string('log_name')->nullable()->index();
             $table->text('description');
-            $table->nullableMorphs('subject', 'subject');
+            $table->nullableMorphs('subject');
             $table->string('event')->nullable();
-            $table->nullableMorphs('causer', 'causer');
+            $table->nullableMorphs('causer');
             $table->json('attribute_changes')->nullable();
             $table->json('properties')->nullable();
             $table->timestampsTz();
         });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('activity_log');
     }
 };
