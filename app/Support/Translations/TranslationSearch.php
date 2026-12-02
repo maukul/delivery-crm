@@ -62,6 +62,9 @@ final class TranslationSearch
      * How many records of the base query match the term only in each other
      * locale; empty when the term is too short.
      *
+     * The base query carries list filters but not the search filter itself;
+     * its order, limit and offset are ignored.
+     *
      * @template TModel of Model
      *
      * @param  Builder<TModel>  $base
@@ -92,7 +95,7 @@ final class TranslationSearch
         $column = $base->qualifyColumn($column);
         $locales = self::locales();
 
-        $matches = $base->clone()->toBase()->reorder()->select([]);
+        $matches = $base->clone()->toBase()->reorder()->limit(null)->offset(0)->select([]);
         $conditions = [];
 
         foreach ($locales as $locale) {
