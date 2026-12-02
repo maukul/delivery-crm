@@ -38,6 +38,19 @@ jobs:
       - run: composer install --no-interaction --no-progress --prefer-dist
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx vue-tsc --noEmit
+      - run: npm run build
+
   tests:
     name: Tests
     runs-on: ubuntu-latest

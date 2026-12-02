@@ -32,7 +32,7 @@ it('runs on pull requests and pushes to main', function () {
 });
 
 it('has the required jobs', function () {
-    expect(testsWorkflow()['jobs'])->toHaveKeys(['pint', 'larastan', 'tests', 'sail-smoke']);
+    expect(testsWorkflow()['jobs'])->toHaveKeys(['pint', 'larastan', 'frontend', 'tests', 'sail-smoke']);
 });
 
 it('checks formatting, types and tests with the expected commands', function (string $job, string $command) {
@@ -40,6 +40,9 @@ it('checks formatting, types and tests with the expected commands', function (st
 })->with([
     ['pint', 'vendor/bin/pint --test'],
     ['larastan', 'vendor/bin/phpstan analyse'],
+    ['frontend', 'npm ci'],
+    ['frontend', 'npx vue-tsc --noEmit'],
+    ['frontend', 'npm run build'],
     ['tests', 'php artisan test --parallel --exclude-group=performance'],
     ['sail-smoke', 'curl -f'],
 ]);
