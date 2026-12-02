@@ -2,14 +2,46 @@
 
 namespace Tests;
 
+use Illuminate\Database\Migrations\Migrator;
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Route;
 
 abstract class TestCase extends BaseTestCase
 {
+    /**
+     * Boot the application and point the migrator at the fixture migrations.
+     */
+    public function createApplication(): Application
+    {
+        $app = parent::createApplication();
+
+        $app->afterResolving('migrator', function (Migrator $migrator): void {
+            $migrator->path(__DIR__.'/Fixtures/database/migrations');
+        });
+
+        return $app;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->withoutVite();
+        $this->registerFixtureRoutes();
+    }
+
+    /**
+     * Load the routes that exist only for tests into the web group.
+     */
+    private function registerFixtureRoutes(): void
+    {
+        $files = glob(__DIR__.'/Fixtures/routes/*.php') ?: [];
+
+        foreach ($files as $file) {
+            Route::middleware('web')->group($file);
+        }
+
+        Route::getRoutes()->refreshNameLookups();
     }
 }

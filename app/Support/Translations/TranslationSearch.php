@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Support\Translations;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Search by a translations column in the interface locale, and counts of
+ * records that match only in other locales.
+ *
+ * Expressions match the indexes TranslationsColumn creates.
+ */
+final class TranslationSearch
+{
+    /**
+     * Queries shorter than this, after trimming, do not filter.
+     */
+    public const MIN_TERM_LENGTH = 3;
+
+    /**
+     * Limit the query to records whose text in the locale contains the term.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function whereContains(Builder $query, string $column, string $term, ?string $locale = null): Builder
+    {
+        $pattern = self::pattern($term);
+
+        if ($pattern === null) {
+            return $query;
+        }
+
+        $expression = TranslationsColumn::searchExpression($query->qualifyColumn($column), self::locale($locale));
+
+        return $query->whereRaw("{$expression} LIKE ?", [$pattern]);
+    }
+
+    /**
+     * Sort by the text in the locale with a uk fallback, then by id.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function orderBy(Builder $query, string $column, string $direction = 'asc', ?string $locale = null): Builder
+    {
+        $direction = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+        $expression = TranslationsColumn::sortExpression($query->qualifyColumn($column), self::locale($locale));
+
+        return $query->orderByRaw("{$expression} {$direction}")
+            ->orderBy($query->getModel()->getQualifiedKeyName(), $direction);
+    }
+
+    /**
+     * How many records of the base query match the term only in each other
+     * locale; empty when the term is too short.
+     *
+     * The base query carries list filters but not the search filter itself;
+     * its order, limit and offset are ignored.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $base
+     * @return array<string, int>
+     */
+    public static function otherLocaleCounts(Builder $base, string $column, string $term, ?string $locale = null): array
+    {
+        if (self::pattern($term) === null) {
+            return [];
+        }
+
+        $row = (array) self::otherLocaleCountsQuery($base, $column, $term, $locale)->first();
+
+        return array_map(intval(...), $row);
+    }
+
+    /**
+     * The single query behind otherLocaleCounts(), exposed to inspect its plan.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $base
+     */
+    public static function otherLocaleCountsQuery(Builder $base, string $column, string $term, ?string $locale = null): QueryBuilder
+    {
+        $pattern = self::pattern($term) ?? '';
+        $current = self::locale($locale);
+        $column = $base->qualifyColumn($column);
+        $locales = self::locales();
+
+        $matches = $base->clone()->toBase()->reorder()->limit(null)->offset(0)->select([]);
+        $conditions = [];
+
+        foreach ($locales as $locale) {
+            $expression = TranslationsColumn::searchExpression($column, $locale);
+            $matches->selectRaw("COALESCE({$expression} LIKE ?, false) AS matches_{$locale}", [$pattern]);
+            $conditions[] = "{$expression} LIKE ?";
+        }
+
+        $matches->whereRaw('('.implode(' OR ', $conditions).')', array_fill(0, count($locales), $pattern));
+
+        $counts = DB::query()->fromSub($matches, 'matches');
+
+        foreach ($locales as $locale) {
+            if ($locale !== $current) {
+                $counts->selectRaw("count(*) FILTER (WHERE matches_{$locale} AND NOT matches_{$current}) AS {$locale}");
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
+     * The LIKE pattern for a term, or null when the term is too short.
+     */
+    private static function pattern(string $term): ?string
+    {
+        $term = trim($term, Translations::WHITESPACE);
+
+        if (mb_strlen($term) < self::MIN_TERM_LENGTH) {
+            return null;
+        }
+
+        return '%'.addcslashes(mb_strtolower($term), '%_\\').'%';
+    }
+
+    /**
+     * The requested locale or the interface one, limited to content locales.
+     */
+    private static function locale(?string $locale): string
+    {
+        $locale ??= app()->getLocale();
+
+        return in_array($locale, self::locales(), true) ? $locale : Translations::FALLBACK_LOCALE;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function locales(): array
+    {
+        return config('app.locales');
+    }
+}
