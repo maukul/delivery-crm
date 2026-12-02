@@ -11,18 +11,25 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Tests\Fixtures\Factories\RegionFactory;
 
 /**
- * A test-only child entity whose name requires `uk` and `en`.
+ * A test-only child entity whose name requires `uk` and `en` and whose code
+ * is unique within its country among active records.
+ *
+ * @property int $id
+ * @property int $fixture_country_id
+ * @property string $code
  */
 #[Table('fixture_regions')]
-#[Fillable(['fixture_country_id', 'name'])]
+#[Fillable(['fixture_country_id', 'code', 'name'])]
 #[UseFactory(RegionFactory::class)]
 class Region extends Model
 {
     /** @use HasFactory<RegionFactory> */
-    use HasFactory, Translatable, UsesTimestampTz;
+    use HasFactory, SoftDeletes, Translatable, UsesTimestampTz;
 
     /**
      * @return array<string, string>
@@ -40,5 +47,21 @@ class Region extends Model
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class, 'fixture_country_id');
+    }
+
+    /**
+     * @return HasMany<District, $this>
+     */
+    public function districts(): HasMany
+    {
+        return $this->hasMany(District::class, 'fixture_region_id');
+    }
+
+    /**
+     * @return HasMany<Shipment, $this>
+     */
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class, 'fixture_region_id');
     }
 }

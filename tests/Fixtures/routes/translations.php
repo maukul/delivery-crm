@@ -15,6 +15,9 @@ Route::prefix('test/translations')->name('test.translations.')->group(function (
     Route::put('countries/{country}', fn (CountryRequest $request, Country $country) => tap($country)
         ->update($request->validated()))->name('countries.update');
 
-    Route::post('regions', fn (RegionRequest $request) => Region::create($request->validated()))
+    Route::post('regions', fn (RegionRequest $request) => Region::create([
+        'code' => 'KY',
+        ...$request->validated(),
+    ]))
         ->name('regions.store');
 });

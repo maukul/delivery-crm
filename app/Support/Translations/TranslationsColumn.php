@@ -2,6 +2,7 @@
 
 namespace App\Support\Translations;
 
+use App\Support\Database\Identifier;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\ColumnDefinition;
 use Illuminate\Support\Facades\DB;
@@ -17,13 +18,6 @@ use InvalidArgumentException;
  */
 final class TranslationsColumn
 {
-    /**
-     * PostgreSQL truncates identifiers longer than this many bytes.
-     */
-    private const MAX_IDENTIFIER_LENGTH = 63;
-
-    private const HASH_LENGTH = 8;
-
     /**
      * The collation used to sort translated text.
      */
@@ -41,8 +35,8 @@ final class TranslationsColumn
      */
     public static function constrain(string $table, string $column, array $required = ['uk'], bool $searchable = true): void
     {
-        self::assertIdentifier($table);
-        self::assertIdentifier($column);
+        Identifier::assertValid($table);
+        Identifier::assertValid($column);
         $required = self::requiredLocales($required);
         $locales = implode(', ', array_map(fn (string $locale): string => "'{$locale}'", $required));
         $check = "is_translations({$column}, ARRAY[{$locales}])";
@@ -51,7 +45,7 @@ final class TranslationsColumn
             $check = "{$column} IS NULL OR {$check}";
         }
 
-        $constraint = self::identifier("{$table}_{$column}_translations_check");
+        $constraint = Identifier::fit("{$table}_{$column}_translations_check");
         DB::statement("ALTER TABLE {$table} ADD CONSTRAINT {$constraint} CHECK ({$check})");
 
         if (! $searchable) {
@@ -72,7 +66,7 @@ final class TranslationsColumn
      */
     public static function sortExpression(string $column, string $locale): string
     {
-        self::assertIdentifier($column);
+        Identifier::assertValid($column);
 
         $text = $locale === 'uk'
             ? "({$column}->>'uk')"
@@ -86,7 +80,7 @@ final class TranslationsColumn
      */
     public static function searchExpression(string $column, string $locale): string
     {
-        self::assertIdentifier($column);
+        Identifier::assertValid($column);
 
         return "lower({$column}->>'{$locale}')";
     }
@@ -96,30 +90,7 @@ final class TranslationsColumn
      */
     public static function indexName(string $table, string $column, string $locale, string $kind): string
     {
-        return self::identifier("{$table}_{$column}_{$locale}_{$kind}");
-    }
-
-    /**
-     * Allow only plain or table-qualified identifiers in raw SQL.
-     *
-     * @throws InvalidArgumentException
-     */
-    private static function assertIdentifier(string $name): void
-    {
-        if (preg_match('/^[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)?$/i', $name) !== 1) {
-            throw new InvalidArgumentException("Invalid column or table name [{$name}].");
-        }
-    }
-
-    private static function identifier(string $name): string
-    {
-        if (strlen($name) <= self::MAX_IDENTIFIER_LENGTH) {
-            return $name;
-        }
-
-        $hash = substr(md5($name), 0, self::HASH_LENGTH);
-
-        return substr($name, 0, self::MAX_IDENTIFIER_LENGTH - self::HASH_LENGTH - 1).'_'.$hash;
+        return Identifier::fit("{$table}_{$column}_{$locale}_{$kind}");
     }
 
     /**
