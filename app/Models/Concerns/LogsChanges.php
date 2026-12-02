@@ -23,6 +23,9 @@ use Spatie\Activitylog\Support\LogOptions;
  * entry. A soft delete leaves the model existing, a force delete does not,
  * so the `deleted` listener tells them apart without the deleting flag.
  *
+ * The set of logged events is fixed by the trait, so the package's
+ * `$recordEvents` and `$doNotRecordEvents` properties have no effect.
+ *
  * @mixin Model
  */
 trait LogsChanges
