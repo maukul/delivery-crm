@@ -52,7 +52,8 @@ final class TrashActionDenied extends RuntimeException
     }
 
     /**
-     * @param  array<string, int>  $counts  Referring records per table.
+     * @param  array<string, int|null>  $counts  Referring records per table;
+     *                                           null when only the database knows.
      */
     public static function hasReferences(array $counts): self
     {

@@ -4,6 +4,7 @@ namespace Tests\Fixtures\Models;
 
 use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
+use App\Models\Contracts\HasTrash;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,7 +22,7 @@ use Tests\Fixtures\Factories\CountryFactory;
 #[Table('fixture_countries')]
 #[Fillable(['code', 'name', 'secret_note'])]
 #[UseFactory(CountryFactory::class)]
-class Country extends Model
+class Country extends Model implements HasTrash
 {
     /** @use HasFactory<CountryFactory> */
     use HasFactory, Translatable, Trashable, UsesTimestampTz;

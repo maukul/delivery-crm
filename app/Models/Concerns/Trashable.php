@@ -3,8 +3,10 @@
 namespace App\Models\Concerns;
 
 use App\Exceptions\TrashActionDenied;
+use App\Models\Contracts\HasTrash;
 use App\Support\Database\ReferenceInspector;
 use App\Support\Translations\Translations;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -23,7 +25,10 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
  * - `protected array $uniqueWhileActive` — columns, or lists of columns
  *   for composite keys, that must stay unique among active records.
  *
- * The guards run in model events, so direct calls cannot bypass them.
+ * The guards run in model events, so direct calls cannot bypass them. A
+ * model using the trait implements HasTrash.
+ *
+ * @see HasTrash
  *
  * @mixin Model
  */
@@ -42,6 +47,16 @@ trait Trashable
             /** @var static $model */
             $model->guardRestore();
         });
+    }
+
+    /**
+     * Records in the trash.
+     *
+     * @return Builder<static>
+     */
+    public static function queryInTrash(): Builder
+    {
+        return static::query()->onlyTrashed();
     }
 
     /**
