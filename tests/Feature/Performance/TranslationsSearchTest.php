@@ -16,6 +16,9 @@ function executionTime(Builder $query): float
 }
 
 beforeEach(function () {
+    // A million rows cannot have unique two-letter codes; only names matter here.
+    DB::statement('drop index fixture_countries_code_active_unique');
+
     DB::statement(<<<'SQL'
         insert into fixture_countries (code, name, created_at, updated_at)
         select 'UA',

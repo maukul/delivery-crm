@@ -20,6 +20,7 @@ class RegionFactory extends Factory
     {
         return [
             'fixture_country_id' => Country::factory(),
+            'code' => fake()->unique()->bothify('??-###'),
             'name' => [
                 'uk' => fake('uk_UA')->city(),
                 'ru' => fake('ru_RU')->city(),

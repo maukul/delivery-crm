@@ -70,6 +70,7 @@ it('requires every locale the column marks as required', function () {
 
     $insertRegion = fn (string $name) => fn () => DB::table('fixture_regions')->insert([
         'fixture_country_id' => $countryId,
+        'code' => fake()->unique()->bothify('??-###'),
         'name' => DB::raw(DB::getPdo()->quote($name).'::jsonb'),
         'created_at' => now(),
         'updated_at' => now(),
