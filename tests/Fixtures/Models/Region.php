@@ -3,6 +3,7 @@
 namespace Tests\Fixtures\Models;
 
 use App\Models\Concerns\UsesTimestampTz;
+use App\Support\Translations\AsTranslations;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +17,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Region extends Model
 {
     use UsesTimestampTz;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'name' => AsTranslations::class.':uk,en',
+        ];
+    }
 
     /**
      * @return BelongsTo<Country, $this>
