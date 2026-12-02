@@ -2,6 +2,7 @@
 
 namespace Tests\Fixtures\Models;
 
+use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
@@ -11,7 +12,6 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Tests\Fixtures\Factories\DistrictFactory;
 
 /**
@@ -23,7 +23,12 @@ use Tests\Fixtures\Factories\DistrictFactory;
 class District extends Model
 {
     /** @use HasFactory<DistrictFactory> */
-    use HasFactory, SoftDeletes, Translatable, UsesTimestampTz;
+    use HasFactory, Translatable, Trashable, UsesTimestampTz;
+
+    /**
+     * @var list<string>
+     */
+    protected array $trashParents = ['region'];
 
     /**
      * @return array<string, string>

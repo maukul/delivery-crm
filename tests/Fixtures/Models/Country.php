@@ -2,6 +2,7 @@
 
 namespace Tests\Fixtures\Models;
 
+use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
@@ -11,7 +12,6 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Tests\Fixtures\Factories\CountryFactory;
 
 /**
@@ -24,7 +24,17 @@ use Tests\Fixtures\Factories\CountryFactory;
 class Country extends Model
 {
     /** @use HasFactory<CountryFactory> */
-    use HasFactory, SoftDeletes, Translatable, UsesTimestampTz;
+    use HasFactory, Translatable, Trashable, UsesTimestampTz;
+
+    /**
+     * @var list<string>
+     */
+    protected array $trashChildren = ['regions'];
+
+    /**
+     * @var list<string>
+     */
+    protected array $uniqueWhileActive = ['code'];
 
     /**
      * @return array<string, string>
