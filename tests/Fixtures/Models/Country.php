@@ -11,10 +11,12 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Tests\Fixtures\Factories\CountryFactory;
 
 /**
- * A test-only parent entity with a searchable translated name.
+ * A test-only parent entity with a searchable translated name and a code
+ * that is unique among active records.
  */
 #[Table('fixture_countries')]
 #[Fillable(['code', 'name', 'secret_note'])]
@@ -22,7 +24,7 @@ use Tests\Fixtures\Factories\CountryFactory;
 class Country extends Model
 {
     /** @use HasFactory<CountryFactory> */
-    use HasFactory, Translatable, UsesTimestampTz;
+    use HasFactory, SoftDeletes, Translatable, UsesTimestampTz;
 
     /**
      * @return array<string, string>
@@ -40,5 +42,13 @@ class Country extends Model
     public function regions(): HasMany
     {
         return $this->hasMany(Region::class, 'fixture_country_id');
+    }
+
+    /**
+     * @return HasMany<Shipment, $this>
+     */
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class, 'fixture_country_id');
     }
 }

@@ -95,14 +95,14 @@ it('updates when the translations change', function () {
 it('requires the locales listed in the cast parameters', function () {
     $country = Country::create(['code' => 'UA', 'name' => ['uk' => 'Україна']]);
 
-    expect(fn () => Region::create(['fixture_country_id' => $country->id, 'name' => ['uk' => 'Київ']]))->toThrow(
+    expect(fn () => Region::create(['fixture_country_id' => $country->id, 'code' => 'KY', 'name' => ['uk' => 'Київ']]))->toThrow(
         function (InvalidTranslations $exception) {
             expect($exception->reason)->toBe(InvalidTranslations::MISSING_REQUIRED)
                 ->and($exception->locale)->toBe('en');
         },
     );
 
-    $region = Region::create(['fixture_country_id' => $country->id, 'name' => ['uk' => 'Київ', 'en' => 'Kyiv']]);
+    $region = Region::create(['fixture_country_id' => $country->id, 'code' => 'KY', 'name' => ['uk' => 'Київ', 'en' => 'Kyiv']]);
 
     expect($region->fresh()->name->get('en'))->toBe('Kyiv');
 });
