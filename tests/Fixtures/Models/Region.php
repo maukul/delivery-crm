@@ -4,6 +4,7 @@ namespace Tests\Fixtures\Models;
 
 use App\Models\Concerns\UsesTimestampTz;
 use App\Support\Translations\AsTranslations;
+use App\Support\Translations\Translatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -21,7 +22,7 @@ use Tests\Fixtures\Factories\RegionFactory;
 class Region extends Model
 {
     /** @use HasFactory<RegionFactory> */
-    use HasFactory, UsesTimestampTz;
+    use HasFactory, Translatable, UsesTimestampTz;
 
     /**
      * @return array<string, string>
