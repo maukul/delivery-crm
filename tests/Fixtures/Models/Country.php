@@ -2,6 +2,7 @@
 
 namespace Tests\Fixtures\Models;
 
+use App\Models\Concerns\LogsChanges;
 use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
 use App\Models\Contracts\HasTrash;
@@ -17,7 +18,8 @@ use Tests\Fixtures\Factories\CountryFactory;
 
 /**
  * A test-only parent entity with a searchable translated name and a code
- * that is unique among active records.
+ * that is unique among active records, with a change log that keeps the
+ * secret note out.
  */
 #[Table('fixture_countries')]
 #[Fillable(['code', 'name', 'secret_note'])]
@@ -25,7 +27,7 @@ use Tests\Fixtures\Factories\CountryFactory;
 class Country extends Model implements HasTrash
 {
     /** @use HasFactory<CountryFactory> */
-    use HasFactory, Translatable, Trashable, UsesTimestampTz;
+    use HasFactory, LogsChanges, Translatable, Trashable, UsesTimestampTz;
 
     /**
      * @var list<string>
@@ -36,6 +38,11 @@ class Country extends Model implements HasTrash
      * @var list<string>
      */
     protected array $uniqueWhileActive = ['code'];
+
+    /**
+     * @var list<string>
+     */
+    protected array $secretAttributes = ['secret_note'];
 
     /**
      * @return array<string, string>
