@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.2.0](https://github.com/maukul/delivery-crm/compare/v1.1.0...v1.2.0) (2026-12-03)
+
+
+### Features
+
+* **db:** log model changes including trash events ([73e4ae5](https://github.com/maukul/delivery-crm/commit/73e4ae5d625b516b95b18f3bdd2ff9c1971c4443))
+* **db:** log model changes including trash events ([84e9f10](https://github.com/maukul/delivery-crm/commit/84e9f10d0096d984d2758cff5df28e8e94a6e02f))
+* **db:** trash with guarded delete, restore and force delete ([c50af2c](https://github.com/maukul/delivery-crm/commit/c50af2cdbd6c795d13882e4ce570422980326a78))
+
+
+### Bug Fixes
+
+* **config:** point default app url at the sail address ([5e9a07b](https://github.com/maukul/delivery-crm/commit/5e9a07b863d782ebfe98276d63bbadb490620326))
+* **config:** point default app url at the sail address ([97a184b](https://github.com/maukul/delivery-crm/commit/97a184bf63d7b4d7b8521cddd286d722c9c07f27))
+* **db:** add rollback and default index names to activity log ([3b1feb8](https://github.com/maukul/delivery-crm/commit/3b1feb877ca40b7f91c9abd3c7296f7a81ad82fb))
+
+
+### Documentation
+
+* **db:** note that change log events are fixed by the trait ([03ce6b1](https://github.com/maukul/delivery-crm/commit/03ce6b18ee0999888153e4b7a4e2daf35e446110))
+* explain how to run sail when default ports are taken ([e990185](https://github.com/maukul/delivery-crm/commit/e9901851644bcfd9e93b6b1319d88fb1b724efb8))
+
+
+### Build System
+
+* **deps:** add laravel-activitylog ([2c62eaf](https://github.com/maukul/delivery-crm/commit/2c62eaf1440170ce9eefae1f3f9acf1002404bd6))
+
 ## [1.1.0](https://github.com/maukul/delivery-crm/compare/v1.0.0...v1.1.0) (2026-12-02)
 
 
