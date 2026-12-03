@@ -25,6 +25,8 @@ The application is available at http://localhost.
 
 Tip: add `alias sail='vendor/bin/sail'` to your shell profile.
 
+If ports 80, 5173, 5432, 6379, 1025 or 8025 are already taken, set `APP_PORT`, `VITE_PORT`, `FORWARD_DB_PORT`, `FORWARD_REDIS_PORT`, `FORWARD_MAILPIT_PORT` and `FORWARD_MAILPIT_DASHBOARD_PORT` in `.env` before `sail up`.
+
 ## Services
 
 | Service | Address |
