@@ -49,6 +49,27 @@ it('reports a missing role', function () {
     expect($tokens->missingRoles(['primary', 'focus']))->toBe(['focus']);
 });
 
+it('builds every shadow from colour tokens', function () {
+    expect(DesignTokens::load()->invalidShadows())->toBe([]);
+});
+
+it('reports a shadow with a colour of its own', function () {
+    $tokens = DesignTokens::fromArray([
+        'color' => ['shadow-near' => ['light' => '#1a202714', 'dark' => '#00000066']],
+        'shadow' => [
+            '1' => '0 1px 2px var(--color-shadow-near), 0 2px 4px #1a2027',
+            '2' => '0 2px 4px var(--color-shadow-missing)',
+            '3' => ['light' => '0 1px 2px #1a202714', 'dark' => '0 1px 2px #00000066'],
+        ],
+    ]);
+
+    expect($tokens->invalidShadows())->toBe([
+        'shadow.1: #1a2027',
+        'shadow.2: unknown colour token shadow-missing',
+        'shadow.3: one value for both themes expected',
+    ]);
+});
+
 it('resolves colour and status tone references', function () {
     $tokens = DesignTokens::load();
 
