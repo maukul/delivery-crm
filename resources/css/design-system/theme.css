@@ -57,6 +57,10 @@
   --color-info-bg: #e7f1fb;
   --color-info-border: #3d82c4;
   --color-info-text: #1d5a96;
+  --color-shadow-near: #1a202714;
+  --color-shadow-far: #1a20271f;
+  --color-shadow-near-strong: #1a20271a;
+  --color-shadow-far-strong: #1a202733;
   --color-status-tone-gray-bg: #e6ebef;
   --color-status-tone-gray-fg: #383e43;
   --color-status-tone-blue-bg: #a8d0fe;
@@ -73,9 +77,9 @@
   --color-status-tone-orange-fg: #583300;
   --color-status-tone-red-bg: #ffd2d6;
   --color-status-tone-red-fg: #622731;
-  --shadow-1: 0 1px 2px #1a202714;
-  --shadow-2: 0 2px 4px #1a202714, 0 6px 16px #1a20271f;
-  --shadow-3: 0 4px 8px #1a20271a, 0 16px 40px #1a202733;
+  --shadow-1: 0 1px 2px var(--color-shadow-near);
+  --shadow-2: 0 2px 4px var(--color-shadow-near), 0 6px 16px var(--color-shadow-far);
+  --shadow-3: 0 4px 8px var(--color-shadow-near-strong), 0 16px 40px var(--color-shadow-far-strong);
 
   --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", Consolas, ui-monospace, monospace;
@@ -143,6 +147,9 @@
   color-scheme: light;
 }
 
+/* Dark blocks change colours only. Shadows switch through --color-shadow-*;
+   do not redefine --shadow-1..3 here: shadow-N utilities take them from @theme at build time. */
+
 /* "Follow the system": no data-theme attribute on <html> */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -189,6 +196,10 @@
     --color-info-bg: #172c42;
     --color-info-border: #4a8ac6;
     --color-info-text: #93c5f5;
+    --color-shadow-near: #00000066;
+    --color-shadow-far: #00000080;
+    --color-shadow-near-strong: #00000080;
+    --color-shadow-far-strong: #000000a6;
     --color-status-tone-gray-bg: #4b4f52;
     --color-status-tone-gray-fg: #e2e9f0;
     --color-status-tone-blue-bg: #1c385e;
@@ -205,9 +216,6 @@
     --color-status-tone-orange-fg: #ffe1ce;
     --color-status-tone-red-bg: #621d26;
     --color-status-tone-red-fg: #ffdfe0;
-    --shadow-1: 0 1px 2px #00000066;
-    --shadow-2: 0 2px 4px #00000066, 0 6px 16px #00000080;
-    --shadow-3: 0 4px 8px #00000080, 0 16px 40px #000000a6;
   }
 }
 
@@ -256,6 +264,10 @@
   --color-info-bg: #172c42;
   --color-info-border: #4a8ac6;
   --color-info-text: #93c5f5;
+  --color-shadow-near: #00000066;
+  --color-shadow-far: #00000080;
+  --color-shadow-near-strong: #00000080;
+  --color-shadow-far-strong: #000000a6;
   --color-status-tone-gray-bg: #4b4f52;
   --color-status-tone-gray-fg: #e2e9f0;
   --color-status-tone-blue-bg: #1c385e;
@@ -272,9 +284,6 @@
   --color-status-tone-orange-fg: #ffe1ce;
   --color-status-tone-red-bg: #621d26;
   --color-status-tone-red-fg: #ffdfe0;
-  --shadow-1: 0 1px 2px #00000066;
-  --shadow-2: 0 2px 4px #00000066, 0 6px 16px #00000080;
-  --shadow-3: 0 4px 8px #00000080, 0 16px 40px #000000a6;
 }
 
 @layer base {

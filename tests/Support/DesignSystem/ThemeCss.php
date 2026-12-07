@@ -172,8 +172,8 @@ final class ThemeCss
             }
         }
 
-        foreach ($data['shadow'] ?? [] as $name => $themes) {
-            $themed("--shadow-{$name}", "shadow.{$name}", $themes);
+        foreach ($data['shadow'] ?? [] as $name => $value) {
+            $plain("--shadow-{$name}", "shadow.{$name}", $value);
         }
 
         foreach ($data['font'] ?? [] as $name => $value) {
