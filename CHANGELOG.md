@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/maukul/delivery-crm/compare/v1.3.0...v1.3.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **ui:** switch shadows with the theme ([6a41f63](https://github.com/maukul/delivery-crm/commit/6a41f631ba7c7070a890506dd22e732ca428d617))
+* **ui:** switch shadows with the theme ([ec791ee](https://github.com/maukul/delivery-crm/commit/ec791eec10405b66cfee89dccedf637bdc45eb14))
+
 ## [1.3.0](https://github.com/maukul/delivery-crm/compare/v1.2.0...v1.3.0) (2026-12-07)
 
 
