@@ -6,12 +6,15 @@ use Tests\Support\DesignSystem\ThemeCss;
 function parserFixtureTokens(): DesignTokens
 {
     return DesignTokens::fromArray([
-        'color' => ['primary' => ['light' => '#0e6470', 'dark' => '#5cc0cc']],
+        'color' => [
+            'primary' => ['light' => '#0e6470', 'dark' => '#5cc0cc'],
+            'shadow-near' => ['light' => '#1a202714', 'dark' => '#00000066'],
+        ],
         'statusTone' => ['red' => [
             'bg' => ['light' => '#ffd2d6', 'dark' => '#621d26'],
             'fg' => ['light' => '#622731', 'dark' => '#ffdfe0'],
         ]],
-        'shadow' => ['1' => ['light' => '0 1px 2px #1a202714', 'dark' => '0 1px 2px #00000066']],
+        'shadow' => ['1' => '0 1px 2px var(--color-shadow-near)'],
         'font' => ['sans' => '"IBM Plex Sans", sans-serif'],
         'text' => ['body' => ['font' => 'sans', 'size' => '14px', 'lineHeight' => '20px', 'weight' => 400]],
         'space' => ['1' => '4px'],
@@ -32,7 +35,7 @@ function parserFixtureCss(array $replacements = [], string $explicitDarkPrimary 
         --color-primary: #5cc0cc;
         --color-status-tone-red-bg: #621d26;
         --color-status-tone-red-fg: #ffdfe0;
-        --shadow-1: 0 1px 2px #00000066;
+        --color-shadow-near: #00000066;
     CSS;
 
     $css = <<<CSS
@@ -44,7 +47,8 @@ function parserFixtureCss(array $replacements = [], string $explicitDarkPrimary 
       --color-primary: #0E6470;
       --color-status-tone-red-bg: #ffd2d6;
       --color-status-tone-red-fg: #622731;
-      --shadow-1: 0  1px 2px #1a202714;
+      --color-shadow-near: #1a202714;
+      --shadow-1: 0  1px 2px var(--color-shadow-near);
       --font-sans: "IBM Plex Sans", sans-serif;
       --text-body: 14px;
       --text-body--line-height: 20px;
@@ -106,6 +110,15 @@ it('names a token without a variable', function () {
 
     expect(ThemeCss::fromString($css)->mismatches(parserFixtureTokens()))
         ->toBe(['layout.sidebar (light): no css variable --layout-sidebar']);
+});
+
+it('names a shadow redefined in a dark block', function () {
+    $css = parserFixtureCss(['--color-shadow-near: #00000066;' => '--color-shadow-near: #00000066; --shadow-1: 0 1px 2px #000000;']);
+
+    expect(ThemeCss::fromString($css)->mismatches(parserFixtureTokens()))->toBe([
+        '--shadow-1 (dark): no token for css value 0 1px 2px #000000',
+        '--shadow-1 (system dark): no token for css value 0 1px 2px #000000',
+    ]);
 });
 
 it('ignores variables inside comments', function () {

@@ -146,4 +146,42 @@ final class DesignTokens
 
         return $invalid;
     }
+
+    /**
+     * Shadows that do not take every colour from a colour token, so they would not switch with the theme.
+     *
+     * @return list<string> lines like `shadow.2: #1a2027`
+     */
+    public function invalidShadows(): array
+    {
+        $invalid = [];
+
+        foreach ($this->data['shadow'] ?? [] as $name => $value) {
+            if (! is_string($value)) {
+                $invalid[] = "shadow.{$name}: one value for both themes expected";
+
+                continue;
+            }
+
+            preg_match_all('/#[0-9a-f]{3,8}\\b|\\b(?:rgba?|hsla?|oklch|oklab)\\(/i', $value, $literals);
+
+            foreach ($literals[0] as $literal) {
+                $invalid[] = "shadow.{$name}: {$literal}";
+            }
+
+            preg_match_all('/var\\(--color-([\\w-]+)\\)/', $value, $references);
+
+            if ($references[1] === []) {
+                $invalid[] = "shadow.{$name}: no colour token";
+            }
+
+            foreach ($references[1] as $color) {
+                if (! array_key_exists($color, $this->data['color'] ?? [])) {
+                    $invalid[] = "shadow.{$name}: unknown colour token {$color}";
+                }
+            }
+        }
+
+        return $invalid;
+    }
 }
