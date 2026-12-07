@@ -6,7 +6,6 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
-        @fonts
         @vite(['resources/css/app.css', 'resources/js/app.ts'])
         @inertiaHead
     </head>
