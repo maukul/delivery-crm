@@ -46,3 +46,24 @@ it('uses design tokens instead of colours written directly', function () {
 
     expect($findings->all())->toBe([], "Colours outside design tokens:\n".$findings->implode("\n"));
 });
+
+it('leaves colour tokens to the design system stylesheet', function () {
+    $overrides = collect(filesUsingDesignTokens())
+        ->flatMap(function (string $path): array {
+            $source = (string) preg_replace_callback(
+                '~/\*.*?\*/|<!--.*?-->~s',
+                fn (array $comment): string => str_repeat("\n", substr_count($comment[0], "\n")),
+                (string) file_get_contents(base_path($path)),
+            );
+
+            preg_match_all('~(?<![\w-])(--color-[\w-]+)[\'"]?\s*:~', $source, $matches, PREG_OFFSET_CAPTURE);
+
+            return array_map(
+                fn (array $match): string => $path.':'.(substr_count($source, "\n", 0, $match[1]) + 1).': '.$match[0],
+                $matches[1],
+            );
+        })
+        ->values();
+
+    expect($overrides->all())->toBe([], "Colour tokens set outside the design system stylesheet:\n".$overrides->implode("\n"));
+});

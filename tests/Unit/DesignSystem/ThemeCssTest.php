@@ -36,7 +36,10 @@ it('defines the same dark theme for the explicit choice and the system preferenc
 
     $darkColors = array_filter($theme->darkVariables(), fn (string $name): bool => str_starts_with($name, '--color-'), ARRAY_FILTER_USE_KEY);
 
-    expect($darkColors)->toEqualCanonicalizing($expected)
+    ksort($expected);
+    ksort($darkColors);
+
+    expect($darkColors)->toBe($expected)
         ->and($theme->systemDarkVariables())->toBe($theme->darkVariables());
 });
 
@@ -49,7 +52,7 @@ it('sets colours only in the theme and the two dark blocks', function () {
 });
 
 it('loads the theme after tailwind', function () {
-    $appCss = (string) file_get_contents(resource_path('css/app.css'));
+    $appCss = (string) preg_replace('~/\*.*?\*/~s', '', (string) file_get_contents(resource_path('css/app.css')));
     $tailwind = strpos($appCss, "@import 'tailwindcss'");
     $theme = strpos($appCss, "@import './design-system/theme.css'");
 
