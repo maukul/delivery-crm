@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.0](https://github.com/maukul/delivery-crm/compare/v1.2.0...v1.3.0) (2026-12-07)
+
+
+### Features
+
+* **ui:** add admin design tokens and ibm plex fonts ([7f0fb92](https://github.com/maukul/delivery-crm/commit/7f0fb92426dc8eb8230ad631bdeccc6fc19039f3))
+* **ui:** add design token export ([f2d1d5a](https://github.com/maukul/delivery-crm/commit/f2d1d5a0756584d829ed3e1ba10bd1511b8990de))
+* **ui:** add ibm plex fonts ([88a2da1](https://github.com/maukul/delivery-crm/commit/88a2da16de6e0da1e8d3e6330974f1961511dadc))
+* **ui:** apply design tokens to the admin styles ([2704a79](https://github.com/maukul/delivery-crm/commit/2704a7923d82b601b364842feae6de995cb45787))
+* **ui:** drop bunny fonts in favour of bundled plex ([2e51023](https://github.com/maukul/delivery-crm/commit/2e510233acef88a792389f62eb1872cfd6b9b53a))
+* **ui:** send root url to the admin ([d29a545](https://github.com/maukul/delivery-crm/commit/d29a5452af34ac44719596fb99f72104d5901a33))
+
 ## [1.2.0](https://github.com/maukul/delivery-crm/compare/v1.1.0...v1.2.0) (2026-12-03)
 
 
