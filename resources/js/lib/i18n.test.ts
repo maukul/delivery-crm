@@ -31,6 +31,13 @@ describe('translate', () => {
         expect(translate('uk', 'prefix', { title: 'A', titles: 'B' }, dictionaries)).toBe('A і B');
     });
 
+    it('keeps placeholders inside replacement values as they are', () => {
+        expect(translate('uk', 'prefix', { titles: 'Depot :title', title: ':TITLE' }, dictionaries)).toBe(
+            ':TITLE і Depot :title',
+        );
+        expect(translate('uk', 'greeting', { name: ':Name' }, dictionaries)).toBe('Привіт, :Name! :Name — :NAME');
+    });
+
     it('returns the key and reports a missing text', () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 

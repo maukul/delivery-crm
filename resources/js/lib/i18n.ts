@@ -40,19 +40,30 @@ function capitalize(value: string): string {
 }
 
 /**
- * Replace `:name`, `:Name` and `:NAME` the way Laravel does.
+ * Replace `:name`, `:Name` and `:NAME` in one pass, longest first, like
+ * Laravel's `strtr`, so placeholders inside the values stay as they are.
  */
 function replace(text: string, replacements: Replacements): string {
-    const names = Object.keys(replacements).sort((a, b) => b.length - a.length);
+    const values = new Map<string, string>();
 
-    return names.reduce((result, name) => {
-        const value = String(replacements[name]);
+    for (const [name, raw] of Object.entries(replacements)) {
+        const value = String(raw);
 
-        return result
-            .replaceAll(`:${capitalize(name)}`, capitalize(value))
-            .replaceAll(`:${name.toUpperCase()}`, value.toUpperCase())
-            .replaceAll(`:${name}`, value);
-    }, text);
+        values.set(`:${capitalize(name)}`, capitalize(value));
+        values.set(`:${name.toUpperCase()}`, value.toUpperCase());
+        values.set(`:${name}`, value);
+    }
+
+    if (values.size === 0) {
+        return text;
+    }
+
+    const pattern = [...values.keys()]
+        .sort((a, b) => b.length - a.length)
+        .map((placeholder) => placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('|');
+
+    return text.replace(new RegExp(pattern, 'g'), (placeholder) => values.get(placeholder) ?? placeholder);
 }
 
 /**
