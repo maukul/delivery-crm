@@ -54,6 +54,15 @@ it('uses php 8.4 for php jobs', function (string $job) {
     expect($setup['with']['php-version'] ?? null)->toBe('8.4');
 })->with(['pint', 'larastan', 'tests']);
 
+it('enables the sockets extension where composer installs the browser plugin', function (string $job) {
+    $setup = collect(testsWorkflow()['jobs'][$job]['steps'])
+        ->first(fn (array $step): bool => str_starts_with($step['uses'] ?? '', 'shivammathur/setup-php'));
+
+    $extensions = array_map('trim', explode(',', $setup['with']['extensions'] ?? ''));
+
+    expect($extensions)->toContain('sockets');
+})->with(['pint', 'larastan', 'tests', 'sail-smoke']);
+
 it('runs tests against postgres 17 and redis 7', function () {
     $services = testsWorkflow()['jobs']['tests']['services'];
 
