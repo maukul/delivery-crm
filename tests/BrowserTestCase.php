@@ -4,12 +4,15 @@ namespace Tests;
 
 use Illuminate\Support\Facades\Vite;
 use Symfony\Component\Finder\Finder;
+use Tests\Support\Browser\BrowserHelpers;
 
 /**
  * Base for tests that drive a real browser against the testing build.
  */
 abstract class BrowserTestCase extends TestCase
 {
+    use BrowserHelpers;
+
     public const string BUILD_DIRECTORY = 'build-testing';
 
     /**
