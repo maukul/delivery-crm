@@ -4,6 +4,7 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
+        "build:testing": "VITE_FIXTURE_PAGES=true vite build",
         "dev": "vite",
         "test": "vitest run"
     },
