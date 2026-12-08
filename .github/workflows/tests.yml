@@ -53,6 +53,7 @@ jobs:
       - run: npx vue-tsc --noEmit
       - run: npm run build
       - run: npm test
+      - run: npm run storybook:build
 
   tests:
     name: Tests
@@ -142,6 +143,7 @@ jobs:
       - run: npm ci
       - run: cp .env.example .env && php artisan key:generate
       - run: npm run build:testing
+      - run: npm run storybook:build
       - run: npx playwright install --with-deps chromium
       - run: php artisan test --testsuite=Browser --parallel
       - uses: actions/upload-artifact@v7

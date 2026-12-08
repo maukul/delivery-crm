@@ -14,5 +14,5 @@
         "resolveJsonModule": true,
         "types": ["vite/client"]
     },
-    "include": ["resources/js/**/*.ts", "resources/js/**/*.d.ts", "resources/js/**/*.vue", "tests/Fixtures/js/**/*"]
+    "include": ["resources/js/**/*.ts", "resources/js/**/*.d.ts", "resources/js/**/*.vue", "tests/Fixtures/js/**/*", ".storybook/**/*"]
 }

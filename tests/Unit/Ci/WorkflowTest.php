@@ -44,6 +44,8 @@ it('checks formatting, types and tests with the expected commands', function (st
     ['frontend', 'npx vue-tsc --noEmit'],
     ['frontend', 'npm run build'],
     ['frontend', 'npm test'],
+    ['frontend', 'npm run storybook:build'],
+    ['browser', 'npm run storybook:build'],
     ['browser', 'npm run build:testing'],
     ['browser', 'npx playwright install --with-deps chromium'],
     ['browser', 'php artisan test --testsuite=Browser'],
