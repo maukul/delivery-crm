@@ -33,6 +33,8 @@ abstract class BrowserTestCase extends TestCase
         $this->ensureFreshBuild();
 
         Vite::useBuildDirectory(self::BUILD_DIRECTORY);
+
+        config(['app.first_frame_probe' => true]);
     }
 
     protected function tearDown(): void
