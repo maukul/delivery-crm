@@ -1,0 +1,13 @@
+{
+    "shell": {
+        "version": "Версія :version"
+    },
+    "home": {
+        "title": "Головна"
+    },
+    "locales": {
+        "uk": "Українська",
+        "ru": "Русский",
+        "en": "English"
+    }
+}
