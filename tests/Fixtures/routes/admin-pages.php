@@ -9,4 +9,5 @@ use Inertia\Inertia;
  */
 Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(function () {
     Route::get('probe', fn () => Inertia::render('Probe', ['title' => 'Probe page']))->name('probe');
+    Route::patch('probe', fn () => response()->noContent())->name('probe.update');
 });
