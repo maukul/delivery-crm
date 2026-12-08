@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Route;
 abstract class TestCase extends BaseTestCase
 {
     /**
+     * Replace Vite assets with empty tags. Browser tests load the real build.
+     */
+    protected bool $fakeVite = true;
+
+    /**
      * Boot the application and point the migrator at the fixture migrations.
      */
     public function createApplication(): Application
@@ -27,7 +32,10 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        $this->withoutVite();
+        if ($this->fakeVite) {
+            $this->withoutVite();
+        }
+
         $this->registerFixtureRoutes();
     }
 
