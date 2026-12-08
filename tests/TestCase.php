@@ -37,6 +37,8 @@ abstract class TestCase extends BaseTestCase
         }
 
         $this->registerFixtureRoutes();
+
+        config()->push('inertia.pages.paths', __DIR__.'/Fixtures/js/pages');
     }
 
     /**

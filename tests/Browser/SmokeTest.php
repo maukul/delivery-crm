@@ -9,3 +9,11 @@ it('renders the admin home page from the testing build', function () {
 
     BrowserAssertions::assertConsoleClean($page);
 });
+
+it('renders pages that exist only in the testing build', function () {
+    $page = visit(route('admin.test.probe', absolute: false));
+
+    $page->assertSee('Probe page');
+
+    BrowserAssertions::assertConsoleClean($page);
+});
