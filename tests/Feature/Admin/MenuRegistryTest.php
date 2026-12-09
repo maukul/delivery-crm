@@ -7,6 +7,7 @@ use App\Support\Admin\Menu\MenuItem;
 use App\Support\Admin\Menu\MenuRegistry;
 use App\Support\Admin\Menu\MenuSection;
 use Illuminate\Support\Facades\Route;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Fixtures\FixtureMenuServiceProvider;
 
 /**
@@ -162,3 +163,20 @@ it('gives fixture menu entries a text in every interface language', function (st
         expect(__($item->label, locale: $locale))->not->toBe($item->label);
     }
 })->with(['uk', 'ru', 'en']);
+
+it('passes an item declared only in a service provider to the menu of its section', function () {
+    $this->withSession(['locale' => 'en'])
+        ->get('/admin')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('menu.1.key', 'dictionaries')
+            ->where('menu.1.label', 'Dictionaries')
+            ->where('menu.1.entries.0', [
+                'type' => 'item',
+                'key' => 'countries',
+                'label' => 'Test records',
+                'icon' => 'globe',
+                'url' => '/admin/countries',
+                'active' => false,
+            ])
+        );
+});

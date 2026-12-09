@@ -2,13 +2,30 @@
 
 use Inertia\Testing\AssertableInertia as Assert;
 
-it('opens the service page on the admin ui stack', function () {
+it('opens the home page titled home', function () {
     $this->get('/admin')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Home')
-            ->where('title', __('admin.home.title'))
-            ->where('version', config('app.version'))
+            ->where('title', 'Головна')
+            ->missing('name')
+            ->missing('version')
+        );
+});
+
+it('shares the product name from the deployment settings', function () {
+    config(['app.name' => 'Courier Desk']);
+
+    $this->get('/admin')
+        ->assertInertia(fn (Assert $page) => $page->where('app.name', 'Courier Desk'));
+});
+
+it('shares the menu and no breadcrumbs on home', function () {
+    $this->get('/admin')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('menu.0.entries.0.key', 'home')
+            ->where('menu.0.entries.0.active', true)
+            ->where('breadcrumbs', [])
         );
 });
 

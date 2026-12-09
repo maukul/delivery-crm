@@ -25,7 +25,7 @@ it('keeps the chosen language for the rest of the session', function () {
     $this->get('/admin')
         ->assertInertia(fn (Assert $page) => $page
             ->where('locale', 'en')
-            ->where('title', 'Admin panel')
+            ->where('title', 'Home')
         );
 
     $this->flushSession();

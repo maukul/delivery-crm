@@ -11,7 +11,11 @@
         "pageLoading": "Loading page"
     },
     "home": {
-        "title": "Home"
+        "title": "Home",
+        "empty": {
+            "title": "Sections are in the menu",
+            "description": "Choose a section in the menu on the left to start working."
+        }
     },
     "locales": {
         "uk": "Українська",

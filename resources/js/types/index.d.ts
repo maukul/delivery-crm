@@ -1,3 +1,5 @@
+import type { IconName } from '../components/ui/icons';
+
 /**
  * A supported interface and content locale.
  */
@@ -21,12 +23,57 @@ export type FlashMessage = {
 };
 
 /**
+ * A menu link as the server resolved it for the current page.
+ */
+export type MenuItem = {
+    type: 'item';
+    key: string;
+    label: string;
+    icon: IconName;
+    url: string;
+    active: boolean;
+};
+
+/**
+ * A menu entry that expands into items of one level.
+ */
+export type MenuGroup = {
+    type: 'group';
+    key: string;
+    label: string;
+    icon: IconName;
+    active: boolean;
+    expanded: boolean;
+    items: MenuItem[];
+};
+
+/**
+ * A titled block of the menu.
+ */
+export type MenuSection = {
+    key: string;
+    label: string;
+    entries: (MenuItem | MenuGroup)[];
+};
+
+/**
+ * A level of the breadcrumbs. A menu section has no page, so it has no address.
+ */
+export type Breadcrumb = {
+    label: string;
+    url: string | null;
+};
+
+/**
  * Props shared with every admin page.
  */
 export type SharedProps = {
     app: {
+        name: string;
         version: string;
     };
+    menu: MenuSection[];
+    breadcrumbs: Breadcrumb[];
     locale: Locale;
     locales: Locale[];
     flash: FlashMessage | null;

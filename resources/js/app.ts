@@ -16,7 +16,8 @@ const fixturePages: PageModules =
         : {};
 
 createInertiaApp({
-    title: (title) => (title ? `${title} — ${import.meta.env.VITE_APP_NAME}` : import.meta.env.VITE_APP_NAME),
+    // Pages set the whole tab title themselves: the product name comes from the server.
+    title: (title) => title,
     resolve: async (name) => {
         const page = pages[`./pages/${name}.vue`] ?? fixturePages[`../../tests/Fixtures/js/pages/${name}.vue`];
 
