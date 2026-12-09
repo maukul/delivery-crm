@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="TRow extends Record<string, unknown>">
 import { rowSortingFeature, tableFeatures, useTable, type ColumnDef, type SortingState } from '@tanstack/vue-table';
 import { computed, useSlots } from 'vue';
+import { orDash } from '../../lib/format';
 import { useTrans } from '../../lib/i18n';
 import Icon from './Icon.vue';
 import type { IconName } from './icons';
@@ -146,7 +147,7 @@ function isSelected(row: TRow): boolean {
 }
 
 function display(value: unknown): string {
-    return value === null || value === undefined || value === '' ? '—' : String(value);
+    return orDash(value === null || value === undefined ? value : String(value));
 }
 </script>
 
