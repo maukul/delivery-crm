@@ -15,7 +15,11 @@ const emit = defineEmits<{ change: [page: number] }>();
 const { t, locale } = useTrans();
 
 const nav = useTemplateRef<HTMLElement>('nav');
-const lastControl = ref<'prev' | 'next' | null>(null);
+/**
+ * The button pressed and the page it asked for; focus returns to it only when that page arrives,
+ * so a search or filter that returns to page 1 never pulls focus out of its field.
+ */
+const pending = ref<{ control: 'prev' | 'next'; page: number } | null>(null);
 
 const lastPage = computed<number>(() => Math.max(1, Math.ceil(props.total / props.perPage)));
 const isFirst = computed<boolean>(() => props.page <= 1);
@@ -33,8 +37,10 @@ function go(control: 'prev' | 'next'): void {
         return;
     }
 
-    lastControl.value = control;
-    emit('change', control === 'prev' ? props.page - 1 : props.page + 1);
+    const page = control === 'prev' ? props.page - 1 : props.page + 1;
+
+    pending.value = { control, page };
+    emit('change', page);
 }
 
 /**
@@ -42,11 +48,19 @@ function go(control: 'prev' | 'next'): void {
  */
 watch(
     () => props.page,
-    async () => {
+    async (page) => {
+        const requested = pending.value;
+
+        pending.value = null;
+
+        if (requested === null || requested.page !== page) {
+            return;
+        }
+
         await nextTick();
 
-        if (lastControl.value && !nav.value?.contains(document.activeElement)) {
-            nav.value?.querySelector<HTMLElement>(`[data-control="${lastControl.value}"]`)?.focus();
+        if (!nav.value?.contains(document.activeElement)) {
+            nav.value?.querySelector<HTMLElement>(`[data-control="${requested.control}"]`)?.focus();
         }
     },
 );
