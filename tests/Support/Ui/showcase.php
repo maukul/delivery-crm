@@ -17,6 +17,8 @@ return [
     'ui/Formatted.vue' => ['Dates', 'Numbers', 'Money', 'Measures', 'Missing'],
     'ui/Icon.vue' => ['Default', 'Sizes', 'WithLabel', 'AllIcons'],
     'ui/LoadingIndicator.vue' => ['Inline', 'Skeleton'],
+    'ui/PageHeader.vue' => ['Default', 'TwoActions', 'ThreeActions', 'LongTitle'],
+    'ui/Panel.vue' => ['Default', 'WithActions', 'WithFooter', 'Flush'],
     'ui/Tabs.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'WithError', 'Disabled'],
     'ui/Tooltip.vue' => ['Name', 'Explanation'],
 ];

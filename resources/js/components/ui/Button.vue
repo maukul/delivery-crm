@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useTrans } from '../../lib/i18n';
 import Icon from './Icon.vue';
@@ -12,6 +13,10 @@ const props = withDefaults(
         variant?: 'primary' | 'secondary' | 'quiet' | 'danger';
         size?: 'default' | 'compact';
         type?: 'button' | 'submit';
+        /**
+         * Address of a page: the button becomes a link that looks like a button.
+         */
+        href?: string;
         icon?: IconName;
         /**
          * Accessible name of a button that shows only its icon.
@@ -31,6 +36,7 @@ const props = withDefaults(
         variant: 'secondary',
         size: 'default',
         type: 'button',
+        href: undefined,
         icon: undefined,
         label: undefined,
         disabled: false,
@@ -72,10 +78,12 @@ function press(event: MouseEvent): void {
 
 <template>
     <Tooltip :text="label ?? ''" :disabled="!iconOnly">
-        <button
+        <component
+            :is="href ? Link : 'button'"
             v-bind="$attrs"
-            :type="type"
-            :disabled="disabled"
+            :href="href"
+            :type="href ? undefined : type"
+            :disabled="href ? undefined : disabled"
             :aria-busy="loading ? 'true' : undefined"
             :aria-label="label"
             class="focus-ring inline-grid shrink-0 select-none place-items-center rounded-sm text-label whitespace-nowrap disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled disabled:text-text-disabled"
@@ -90,6 +98,6 @@ function press(event: MouseEvent): void {
                 <Icon name="loader-circle" class="animate-spin motion-reduce:[animation-duration:3s]" />
                 <span v-if="!iconOnly">{{ loadingText ?? t('ui.common.loading') }}</span>
             </span>
-        </button>
+        </component>
     </Tooltip>
 </template>
