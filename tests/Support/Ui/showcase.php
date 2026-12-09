@@ -23,6 +23,7 @@ return [
     'ui/Icon.vue' => ['Default', 'Sizes', 'WithLabel', 'AllIcons'],
     'ui/LoadingIndicator.vue' => ['Inline', 'Skeleton'],
     'ui/PageHeader.vue' => ['Default', 'TwoActions', 'ThreeActions', 'LongTitle'],
+    'ui/Pagination.vue' => ['Default', 'FirstPage', 'LastPage', 'SinglePage'],
     'ui/Panel.vue' => ['Default', 'WithActions', 'WithFooter', 'Flush'],
     'ui/StatusBadge.vue' => ['Tones', 'LongText'],
     'ui/Tabs.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'WithError', 'Disabled'],

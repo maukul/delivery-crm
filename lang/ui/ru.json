@@ -40,5 +40,13 @@
     },
     "table": {
         "actions": "Действия"
+    },
+    "pagination": {
+        "label": "Страницы",
+        "range": ":from–:to из :total",
+        "total": "Всего: :total",
+        "page": "Страница :page из :pages",
+        "previous": "Предыдущая",
+        "next": "Следующая"
     }
 }

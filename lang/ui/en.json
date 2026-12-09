@@ -40,5 +40,13 @@
     },
     "table": {
         "actions": "Actions"
+    },
+    "pagination": {
+        "label": "Pages",
+        "range": ":from–:to of :total",
+        "total": "Total: :total",
+        "page": "Page :page of :pages",
+        "previous": "Previous",
+        "next": "Next"
     }
 }

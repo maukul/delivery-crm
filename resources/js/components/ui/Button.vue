@@ -19,6 +19,10 @@ const props = withDefaults(
         href?: string;
         icon?: IconName;
         /**
+         * Put the icon after the text, as for «Next».
+         */
+        iconEnd?: boolean;
+        /**
          * Accessible name of a button that shows only its icon.
          */
         label?: string;
@@ -38,6 +42,7 @@ const props = withDefaults(
         type: 'button',
         href: undefined,
         icon: undefined,
+        iconEnd: false,
         label: undefined,
         disabled: false,
         loading: false,
@@ -66,7 +71,9 @@ const classes = computed<string[]>(() => [
 ]);
 
 function press(event: MouseEvent): void {
-    if (props.loading) {
+    const target = event.currentTarget as HTMLElement | null;
+
+    if (props.loading || target?.getAttribute('aria-disabled') === 'true') {
         event.preventDefault();
 
         return;
@@ -86,13 +93,14 @@ function press(event: MouseEvent): void {
             :disabled="href ? undefined : disabled"
             :aria-busy="loading ? 'true' : undefined"
             :aria-label="label"
-            class="focus-ring inline-grid shrink-0 select-none place-items-center rounded-sm text-label whitespace-nowrap disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled disabled:text-text-disabled"
+            class="focus-ring inline-grid shrink-0 select-none place-items-center rounded-sm text-label whitespace-nowrap disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled disabled:text-text-disabled aria-disabled:cursor-not-allowed aria-disabled:border-transparent aria-disabled:bg-disabled aria-disabled:text-text-disabled"
             :class="classes"
             @click="press"
         >
             <span class="col-start-1 row-start-1 inline-flex items-center gap-2" :class="{ invisible: loading }">
-                <Icon v-if="icon" :name="icon" />
+                <Icon v-if="icon && !iconEnd" :name="icon" />
                 <slot v-if="!iconOnly" />
+                <Icon v-if="icon && iconEnd" :name="icon" />
             </span>
             <span v-if="loading" class="col-start-1 row-start-1 inline-flex items-center gap-2">
                 <Icon name="loader-circle" class="animate-spin motion-reduce:[animation-duration:3s]" />

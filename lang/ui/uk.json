@@ -40,5 +40,13 @@
     },
     "table": {
         "actions": "Дії"
+    },
+    "pagination": {
+        "label": "Сторінки",
+        "range": ":from–:to із :total",
+        "total": "Усього: :total",
+        "page": "Сторінка :page із :pages",
+        "previous": "Попередня",
+        "next": "Наступна"
     }
 }
