@@ -9,6 +9,9 @@
  * @return array<string, list<string>>
  */
 return [
+    'form/FormField.vue' => ['Default', 'Required', 'WithHint', 'Error', 'Computed', 'LongLabel'],
+    'form/TextArea.vue' => ['Default', 'Hover', 'Focus', 'Disabled', 'Error', 'Computed'],
+    'form/TextInput.vue' => ['Default', 'Hover', 'Focus', 'Disabled', 'Error', 'Computed'],
     'shell/ToastRegion.vue' => ['Stack'],
     'shell/TopProgress.vue' => ['Loading'],
     'ui/Accordion.vue' => ['Collapsed', 'Expanded', 'Hover', 'Focus', 'Pressed', 'Disabled'],
