@@ -16,6 +16,7 @@ Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(fun
         'actionCount' => $count,
     ]))->whereIn('count', ['2', '3'])->name('page-actions');
 
+    Route::get('wide-table', fn () => Inertia::render('WideTable', ['title' => 'Wide table']))->name('wide-table');
     Route::get('cities', fn () => Inertia::render('Probe', ['title' => 'Cities']))->name('cities');
     Route::get('streets', fn () => Inertia::render('Probe', ['title' => 'Streets']))->name('streets');
 

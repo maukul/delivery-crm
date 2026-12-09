@@ -187,3 +187,18 @@ it('opens the items of a group in a flyout in the collapsed menu', function () {
 
     BrowserAssertions::assertConsoleClean($page);
 });
+
+it('opens the full menu below 1280 px even when it is collapsed', function () {
+    $page = visit('/admin')->resize(1440, 900);
+
+    $page->click(TOGGLE);
+
+    expect(menuWidth($page))->toBe(49);
+
+    $page->resize(1024, 768)
+        ->click(TOGGLE)
+        ->assertVisible('#main-menu a:has-text("Тестові записи")');
+
+    expect(menuWidth($page))->toBe(240)
+        ->and($page->script('localStorage.getItem("dcrm.sidebar")'))->toBe('collapsed');
+});
