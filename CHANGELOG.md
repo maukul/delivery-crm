@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.4.0](https://github.com/maukul/delivery-crm/compare/v1.3.1...v1.4.0) (2026-12-09)
+
+
+### Features
+
+* **i18n:** keep interface texts in shared json files ([0debb28](https://github.com/maukul/delivery-crm/commit/0debb2834df904025d8107fda67561a640aac01d))
+* **i18n:** translate interface texts in vue ([9ab749c](https://github.com/maukul/delivery-crm/commit/9ab749c2789c5113d70a83cda4754f31a918ac7b))
+* **ui:** add admin ui foundation with i18n, theme and test tooling ([934bfbe](https://github.com/maukul/delivery-crm/commit/934bfbe0ddf50c560342b1565230bddd42676f48))
+* **ui:** apply the saved theme before the first paint ([b0bbb89](https://github.com/maukul/delivery-crm/commit/b0bbb89815d64059742a09055245d38e0fc43839))
+
+
+### Bug Fixes
+
+* **i18n:** keep placeholders inside replacement values intact ([356b97f](https://github.com/maukul/delivery-crm/commit/356b97fbd4edaf43b892d0608f1a4ddb317452bd))
+
+
+### Build System
+
+* add storybook showcase ([fe0ffc8](https://github.com/maukul/delivery-crm/commit/fe0ffc8ab44fb96ee6bd68d345a1ce6ee2bb386b))
+* **deps:** add ui, showcase and test packages ([f075f10](https://github.com/maukul/delivery-crm/commit/f075f10da973e4d0640da85cc70a3ed4cdd2484b))
+
 ## [1.3.1](https://github.com/maukul/delivery-crm/compare/v1.3.0...v1.3.1) (2026-12-07)
 
 
