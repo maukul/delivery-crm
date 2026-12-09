@@ -11,6 +11,10 @@ use Tests\Fixtures\FixtureMenuServiceProvider;
 Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(function () {
     Route::get('probe', fn () => Inertia::render('Probe', ['title' => 'Probe page']))->name('probe');
     Route::patch('probe', fn () => response()->noContent())->name('probe.update');
+    Route::get('page-actions/{count}', fn (int $count) => Inertia::render('PageActions', [
+        'title' => 'Page with actions',
+        'actionCount' => $count,
+    ]))->whereIn('count', ['2', '3'])->name('page-actions');
 
     foreach (range(1, FixtureMenuServiceProvider::LONG_MENU_SIZE) as $number) {
         Route::get("long-menu/{$number}", fn () => Inertia::render('Probe', ['title' => "Long menu item {$number}"]))

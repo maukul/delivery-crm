@@ -32,3 +32,28 @@ it('sets the document language to the interface language', function () {
 
     BrowserAssertions::assertConsoleClean($page);
 });
+
+it('shows up to two more page actions as buttons', function () {
+    $page = visit(route('admin.test.page-actions', ['count' => 2], absolute: false));
+
+    $page->assertVisible('[data-action="export"]')
+        ->assertVisible('[data-action="print"]')
+        ->assertVisible('[data-action="create"]')
+        ->assertDontSee('Archive')
+        ->assertTitle('Page with actions — Delivery CRM');
+
+    BrowserAssertions::assertConsoleClean($page);
+});
+
+it('moves three more page actions into the action menu', function () {
+    $page = visit(route('admin.test.page-actions', ['count' => 3], absolute: false));
+
+    $page->assertMissing('[data-action="export"]')
+        ->assertVisible('[data-action="create"]')
+        ->click('[aria-label="'.__('ui.common.more', locale: 'uk').'"]')
+        ->assertVisible('[role="menuitem"]:has-text("Export")')
+        ->assertVisible('[role="menuitem"]:has-text("Print")')
+        ->assertVisible('[role="menuitem"]:has-text("Archive")');
+
+    BrowserAssertions::assertConsoleClean($page);
+});
