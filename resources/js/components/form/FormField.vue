@@ -17,8 +17,13 @@ const props = withDefaults(
          * The id of the control; generated when not given. Links from the error summary use it.
          */
         id?: string;
+        /**
+         * `stacked` — label above the control; `inline` — label beside a checkbox or switch;
+         * `group` — a fieldset with a legend around radio buttons. Hint and error always go under it all.
+         */
+        layout?: 'stacked' | 'inline' | 'group';
     }>(),
-    { required: false, hint: undefined, error: undefined, id: undefined },
+    { required: false, hint: undefined, error: undefined, id: undefined, layout: 'stacked' },
 );
 
 defineSlots<{
@@ -57,19 +62,39 @@ provideField({
 </script>
 
 <template>
-    <div class="flex flex-col gap-1">
-        <label :id="labelId" :for="controlId" class="text-label break-words text-text">
+    <component :is="layout === 'group' ? 'fieldset' : 'div'" class="flex min-w-0 flex-col gap-1">
+        <legend v-if="layout === 'group'" :id="labelId" class="mb-1 text-label break-words text-text">
             {{ label }}
             <template v-if="required">
                 <span aria-hidden="true" class="text-error-text">*</span>
                 <span class="sr-only">({{ t('ui.common.required') }})</span>
             </template>
-        </label>
-        <slot />
+        </legend>
+        <div v-if="layout === 'inline'" class="flex items-start gap-2">
+            <slot />
+            <label :id="labelId" :for="controlId" class="text-body break-words text-text">
+                {{ label }}
+                <template v-if="required">
+                    <span aria-hidden="true" class="text-error-text">*</span>
+                    <span class="sr-only">({{ t('ui.common.required') }})</span>
+                </template>
+            </label>
+        </div>
+        <template v-else-if="layout === 'stacked'">
+            <label :id="labelId" :for="controlId" class="text-label break-words text-text">
+                {{ label }}
+                <template v-if="required">
+                    <span aria-hidden="true" class="text-error-text">*</span>
+                    <span class="sr-only">({{ t('ui.common.required') }})</span>
+                </template>
+            </label>
+            <slot />
+        </template>
+        <slot v-else />
         <p v-if="hint" :id="hintId" class="text-small break-words text-text-muted">{{ hint }}</p>
         <p v-if="shownError" :id="errorId" class="flex items-start gap-1 text-small break-words text-error-text">
             <Icon name="circle-alert" class="mt-half" />
             <span>{{ shownError }}</span>
         </p>
-    </div>
+    </component>
 </template>

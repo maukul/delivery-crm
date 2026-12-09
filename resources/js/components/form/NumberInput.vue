@@ -3,7 +3,7 @@ import { computed, ref, useId, watch } from 'vue';
 import type { Unit } from '../../lib/format';
 import { useTrans } from '../../lib/i18n';
 import { formatNumberInput, parseNumberInput } from '../../lib/number-input';
-import { controlClasses, useField, useFieldAttributes } from './field';
+import { calculatedClasses, controlClasses, useField, useFieldAttributes } from './field';
 
 const props = withDefaults(
     defineProps<{
@@ -88,7 +88,7 @@ watch(locale, () => {
             :readonly="readonly"
             :aria-labelledby="unitText && field ? `${field.labelId} ${unitId}` : undefined"
             class="h-8 min-w-0 text-end tabular-nums"
-            :class="[controlClasses, unitText ? 'rounded-e-none' : '']"
+            :class="[controlClasses, calculatedClasses, unitText ? 'rounded-e-none' : '']"
             @focus="focused = true"
             @blur="commit"
         />

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { controlClasses, useField, useFieldAttributes } from './field';
+import { calculatedClasses, controlClasses, useField, useFieldAttributes } from './field';
 
 withDefaults(
     defineProps<{
@@ -28,6 +28,6 @@ const fieldAttributes = useFieldAttributes(useField());
         :readonly="readonly"
         :autocomplete="autocomplete"
         class="h-8"
-        :class="controlClasses"
+        :class="[controlClasses, calculatedClasses]"
     />
 </template>

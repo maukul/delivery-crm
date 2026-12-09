@@ -64,7 +64,8 @@
         "more": "Інші рівні"
     },
     "fields": {
-        "numberFormat": "Введіть число, наприклад 12,5."
+        "numberFormat": "Введіть число, наприклад 12,5.",
+        "selectPlaceholder": "Виберіть…"
     },
     "form": {
         "errorSummary": "У формі :count помилка|У формі :count помилки|У формі :count помилок"

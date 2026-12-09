@@ -64,7 +64,8 @@
         "more": "More levels"
     },
     "fields": {
-        "numberFormat": "Enter a number, for example 12.5."
+        "numberFormat": "Enter a number, for example 12.5.",
+        "selectPlaceholder": "Select…"
     },
     "form": {
         "errorSummary": "The form has :count error|The form has :count errors"

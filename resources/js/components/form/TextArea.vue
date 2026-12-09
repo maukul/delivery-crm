@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { controlClasses, useField, useFieldAttributes } from './field';
+import { calculatedClasses, controlClasses, useField, useFieldAttributes } from './field';
 
 withDefaults(
     defineProps<{
@@ -26,6 +26,6 @@ const fieldAttributes = useFieldAttributes(useField());
         :disabled="disabled"
         :readonly="readonly"
         class="field-sizing-content min-h-20 resize-y py-1-half"
-        :class="controlClasses"
+        :class="[controlClasses, calculatedClasses]"
     />
 </template>
