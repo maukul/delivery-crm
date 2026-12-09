@@ -19,7 +19,7 @@ return [
     'form/TextArea.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Error', 'Computed'],
     'form/TextInput.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Error', 'Computed'],
     'form/TranslationField.vue' => ['Empty', 'Filled', 'WithErrors', 'Counter', 'OverLimit', 'Multiline'],
-    'shell/AdminLayout.vue' => ['Default'],
+    'shell/AdminLayout.vue' => ['Default', 'LongTexts', 'LongTextsCollapsed', 'Narrow'],
     'shell/AppFooter.vue' => ['Default'],
     'shell/LocaleSwitcher.vue' => ['Default', 'Open'],
     'shell/Sidebar.vue' => ['Default', 'ActiveInGroup', 'LongLabels', 'Collapsed'],
