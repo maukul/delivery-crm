@@ -74,5 +74,10 @@
         "filled": "filled",
         "empty": "empty",
         "filledCount": "Languages filled: :filled of :total"
+    },
+    "menu": {
+        "sections": {
+            "main": "Main"
+        }
     }
 }

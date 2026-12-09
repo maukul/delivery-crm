@@ -74,5 +74,10 @@
         "filled": "заполнено",
         "empty": "не заполнено",
         "filledCount": "Заполнено языков: :filled из :total"
+    },
+    "menu": {
+        "sections": {
+            "main": "Основное"
+        }
     }
 }
