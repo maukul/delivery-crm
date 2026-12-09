@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { router, usePage } from '@inertiajs/vue3';
+import { nextTick, onBeforeUnmount } from 'vue';
+import { announce, announcement } from '../../lib/announcer';
 import { useTrans } from '../../lib/i18n';
 import AppFooter from './AppFooter.vue';
 import SkipLink from './SkipLink.vue';
@@ -14,6 +17,39 @@ defineSlots<{
 }>();
 
 const { t } = useTrans();
+const page = usePage();
+
+function pathOf(url: string): string {
+    return new URL(url, window.location.origin).pathname;
+}
+
+let shownComponent = page.component;
+let shownPath = pathOf(page.url);
+
+/**
+ * After a visit to another page, focus moves to its title and screen readers read it.
+ * A visit to the same address with another query (search, page, sort, language) keeps focus.
+ */
+const stopListening = router.on('navigate', (event) => {
+    const { component, url } = event.detail.page;
+    const isAnotherPage = component !== shownComponent || pathOf(url) !== shownPath;
+
+    shownComponent = component;
+    shownPath = pathOf(url);
+
+    if (!isAnotherPage) {
+        return;
+    }
+
+    void nextTick(() => {
+        const heading = document.querySelector<HTMLElement>('#content h1');
+
+        heading?.focus();
+        void announce(heading?.textContent ?? '');
+    });
+});
+
+onBeforeUnmount(stopListening);
 </script>
 
 <template>
@@ -27,6 +63,7 @@ const { t } = useTrans();
             </main>
             <AppFooter />
         </div>
+        <div aria-live="polite" aria-atomic="true" class="sr-only">{{ announcement }}</div>
         <ToastRegion />
         <TopProgress />
     </div>

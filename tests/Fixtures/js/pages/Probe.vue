@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
+import AdminPage from '../../../../resources/js/components/templates/AdminPage.vue';
 
 defineProps<{
     title: string;
@@ -7,6 +8,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head :title="title" />
-    <h1>{{ title }}</h1>
+    <AdminPage :title="title">
+        <p><Link href="/admin" data-test="home-link">Home</Link></p>
+    </AdminPage>
 </template>

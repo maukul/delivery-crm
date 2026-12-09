@@ -25,6 +25,7 @@ return [
     'shell/ToastRegion.vue' => ['Stack'],
     'shell/Topbar.vue' => ['Default', 'LongName'],
     'shell/TopProgress.vue' => ['Loading'],
+    'templates/AdminPage.vue' => ['Default', 'WithBreadcrumbs', 'WithActions'],
     'ui/Accordion.vue' => ['Collapsed', 'Expanded', 'Hover', 'Focus', 'Pressed', 'Disabled'],
     'ui/ActionMenu.vue' => ['Default', 'Open', 'HighlightedItem', 'PressedItem', 'DisabledItem', 'DangerItem'],
     'ui/Banner.vue' => ['Warning', 'Error', 'Info', 'Dismissible'],
