@@ -62,5 +62,11 @@
     "breadcrumbs": {
         "label": "Breadcrumbs",
         "more": "More levels"
+    },
+    "fields": {
+        "numberFormat": "Enter a number, for example 12.5."
+    },
+    "form": {
+        "errorSummary": "The form has :count error|The form has :count errors"
     }
 }

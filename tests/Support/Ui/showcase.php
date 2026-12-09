@@ -9,7 +9,9 @@
  * @return array<string, list<string>>
  */
 return [
+    'form/ErrorSummary.vue' => ['Default', 'SingleError'],
     'form/FormField.vue' => ['Default', 'Required', 'WithHint', 'Error', 'Computed', 'LongLabel'],
+    'form/NumberInput.vue' => ['Default', 'Currency', 'Hover', 'Focus', 'Disabled', 'Error', 'Computed'],
     'form/TextArea.vue' => ['Default', 'Hover', 'Focus', 'Disabled', 'Error', 'Computed'],
     'form/TextInput.vue' => ['Default', 'Hover', 'Focus', 'Disabled', 'Error', 'Computed'],
     'shell/ToastRegion.vue' => ['Stack'],

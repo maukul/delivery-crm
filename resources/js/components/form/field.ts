@@ -1,13 +1,31 @@
 import { computed, inject, provide, type ComputedRef, type InjectionKey } from 'vue';
 
 /**
+ * Sent on the window to open whatever hides a field, such as the language tab of a translation field,
+ * before focus moves to it.
+ */
+export const REVEAL_FIELD_EVENT = 'dcrm:reveal-field';
+
+export type RevealFieldDetail = {
+    /**
+     * The field key as the server names it, such as `name.en`.
+     */
+    field: string;
+};
+
+/**
  * What a form field tells the control inside it, so the control is linked to its label, hint and error.
  */
 export type FieldContext = {
     id: string;
+    labelId: string;
     describedBy: ComputedRef<string | undefined>;
     invalid: ComputedRef<boolean>;
     required: ComputedRef<boolean>;
+    /**
+     * Report an error found before sending, such as text that is not a number; null clears it.
+     */
+    setLocalError: (message: string | null) => void;
 };
 
 const fieldKey: InjectionKey<FieldContext> = Symbol('form field');
