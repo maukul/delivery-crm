@@ -48,5 +48,9 @@
         "page": "Page :page of :pages",
         "previous": "Previous",
         "next": "Next"
+    },
+    "search": {
+        "label": "Search by name",
+        "clear": "Clear search"
     }
 }
