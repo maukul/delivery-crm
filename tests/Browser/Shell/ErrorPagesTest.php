@@ -78,6 +78,11 @@ it('offers to reload the page when the session expired on a full page load', fun
         ->assertSee('Оновити сторінку');
 
     assertErrorPageFrame($page);
+
+    $page->click('#content button')
+        ->assertSee('Probe page')
+        ->assertPathIs('/admin/test/probe')
+        ->assertDontSee('Помилка 419');
 });
 
 it('keeps exception details out of the page', function () {

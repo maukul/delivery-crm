@@ -2,7 +2,7 @@
 import { useTrans } from '../../lib/i18n';
 import Button from '../ui/Button.vue';
 
-withDefaults(
+const props = withDefaults(
     defineProps<{
         status: number;
         title: string;
@@ -25,8 +25,24 @@ withDefaults(
 
 const { t } = useTrans();
 
+/**
+ * An expired session shows after a sent form, so reloading would send the form again with the
+ * same stale token. Open the page the form was on instead: the new load renews the protection.
+ */
 function reload(): void {
-    window.location.reload();
+    let target = props.homeUrl;
+
+    try {
+        const previous = new URL(document.referrer);
+
+        if (previous.origin === window.location.origin) {
+            target = previous.href;
+        }
+    } catch {
+        // No previous page: go home.
+    }
+
+    window.location.assign(target);
 }
 </script>
 
