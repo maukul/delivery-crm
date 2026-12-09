@@ -15,6 +15,7 @@ return [
     'ui/Banner.vue' => ['Warning', 'Error', 'Info', 'Dismissible'],
     'ui/Button.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Loading', 'Compact', 'IconOnly'],
     'ui/Code.vue' => ['Default'],
+    'ui/Dialog.vue' => ['Confirm', 'Irreversible', 'Discard', 'Processing', 'Form'],
     'ui/EmptyState.vue' => ['WithAction', 'WithoutAction'],
     'ui/Formatted.vue' => ['Dates', 'Numbers', 'Money', 'Measures', 'Missing'],
     'ui/Icon.vue' => ['Default', 'Sizes', 'WithLabel', 'AllIcons'],
