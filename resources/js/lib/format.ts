@@ -66,6 +66,8 @@ function formatFinite(value: number, locale: Locale, { maxFractionDigits = 3, mi
         maximumFractionDigits: Math.max(maxFractionDigits, minFractionDigits),
         minimumFractionDigits: minFractionDigits,
         useGrouping: 'always',
+        // Zero is shown as a number without a sign, also when rounding makes it zero.
+        signDisplay: 'negative',
     }).formatToParts(value);
 
     return parts

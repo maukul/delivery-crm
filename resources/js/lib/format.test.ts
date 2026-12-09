@@ -64,6 +64,12 @@ describe('formatNumber', () => {
         expect(formatNumber(value, locale)).toBe(shown(expected));
     });
 
+    it('shows negative zero and values rounded to zero without a sign', () => {
+        expect(formatNumber(-0, 'uk')).toBe('0');
+        expect(formatNumber(-0.0001, 'en')).toBe('0');
+        expect(formatMoney(-0.001, 'UAH', 'uk')).toBe(shown('0,00_₴'));
+    });
+
     it('takes the precision of the page', () => {
         expect(formatNumber(1.23456, 'en', { maxFractionDigits: 1 })).toBe('1.2');
         expect(formatNumber(2, 'uk', { minFractionDigits: 2 })).toBe('2,00');
