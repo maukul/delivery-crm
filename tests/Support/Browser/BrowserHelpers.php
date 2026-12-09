@@ -2,17 +2,31 @@
 
 namespace Tests\Support\Browser;
 
+use App\Support\Admin\PermissionChecker;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Pest\Browser\Api\AwaitableWebpage;
 use Pest\Browser\Api\PendingAwaitablePage;
+use Tests\Support\Admin\FakePermissions;
 
 /**
- * Helpers for browser tests: CSRF checks, a broken XSRF cookie, a lost
- * network and a count of the requests that change data.
+ * Helpers for browser tests: permissions, CSRF checks, a broken XSRF cookie,
+ * a lost network and a count of the requests that change data.
  */
 trait BrowserHelpers
 {
+    /**
+     * Let the staff member hold only these permissions.
+     *
+     * @param  list<string>  $permissions
+     */
+    protected function actingWithPermissions(array $permissions): static
+    {
+        $this->app->instance(PermissionChecker::class, new FakePermissions($permissions));
+
+        return $this;
+    }
+
     /**
      * Check the CSRF token as a real deployment does.
      *

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Admin\PermissionChecker;
 use Pest\Browser\Api\AwaitableWebpage;
 
 /**
@@ -70,4 +71,13 @@ it('cuts the network and brings it back', function () {
     $this->goOnline($page);
 
     expect($page->script('fetch(location.href).then(() => "ok", () => "failed")'))->toBe('ok');
+});
+
+it('grants only the listed permissions with actingWithPermissions', function () {
+    $this->actingWithPermissions(['countries.restore']);
+
+    $can = app(PermissionChecker::class);
+
+    expect($can->allows('countries.restore'))->toBeTrue()
+        ->and($can->allows('countries.force-delete'))->toBeFalse();
 });
