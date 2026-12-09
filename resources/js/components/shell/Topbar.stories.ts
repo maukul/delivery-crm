@@ -21,7 +21,7 @@ export const LongName: Story = {
     beforeEach: () => {
         const app = page.props.app;
 
-        page.props.app = { name: 'Delivery CRM — центральний склад і всі регіональні депо компанії', version: '1.0.0' };
+        page.props.app = { name: 'Delivery CRM — центральний склад і всі регіональні депо компанії', version: '1.0.0', localeUrl: '/admin/locale' };
 
         return () => {
             page.props.app = app;

@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Error pages read the language before a session exists, so the cookie is not encrypted.
+        $middleware->encryptCookies(except: [SetAdminLocale::COOKIE]);
+
         $middleware->group('admin', [
             EnsureAdminAvailable::class,
             SetAdminLocale::class,

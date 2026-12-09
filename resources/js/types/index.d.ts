@@ -79,6 +79,10 @@ export type SharedProps = {
     app: {
         name: string;
         version: string;
+        /**
+         * Where the language switcher sends the chosen language.
+         */
+        localeUrl: string;
     };
     menu: MenuSection[];
     breadcrumbs: Breadcrumb[];

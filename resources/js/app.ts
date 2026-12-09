@@ -22,6 +22,16 @@ router.on('flash', (event) => {
     event.detail.flash.toasts?.forEach((toast) => toasts.push(toast));
 });
 
+// The server sets the document language on a full load only; a visit after a language change updates it here.
+// A language change returns to the same address, which is a success without a navigation.
+router.on('success', (event) => {
+    const locale = (event.detail.page.props as { locale?: unknown }).locale;
+
+    if (typeof locale === 'string') {
+        document.documentElement.lang = locale;
+    }
+});
+
 createInertiaApp({
     // Pages set the whole tab title themselves: the product name comes from the server.
     title: (title) => title,

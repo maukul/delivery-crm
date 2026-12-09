@@ -82,7 +82,7 @@ it('lets the keyboard walk the menu and open a group', function () {
     $page = visit('/admin');
 
     $page->assertAttribute(MENU.' a:has-text("Головна")', 'aria-current', 'page')
-        ->keys(TOGGLE, 'Tab');
+        ->keys('#locale-switcher', 'Tab');
 
     $order = [focusedText($page)];
 

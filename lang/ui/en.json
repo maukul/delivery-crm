@@ -11,7 +11,8 @@
         "pageLoading": "Loading page",
         "skipToContent": "Skip to content",
         "mainMenu": "Main menu",
-        "toggleMenu": "Show or hide the menu"
+        "toggleMenu": "Show or hide the menu",
+        "language": "Interface language"
     },
     "home": {
         "title": "Home",

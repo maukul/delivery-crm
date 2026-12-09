@@ -48,6 +48,7 @@ class HandleInertiaRequests extends Middleware
             'app' => [
                 'name' => config('app.name'),
                 'version' => config('app.version'),
+                'localeUrl' => route('admin.locale.update', absolute: false),
             ],
             'menu' => fn (): array => $resolveMenu()->sections,
             'breadcrumbs' => fn (): array => $resolveMenu()->breadcrumbs,

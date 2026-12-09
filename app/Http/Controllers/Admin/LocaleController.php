@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\SetAdminLocale;
 use App\Http\Requests\Admin\UpdateLocaleRequest;
 use Illuminate\Http\RedirectResponse;
 
@@ -13,7 +14,10 @@ class LocaleController extends Controller
      */
     public function update(UpdateLocaleRequest $request): RedirectResponse
     {
-        $request->session()->put('locale', $request->validated('locale'));
+        $locale = $request->validated('locale');
+
+        $request->session()->put('locale', $locale);
+        SetAdminLocale::rememberInCookie($locale);
 
         return back();
     }
