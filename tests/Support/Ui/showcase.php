@@ -9,6 +9,7 @@
  * @return array<string, list<string>>
  */
 return [
+    'shell/ToastRegion.vue' => ['Stack'],
     'shell/TopProgress.vue' => ['Loading'],
     'ui/Accordion.vue' => ['Collapsed', 'Expanded', 'Hover', 'Focus', 'Pressed', 'Disabled'],
     'ui/ActionMenu.vue' => ['Default', 'Open', 'HighlightedItem'],
@@ -24,5 +25,6 @@ return [
     'ui/Panel.vue' => ['Default', 'WithActions', 'WithFooter', 'Flush'],
     'ui/StatusBadge.vue' => ['Tones', 'LongText'],
     'ui/Tabs.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'WithError', 'Disabled'],
+    'ui/Toast.vue' => ['Success', 'Info', 'Warning', 'Error', 'LongText'],
     'ui/Tooltip.vue' => ['Name', 'Explanation'],
 ];
