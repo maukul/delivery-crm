@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
-import { nextTick, onBeforeUnmount } from 'vue';
+import { computed, nextTick, onBeforeUnmount } from 'vue';
 import { announce, announcement } from '../../lib/announcer';
 import { useTrans } from '../../lib/i18n';
+import { setSidebarCollapsed, sidebarCollapsed, useWideScreen } from '../../lib/sidebar';
+import Button from '../ui/Button.vue';
 import AppFooter from './AppFooter.vue';
 import Sidebar from './Sidebar.vue';
 import SkipLink from './SkipLink.vue';
@@ -19,6 +21,16 @@ defineSlots<{
 
 const { t } = useTrans();
 const page = usePage();
+const isWide = useWideScreen();
+
+/**
+ * Collapsing to icons applies only where the menu stands next to the content.
+ */
+const isCollapsed = computed(() => sidebarCollapsed.value && isWide.value);
+
+function toggleMenu(): void {
+    setSidebarCollapsed(!sidebarCollapsed.value);
+}
 
 function pathOf(url: string): string {
     return new URL(url, window.location.origin).pathname;
@@ -56,9 +68,25 @@ onBeforeUnmount(stopListening);
 <template>
     <div class="relative grid h-dvh grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-page text-text">
         <SkipLink />
-        <Topbar class="col-span-full" />
-        <nav :aria-label="t('ui.shell.mainMenu')" class="row-start-2 w-(--layout-sidebar) overflow-y-auto overscroll-contain border-r border-border bg-surface p-2 max-lg:hidden">
-            <Sidebar />
+        <Topbar class="col-span-full">
+            <template #start>
+                <Button
+                    variant="quiet"
+                    icon="menu"
+                    :label="t('ui.shell.toggleMenu')"
+                    aria-controls="main-menu"
+                    :aria-expanded="isCollapsed ? 'false' : 'true'"
+                    @click="toggleMenu"
+                />
+            </template>
+        </Topbar>
+        <nav
+            id="main-menu"
+            :aria-label="t('ui.shell.mainMenu')"
+            class="row-start-2 overflow-y-auto overscroll-contain border-r border-border bg-surface p-2 max-lg:hidden"
+            :class="isCollapsed ? 'w-[calc(var(--layout-sidebar-collapsed)+1px)]' : 'w-(--layout-sidebar)'"
+        >
+            <Sidebar :collapsed="isCollapsed" />
         </nav>
         <div class="col-start-2 row-start-2 grid min-h-0 min-w-0 grid-rows-[1fr_auto] overflow-auto max-lg:col-span-full max-lg:col-start-1">
             <main id="content" tabindex="-1" class="grid min-w-0 content-start gap-3 px-4 pt-3 pb-4 outline-none">

@@ -74,3 +74,14 @@ export const ActiveInGroup: Story = { beforeEach: withMenu(menu({ cityActive: tr
  * Names that do not fit end with an ellipsis.
  */
 export const LongLabels: Story = { beforeEach: withMenu(menu({ cityActive: true, longLabels: true })) };
+
+/**
+ * Collapsed to icons: names in tooltips, group items in a flyout.
+ */
+export const Collapsed: Story = {
+    beforeEach: withMenu(menu({ cityActive: true })),
+    render: () => ({
+        components: { Sidebar },
+        template: '<nav class="w-[calc(var(--layout-sidebar-collapsed)+1px)] border-r border-border bg-surface p-2"><Sidebar collapsed /></nav>',
+    }),
+};

@@ -10,7 +10,8 @@
         "version": "Версия :version",
         "pageLoading": "Загрузка страницы",
         "skipToContent": "Перейти к содержимому",
-        "mainMenu": "Главное меню"
+        "mainMenu": "Главное меню",
+        "toggleMenu": "Показать или скрыть меню"
     },
     "home": {
         "title": "Главная",

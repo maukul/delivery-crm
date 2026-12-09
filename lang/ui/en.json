@@ -10,7 +10,8 @@
         "version": "Version :version",
         "pageLoading": "Loading page",
         "skipToContent": "Skip to content",
-        "mainMenu": "Main menu"
+        "mainMenu": "Main menu",
+        "toggleMenu": "Show or hide the menu"
     },
     "home": {
         "title": "Home",
