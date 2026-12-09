@@ -52,5 +52,15 @@
     "search": {
         "label": "Search by name",
         "clear": "Clear search"
+    },
+    "filters": {
+        "apply": "Apply",
+        "reset": "Reset",
+        "active": "Active filter|Active filters",
+        "none": "No filters applied"
+    },
+    "breadcrumbs": {
+        "label": "Breadcrumbs",
+        "more": "More levels"
     }
 }
