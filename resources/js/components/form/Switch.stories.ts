@@ -25,6 +25,8 @@ export const Hover: Story = { render: story(false), parameters: { pseudo: { hove
 
 export const Focus: Story = { render: story(true), parameters: { pseudo: { focusVisible: ['button'] } } };
 
+export const Pressed: Story = { render: story(false), parameters: { pseudo: { active: ['button'] } } };
+
 export const Disabled: Story = { render: story(true, {}, { disabled: true }) };
 
 export const Error: Story = { render: story(false, { error: 'Сповіщення недоступні: в одержувача немає телефону.' }) };

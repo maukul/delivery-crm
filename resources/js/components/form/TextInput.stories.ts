@@ -29,6 +29,8 @@ export const Hover: Story = { render: story(), parameters: { pseudo: { hover: ['
 
 export const Focus: Story = { render: story(), parameters: { pseudo: { focusVisible: ['input'] } } };
 
+export const Pressed: Story = { render: story(), parameters: { pseudo: { active: ['input'] } } };
+
 export const Disabled: Story = { render: story({ disabled: true }) };
 
 export const Error: Story = { render: story({}, { error: 'Текст задовгий: 312 символів. Скоротіть до 255.' }) };

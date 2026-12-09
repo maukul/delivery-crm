@@ -32,6 +32,8 @@ export const Hover: Story = { render: story('lviv'), parameters: { pseudo: { hov
 
 export const Focus: Story = { render: story('lviv'), parameters: { pseudo: { focusVisible: ['button'] } } };
 
+export const Pressed: Story = { render: story('lviv'), parameters: { pseudo: { active: ['button'] } } };
+
 export const Disabled: Story = { render: story('lviv', {}, { disabled: true }) };
 
 export const Error: Story = { render: story(null, { required: true, error: 'Виберіть регіон.' }) };

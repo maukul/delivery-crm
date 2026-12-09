@@ -28,15 +28,30 @@ type Story = StoryObj<typeof ActionMenu>;
 export const Default: Story = {};
 
 /**
- * Regular, unavailable and dangerous items.
+ * Regular items, open.
  */
 export const Open: Story = {
-    args: { defaultOpen: true },
+    args: { defaultOpen: true, items: items.slice(0, 2) },
 };
 
 /**
- * Opened from the keyboard: the highlighted item has focus.
+ * An item that cannot run now.
  */
+export const DisabledItem: Story = {
+    args: { defaultOpen: true, items: items.slice(0, 3) },
+};
+
+/**
+ * The irreversible action, last and in the error colour.
+ */
+export const DangerItem: Story = {
+    args: { defaultOpen: true, items },
+};
+
+/**
+ * Pointer over an item and keyboard focus on it look the same: Reka highlights the item in both cases.
+ */
+
 export const HighlightedItem: Story = {
     play: async ({ canvasElement }) => {
         const trigger = within(canvasElement).getByRole('button');
@@ -44,4 +59,9 @@ export const HighlightedItem: Story = {
         trigger.focus();
         await userEvent.keyboard('{Enter}');
     },
+};
+
+export const PressedItem: Story = {
+    args: { defaultOpen: true, items: items.slice(0, 2) },
+    parameters: { pseudo: { active: ['[role=menuitem]'] } },
 };

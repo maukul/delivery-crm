@@ -29,6 +29,8 @@ export const Hover: Story = { render: story('branch'), parameters: { pseudo: { h
 
 export const Focus: Story = { render: story('branch'), parameters: { pseudo: { focusVisible: ['button[data-state=checked]'] } } };
 
+export const Pressed: Story = { render: story('branch'), parameters: { pseudo: { active: ['button'] } } };
+
 export const Disabled: Story = { render: story('branch', {}, { disabled: true }) };
 
 export const DisabledOption: Story = {

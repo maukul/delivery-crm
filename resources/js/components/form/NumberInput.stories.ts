@@ -33,6 +33,8 @@ export const Hover: Story = { render: story(12.5), parameters: { pseudo: { hover
 
 export const Focus: Story = { render: story(12.5), parameters: { pseudo: { focusVisible: ['input'] } } };
 
+export const Pressed: Story = { render: story(12.5), parameters: { pseudo: { active: ['input'] } } };
+
 export const Disabled: Story = { render: story(12.5, { unit: 'kg', disabled: true }) };
 
 export const Error: Story = { render: story(-1, { unit: 'kg' }, { error: 'Вага має бути від 0 до 1000 кг.' }) };

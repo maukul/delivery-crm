@@ -57,7 +57,7 @@ const { t } = useTrans();
                     <DropdownMenuItem
                         :disabled="item.disabled"
                         :data-action="item.key"
-                        class="focus-ring-inset flex h-8 cursor-default items-center gap-2 rounded-sm px-2 text-label outline-none select-none data-disabled:pointer-events-none data-disabled:text-text-disabled data-highlighted:bg-surface-hover"
+                        class="focus-ring-inset flex h-8 cursor-default items-center gap-2 rounded-sm px-2 text-label outline-none select-none data-disabled:pointer-events-none data-disabled:text-text-disabled data-highlighted:bg-surface-hover active:bg-surface-active"
                         :class="item.danger ? 'text-error-text' : 'text-text'"
                         @select="emit('select', item.key)"
                     >

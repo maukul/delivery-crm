@@ -61,7 +61,7 @@ export function useFieldAttributes(field: FieldContext | undefined) {
  * Look of a box control in each state: hover, keyboard focus, error with a double border and unavailable.
  */
 export const controlClasses =
-    'focus-ring w-full rounded-sm border border-border-field bg-surface px-2 text-body text-text hover:border-text-muted ' +
+    'focus-ring w-full rounded-sm border border-border-field bg-surface px-2 text-body text-text hover:border-text-muted active:border-text ' +
     'aria-invalid:border-error-border aria-invalid:shadow-[inset_0_0_0_1px_var(--color-error-border)] ' +
     'disabled:cursor-not-allowed disabled:border-border disabled:bg-disabled disabled:text-text-disabled';
 
