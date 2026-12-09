@@ -102,13 +102,17 @@ function setOpen(value: boolean): void {
     emit('cancel');
 }
 
-function focusCancel(event: Event): void {
-    if (isForm.value) {
-        return;
-    }
-
+/**
+ * A confirmation opens with focus on «Cancel»; a form dialog — in its first field.
+ */
+function focusOnOpen(event: Event): void {
     event.preventDefault();
-    form.value?.querySelector<HTMLElement>('[data-dialog-cancel]')?.focus();
+
+    const target = isForm.value
+        ? form.value?.querySelector<HTMLElement>('[data-dialog-body] :is(input, textarea, select, button, [tabindex]):not([disabled]):not([tabindex="-1"])')
+        : null;
+
+    (target ?? form.value?.querySelector<HTMLElement>('[data-dialog-cancel]'))?.focus();
 }
 
 function closeAutoFocus(event: Event): void {
@@ -132,7 +136,8 @@ function confirm(): void {
                 :is="parts.Content"
                 class="fixed top-1/2 left-1/2 z-20 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-md bg-surface text-text shadow-3"
                 :class="isForm ? 'max-w-(--layout-dialog-md)' : 'max-w-(--layout-dialog-sm)'"
-                @open-auto-focus="focusCancel"
+                v-bind="description ? {} : { 'aria-describedby': undefined }"
+                @open-auto-focus="focusOnOpen"
                 @close-auto-focus="closeAutoFocus"
                 @interact-outside.prevent
             >
@@ -141,7 +146,7 @@ function confirm(): void {
                         <component :is="parts.Title" class="min-w-0 text-section-title break-words">{{ title }}</component>
                         <Button variant="quiet" size="compact" icon="x" :label="t('ui.common.close')" @click="setOpen(false)" />
                     </header>
-                    <div class="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pt-2 pb-4">
+                    <div data-dialog-body class="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pt-2 pb-4">
                         <component :is="parts.Description" v-if="description" class="text-body break-words">{{ description }}</component>
                         <slot />
                     </div>
