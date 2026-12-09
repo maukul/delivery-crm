@@ -3,7 +3,9 @@ import { TooltipProvider } from 'reka-ui';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import AdminLayout from './components/shell/AdminLayout.vue';
+import { translate } from './lib/i18n';
 import { toasts } from './lib/toasts';
+import type { Locale } from './types';
 
 type PageModules = Record<string, () => Promise<DefineComponent>>;
 
@@ -30,6 +32,30 @@ router.on('success', (event) => {
     if (typeof locale === 'string') {
         document.documentElement.lang = locale;
     }
+});
+
+/**
+ * The interface language: the document language, which follows every visit.
+ */
+function currentLocale(): Locale {
+    const locale = document.documentElement.lang;
+
+    return locale === 'ru' || locale === 'en' ? locale : 'uk';
+}
+
+// Fallbacks for visits without their own handler. A form or a dialog shows its own message first.
+// An expired session keeps the page as it is: the next GET renews the protection, so trying again works.
+router.on('httpException', (event) => {
+    if (event.detail.response.status === 419) {
+        event.preventDefault();
+        toasts.push({ tone: 'error', message: translate(currentLocale(), 'ui.errors.sessionExpired') });
+    }
+});
+
+// Without preventDefault() the client rejects the visit with an unhandled error.
+router.on('networkError', (event) => {
+    event.preventDefault();
+    toasts.push({ tone: 'error', message: translate(currentLocale(), 'ui.errors.network') });
 });
 
 createInertiaApp({

@@ -29,6 +29,7 @@ return [
     'shell/Topbar.vue' => ['Default', 'LongName'],
     'shell/TopProgress.vue' => ['Loading'],
     'templates/AdminPage.vue' => ['Default', 'WithBreadcrumbs', 'WithActions'],
+    'templates/ErrorTemplate.vue' => ['NotFound', 'SessionExpired'],
     'ui/Accordion.vue' => ['Collapsed', 'Expanded', 'Hover', 'Focus', 'Pressed', 'Disabled'],
     'ui/ActionMenu.vue' => ['Default', 'Open', 'HighlightedItem', 'PressedItem', 'DisabledItem', 'DangerItem'],
     'ui/Banner.vue' => ['Warning', 'Error', 'Info', 'Dismissible'],

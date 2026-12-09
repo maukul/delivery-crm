@@ -93,5 +93,47 @@
         "light": "Light",
         "dark": "Dark",
         "system": "Same as system"
+    },
+    "errors": {
+        "code": "Error :status",
+        "home": "Go to home",
+        "reload": "Reload the page",
+        "network": "No connection to the server. Check the network and try again.",
+        "sessionExpired": "The session has expired. Try the action again.",
+        "403": {
+            "title": "No access",
+            "description": "You do not have permission to open this page.",
+            "action": "Go back to the home page or ask an administrator for access."
+        },
+        "404": {
+            "title": "Page not found",
+            "description": "There is nothing at this address: it may have been changed or removed.",
+            "action": "Check the address or go back to the home page."
+        },
+        "419": {
+            "title": "Session expired",
+            "description": "The page was open for too long and the session protection no longer applies.",
+            "action": "Reload the page and try the action again."
+        },
+        "500": {
+            "title": "Server error",
+            "description": "Something went wrong while handling the request. We already know about it.",
+            "action": "Try again in a few minutes or go back to the home page."
+        },
+        "503": {
+            "title": "Maintenance in progress",
+            "description": "The system is temporarily unavailable for maintenance.",
+            "action": "Come back a little later."
+        },
+        "client": {
+            "title": "Request not completed",
+            "description": "The server could not complete this request.",
+            "action": "Check the address or go back to the home page."
+        },
+        "server": {
+            "title": "Server unavailable",
+            "description": "The server could not handle the request.",
+            "action": "Try again in a few minutes."
+        }
     }
 }
