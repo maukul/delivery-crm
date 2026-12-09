@@ -21,6 +21,7 @@ return [
     'form/TranslationField.vue' => ['Empty', 'Filled', 'WithErrors', 'Counter', 'OverLimit', 'Multiline'],
     'shell/AdminLayout.vue' => ['Default'],
     'shell/AppFooter.vue' => ['Default'],
+    'shell/Sidebar.vue' => ['Default', 'ActiveInGroup', 'LongLabels'],
     'shell/SkipLink.vue' => ['Focus'],
     'shell/ToastRegion.vue' => ['Stack'],
     'shell/Topbar.vue' => ['Default', 'LongName'],

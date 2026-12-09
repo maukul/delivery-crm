@@ -2,6 +2,7 @@
 
 namespace Tests\Fixtures;
 
+use App\Support\Admin\Menu\MenuGroupBuilder;
 use App\Support\Admin\Menu\MenuRegistry;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\ServiceProvider;
@@ -38,6 +39,9 @@ class FixtureMenuServiceProvider extends ServiceProvider
             'menu.sections.long' => 'Довге меню',
             'menu.countries' => 'Тестові записи',
             'menu.regions' => 'Регіони',
+            'menu.places' => 'Місця',
+            'menu.cities' => 'Міста',
+            'menu.streets' => 'Вулиці',
             'menu.long' => 'Пункт',
         ],
         'ru' => [
@@ -45,6 +49,9 @@ class FixtureMenuServiceProvider extends ServiceProvider
             'menu.sections.long' => 'Длинное меню',
             'menu.countries' => 'Тестовые записи',
             'menu.regions' => 'Регионы',
+            'menu.places' => 'Места',
+            'menu.cities' => 'Города',
+            'menu.streets' => 'Улицы',
             'menu.long' => 'Пункт',
         ],
         'en' => [
@@ -52,6 +59,9 @@ class FixtureMenuServiceProvider extends ServiceProvider
             'menu.sections.long' => 'Long menu',
             'menu.countries' => 'Test records',
             'menu.regions' => 'Regions',
+            'menu.places' => 'Places',
+            'menu.cities' => 'Cities',
+            'menu.streets' => 'Streets',
             'menu.long' => 'Item',
         ],
     ];
@@ -63,7 +73,10 @@ class FixtureMenuServiceProvider extends ServiceProvider
         $this->app->extend(MenuRegistry::class, function (MenuRegistry $menu): MenuRegistry {
             $menu->section('dictionaries', 'fixtures.menu.sections.dictionaries')
                 ->item('countries', 'fixtures.menu.countries', 'globe', 'admin.countries.index', 'countries.view')
-                ->item('regions', 'fixtures.menu.regions', 'map', 'admin.regions.index', 'regions.view');
+                ->item('regions', 'fixtures.menu.regions', 'map', 'admin.regions.index', 'regions.view')
+                ->group('places', 'fixtures.menu.places', 'list-checks', fn (MenuGroupBuilder $group) => $group
+                    ->item('cities', 'fixtures.menu.cities', 'flag', 'admin.test.cities')
+                    ->item('streets', 'fixtures.menu.streets', 'signpost', 'admin.test.streets'));
 
             if (config('fixtures.long_menu')) {
                 $section = $menu->section('long', 'fixtures.menu.sections.long');

@@ -16,9 +16,18 @@ Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(fun
         'actionCount' => $count,
     ]))->whereIn('count', ['2', '3'])->name('page-actions');
 
+    Route::get('cities', fn () => Inertia::render('Probe', ['title' => 'Cities']))->name('cities');
+    Route::get('streets', fn () => Inertia::render('Probe', ['title' => 'Streets']))->name('streets');
+
     foreach (range(1, FixtureMenuServiceProvider::LONG_MENU_SIZE) as $number) {
-        Route::get("long-menu/{$number}", fn () => Inertia::render('Probe', ['title' => "Long menu item {$number}"]))
-            ->name("long-menu.{$number}");
+        Route::get("long-menu/{$number}", function () use ($number) {
+            // A slow page keeps the progress bar on screen long enough to see it.
+            if (config('fixtures.slow_pages')) {
+                usleep(600_000);
+            }
+
+            return Inertia::render('Probe', ['title' => "Long menu item {$number}"]);
+        })->name("long-menu.{$number}");
     }
 });
 
