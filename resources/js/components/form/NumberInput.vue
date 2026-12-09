@@ -42,8 +42,14 @@ const unitText = computed<string | null>(() => {
     return props.unit ? t(`ui.units.${props.unit}`) : null;
 });
 
+/**
+ * The text for a value: numbers, also as the decimal strings the server sends (`"12.50"`), in the
+ * format of the language; text that is not a number as it was typed.
+ */
 function shown(current: number | string | null): string {
-    return typeof current === 'number' ? formatNumberInput(current, locale.value) : (current ?? '');
+    const number = typeof current === 'string' ? parseNumberInput(current) : current;
+
+    return typeof number === 'number' ? formatNumberInput(number, locale.value) : typeof current === 'string' ? current : '';
 }
 
 function commit(): void {
@@ -63,9 +69,13 @@ function commit(): void {
     field?.setLocalError(null);
 }
 
+/**
+ * A value set from outside, such as a reset of the form, replaces the text and any format error.
+ */
 watch(value, (current) => {
     if (!focused.value && current !== text.value) {
         text.value = shown(current);
+        field?.setLocalError(null);
     }
 });
 
