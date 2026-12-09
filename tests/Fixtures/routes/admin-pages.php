@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\Admin\Toast;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Tests\Fixtures\FixtureMenuServiceProvider;
@@ -10,6 +12,16 @@ use Tests\Fixtures\FixtureMenuServiceProvider;
  */
 Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(function () {
     Route::get('probe', fn () => Inertia::render('Probe', ['title' => 'Probe page']))->name('probe');
+    Route::get('toasts', function (Request $request) {
+        $tones = array_filter(explode(',', (string) $request->query('tones')));
+        $label = (string) $request->query('label', 'first');
+
+        foreach ($tones as $index => $tone) {
+            Toast::push($tone, sprintf('%s %s %d', $label, $tone, $index + 1));
+        }
+
+        return Inertia::render('Toasts', ['title' => 'Toasts']);
+    })->name('toasts');
     Route::patch('probe', fn () => response()->noContent())->name('probe.update');
     Route::get('page-actions/{count}', fn (int $count) => Inertia::render('PageActions', [
         'title' => 'Page with actions',
