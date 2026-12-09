@@ -227,12 +227,12 @@ function groupIsOpen(group: MenuGroup): boolean {
                 <template v-else>
                     <button
                         type="button"
-                        :class="entryClass"
+                        :class="[entryClass, entry.active ? 'text-nav-active-text' : '']"
                         :aria-expanded="groupIsOpen(entry) ? 'true' : 'false'"
                         :aria-controls="`menu-group-${entry.key}`"
                         @click="toggle(entry.key)"
                     >
-                        <Icon :name="entry.icon" class="text-text-muted" />
+                        <Icon :name="entry.icon" :class="entry.active ? '' : 'text-text-muted'" />
                         <span class="min-w-0 flex-1 truncate">{{ entry.label }}</span>
                         <Icon name="chevron-down" class="text-text-muted transition-transform motion-reduce:transition-none" :class="groupIsOpen(entry) ? 'rotate-180' : ''" />
                     </button>
