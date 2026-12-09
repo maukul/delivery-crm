@@ -24,5 +24,8 @@
         "cm": "cm",
         "m": "m",
         "m3": "m³"
+    },
+    "tabs": {
+        "hasErrors": "has errors"
     }
 }
