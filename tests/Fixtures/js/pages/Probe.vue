@@ -10,5 +10,12 @@ defineProps<{
 <template>
     <AdminPage :title="title">
         <p><Link href="/admin" data-test="home-link">Home</Link></p>
+        <p><Link href="/admin/test/403" data-test="forbidden-link">Forbidden</Link></p>
+        <p><Link href="/admin/test/500" data-test="failure-link">Failure</Link></p>
+        <p><Link href="/admin/test/missing" data-test="missing-link">Missing</Link></p>
+        <!-- A plain form without the CSRF token: sending it reloads the whole page. -->
+        <form method="post" action="/admin/test/post-only" data-test="plain-form">
+            <button type="submit">Send</button>
+        </form>
     </AdminPage>
 </template>
