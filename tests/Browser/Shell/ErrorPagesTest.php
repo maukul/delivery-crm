@@ -110,3 +110,30 @@ it('shows the error page after a visit inside the admin area', function (string 
     'not found' => ['missing-link', 'Помилка 404'],
     'server error' => ['failure-link', 'Помилка 500'],
 ]);
+
+it('keeps the page and shows a toast when a visit without its own handler meets an expired session', function () {
+    $this->withCsrf();
+
+    $page = visit(route('admin.test.probe', absolute: false));
+
+    $this->expireXsrfCookie($page);
+
+    $page->click('[data-test="inertia-patch"]')
+        ->assertSee('Сесія застаріла. Повторіть дію.')
+        ->assertPathIs('/admin/test/probe')
+        ->assertDontSee('Помилка 419');
+});
+
+it('keeps the page and shows a toast when the connection is lost', function () {
+    $page = visit(route('admin.test.probe', absolute: false));
+
+    $this->goOffline($page);
+
+    $page->click('[data-test="home-link"]')
+        ->assertSee("Немає зв'язку з сервером. Перевірте мережу й повторіть дію.")
+        ->assertPathIs('/admin/test/probe');
+
+    $this->goOnline($page);
+
+    BrowserAssertions::assertConsoleClean($page);
+});
