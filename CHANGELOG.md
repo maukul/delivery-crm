@@ -1,5 +1,52 @@
 # Changelog
 
+## [1.5.0](https://github.com/maukul/delivery-crm/compare/v1.4.0...v1.5.0) (2026-12-09)
+
+
+### Features
+
+* **i18n:** format dates, numbers and amounts ([2ba999c](https://github.com/maukul/delivery-crm/commit/2ba999c63aabe758e247480bd1f6dfc5bb589168))
+* **ui:** add button and loading indicators ([ee02575](https://github.com/maukul/delivery-crm/commit/ee025756b326873ae38b24c201bce30845ce0d01))
+* **ui:** add data table ([4623990](https://github.com/maukul/delivery-crm/commit/462399057e3f61070ca858866b390f309d578677))
+* **ui:** add dialog ([30eb1ac](https://github.com/maukul/delivery-crm/commit/30eb1acf3a2308fa26621c97faf585813555360f))
+* **ui:** add empty state, banner and status badge ([2395ca0](https://github.com/maukul/delivery-crm/commit/2395ca072377b023ad5b63fbd3c36627f8a92edc))
+* **ui:** add filter panel and breadcrumbs ([80700f4](https://github.com/maukul/delivery-crm/commit/80700f4091463afd3d2398ec3e45ea14fade8d0b))
+* **ui:** add form field and text inputs ([8346850](https://github.com/maukul/delivery-crm/commit/8346850581197fea17b54f82bee8269476e02ad7))
+* **ui:** add icon, code and formatted value components ([329d1a9](https://github.com/maukul/delivery-crm/commit/329d1a9b9657d63c9128daa0596eeb98d76985f6))
+* **ui:** add number input and error summary ([3b81754](https://github.com/maukul/delivery-crm/commit/3b8175453703abaa7baa8412400e34811d029937))
+* **ui:** add page header and panel ([7704c61](https://github.com/maukul/delivery-crm/commit/7704c613259cca5c0faa65098e07cb3db8ad35dc))
+* **ui:** add pagination ([535232e](https://github.com/maukul/delivery-crm/commit/535232eba47a41bd41257a32ec073981805aab1a))
+* **ui:** add search field and url state ([639b800](https://github.com/maukul/delivery-crm/commit/639b8006360f1639d26c2baf512f26d559adb872))
+* **ui:** add select, checkbox, radio and switch fields ([1eab81a](https://github.com/maukul/delivery-crm/commit/1eab81ab60ef4978a3a171dcde12e0174d579996))
+* **ui:** add shared admin components, formats and quality checks ([7a6380c](https://github.com/maukul/delivery-crm/commit/7a6380c66375ef96078663fc7d3d6b79691e7dbe))
+* **ui:** add tabs and accordion ([c6d9778](https://github.com/maukul/delivery-crm/commit/c6d9778f7ee725628ae97d25ca97beef294319f8))
+* **ui:** add the translation field ([26e875f](https://github.com/maukul/delivery-crm/commit/26e875f6dac29e25874ca8e6e0e27dba35ff3222))
+* **ui:** add toasts with a shared queue ([dd4f37d](https://github.com/maukul/delivery-crm/commit/dd4f37db0f81dd022035871c084f69720608f9b0))
+* **ui:** add tooltip and action menu ([9d4b3cd](https://github.com/maukul/delivery-crm/commit/9d4b3cda695d67900057374525d1623a483a7628))
+* **ui:** parse numbers typed with either separator ([a34e097](https://github.com/maukul/delivery-crm/commit/a34e0979bb22e69b4a45d367a7fc59877905d9f5))
+* **ui:** show the pressed state of fields and menu items ([33eadd9](https://github.com/maukul/delivery-crm/commit/33eadd96be4286f78ac05bbcff542b3c63b9b810))
+
+
+### Bug Fixes
+
+* **i18n:** show zero without a minus sign ([1be2e83](https://github.com/maukul/delivery-crm/commit/1be2e835edb465943b6fc4023e96b1fbd631507d))
+* **ui:** focus the first field of a form dialog ([5aefbeb](https://github.com/maukul/delivery-crm/commit/5aefbeb29f54d66a3cdb8e2055fab450e73a2f4a))
+* **ui:** keep an unavailable link button from navigating ([7f2872f](https://github.com/maukul/delivery-crm/commit/7f2872fc37088a47b7cd325ef668e65254beb2a0))
+* **ui:** keep waiting messages ahead of new ones ([4400cff](https://github.com/maukul/delivery-crm/commit/4400cff69fe289f0fa16ab5ebd5aa79ac0867070))
+* **ui:** open the first language with an error after every rejection ([8d6512e](https://github.com/maukul/delivery-crm/commit/8d6512e997cd4abe2e11daeca16b2591118623b3))
+* **ui:** return focus only for the page the pagination asked for ([9fa32ee](https://github.com/maukul/delivery-crm/commit/9fa32ee300fe06b95affef07a11738c1cb42630f))
+* **ui:** show server numbers in the language format ([3890129](https://github.com/maukul/delivery-crm/commit/38901296e3e070c929c6fb100446c64a7896e3ed))
+
+
+### Refactoring
+
+* **ui:** show missing table values with the shared dash ([dab9019](https://github.com/maukul/delivery-crm/commit/dab9019b173f9dca0ce410d9680cc3a8184010db))
+
+
+### Build System
+
+* **deps:** add pseudo states addon to the showcase ([9617ab2](https://github.com/maukul/delivery-crm/commit/9617ab2a6f1a2afd7a1692ccba02defc5c1326a7))
+
 ## [1.4.0](https://github.com/maukul/delivery-crm/compare/v1.3.1...v1.4.0) (2026-12-09)
 
 
