@@ -37,5 +37,8 @@
             "warning": "Warning",
             "error": "Error"
         }
+    },
+    "table": {
+        "actions": "Actions"
     }
 }

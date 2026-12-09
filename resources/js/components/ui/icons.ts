@@ -1,7 +1,6 @@
 import {
     ArrowDown,
     ArrowUp,
-    ArrowUpDown,
     Banknote,
     Barcode,
     Bike,
@@ -19,6 +18,7 @@ import {
     ChevronRight,
     ChevronsLeft,
     ChevronsRight,
+    ChevronsUpDown,
     ChevronUp,
     CircleAlert,
     CircleCheck,
@@ -97,7 +97,6 @@ export const icons = {
     ellipsis: Ellipsis,
 
     // Sorting and navigation
-    'arrow-up-down': ArrowUpDown,
     'arrow-up': ArrowUp,
     'arrow-down': ArrowDown,
     'chevron-left': ChevronLeft,
@@ -106,6 +105,7 @@ export const icons = {
     'chevron-down': ChevronDown,
     'chevrons-left': ChevronsLeft,
     'chevrons-right': ChevronsRight,
+    'chevrons-up-down': ChevronsUpDown,
 
     // Shell
     menu: Menu,
