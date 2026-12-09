@@ -53,7 +53,8 @@ function hidesByItself(toast: ToastMessage): boolean {
  * Messages about the result of an action and their timers.
  *
  * A new message goes on top. When three are visible it replaces the oldest one that hides by
- * itself; when all three are errors or warnings, it waits and appears as soon as one is closed.
+ * itself; when all three are errors or warnings, or others are already waiting, it waits and
+ * appears in turn as soon as one is closed.
  */
 export function createToastQueue(): ToastQueue {
     const visible = shallowRef<readonly Toast[]>([]);
@@ -93,7 +94,8 @@ export function createToastQueue(): ToastQueue {
 
         const oldestReplaceable = [...visible.value].reverse().find(hidesByItself);
 
-        if (oldestReplaceable === undefined) {
+        // Messages already waiting go first, so a new one never overtakes them.
+        if (oldestReplaceable === undefined || waiting.length > 0) {
             waiting.push(toast);
 
             return toast.id;

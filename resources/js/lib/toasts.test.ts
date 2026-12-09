@@ -116,6 +116,21 @@ describe('toast queue', () => {
         expect(queue.visible.value.map((toast) => toast.message)).toEqual(['e', 'd', 'c']);
     });
 
+    it('does not let a new message overtake the waiting ones', () => {
+        const queue = createToastQueue();
+        const ids = ['a', 'b', 'c'].map((message) => queue.push({ tone: 'error', message }));
+
+        queue.push({ tone: 'success', message: 'first waiting' });
+        queue.push({ tone: 'success', message: 'second waiting' });
+        queue.dismiss(ids[0]);
+        queue.push({ tone: 'info', message: 'newest' });
+
+        expect(queue.visible.value.map((toast) => toast.message)).toEqual(['first waiting', 'c', 'b']);
+
+        queue.dismiss(ids[1]);
+        expect(queue.visible.value.map((toast) => toast.message)).toEqual(['second waiting', 'first waiting', 'c']);
+    });
+
     it('closes a queued message before it is shown', () => {
         const queue = createToastQueue();
         const ids = ['a', 'b', 'c'].map((message) => queue.push({ tone: 'error', message }));
