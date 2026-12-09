@@ -6,6 +6,7 @@ use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Route;
+use Tests\Fixtures\FixtureMenuServiceProvider;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -37,6 +38,8 @@ abstract class TestCase extends BaseTestCase
         }
 
         $this->registerFixtureRoutes();
+
+        $this->app->register(FixtureMenuServiceProvider::class);
 
         config()->push('inertia.pages.paths', __DIR__.'/Fixtures/js/pages');
     }

@@ -5,7 +5,9 @@ use App\Support\Admin\Menu\MenuGroup;
 use App\Support\Admin\Menu\MenuGroupBuilder;
 use App\Support\Admin\Menu\MenuItem;
 use App\Support\Admin\Menu\MenuRegistry;
+use App\Support\Admin\Menu\MenuSection;
 use Illuminate\Support\Facades\Route;
+use Tests\Fixtures\FixtureMenuServiceProvider;
 
 /**
  * Icon names of the interface icon set.
@@ -140,3 +142,23 @@ it('uses only icons of the interface icon set', function () {
     expect($icons)->not->toBeEmpty()
         ->and(array_diff($icons, interfaceIconNames()))->toBe([]);
 });
+
+it('keeps the menu valid with the fixture pages and the long menu', function () {
+    config(['fixtures.long_menu' => true]);
+
+    $menu = app(MenuRegistry::class);
+
+    $menu->assertValid();
+
+    expect(array_map(fn (MenuSection $section) => $section->key, $menu->sections()))->toBe(['main', 'dictionaries', 'long'])
+        ->and($menu->sections()[2]->entries)->toHaveCount(FixtureMenuServiceProvider::LONG_MENU_SIZE)
+        ->and(array_diff(array_map(fn (MenuItem $item) => $item->icon, $menu->items()), interfaceIconNames()))->toBe([]);
+});
+
+it('gives fixture menu entries a text in every interface language', function (string $locale) {
+    config(['fixtures.long_menu' => true]);
+
+    foreach (app(MenuRegistry::class)->items() as $item) {
+        expect(__($item->label, locale: $locale))->not->toBe($item->label);
+    }
+})->with(['uk', 'ru', 'en']);
