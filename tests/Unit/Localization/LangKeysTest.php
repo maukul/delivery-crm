@@ -43,3 +43,20 @@ it('ships translations for every configured locale', function () {
             ->and(lang_path("{$locale}.json"))->toBeFile();
     }
 });
+
+it('has no empty interface texts', function (string $locale) {
+    $empty = collect(Arr::dot(trans('ui', locale: $locale)))
+        ->filter(fn (mixed $text): bool => ! is_string($text) || trim($text) === '')
+        ->keys()
+        ->all();
+
+    expect($empty)->toBe([]);
+})->with(['uk', 'ru', 'en']);
+
+it('serves interface texts from the shared json files on the server', function (string $locale, string $title) {
+    expect(__('ui.home.title', locale: $locale))->toBe($title);
+})->with([
+    ['uk', 'Головна'],
+    ['ru', 'Главная'],
+    ['en', 'Home'],
+]);

@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Tests\BrowserTestCase;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -10,6 +11,11 @@ pest()->extend(TestCase::class)
 
 pest()->extend(TestCase::class)
     ->in('Unit');
+
+pest()->extend(BrowserTestCase::class)
+    ->use(RefreshDatabase::class)
+    ->group('browser')
+    ->in('Browser');
 
 /**
  * Turn on CSRF verification, which Laravel skips while running unit tests.

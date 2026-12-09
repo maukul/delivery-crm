@@ -32,7 +32,7 @@ it('runs on pull requests and pushes to main', function () {
 });
 
 it('has the required jobs', function () {
-    expect(testsWorkflow()['jobs'])->toHaveKeys(['pint', 'larastan', 'frontend', 'tests', 'sail-smoke']);
+    expect(testsWorkflow()['jobs'])->toHaveKeys(['pint', 'larastan', 'frontend', 'tests', 'browser', 'sail-smoke']);
 });
 
 it('checks formatting, types and tests with the expected commands', function (string $job, string $command) {
@@ -43,6 +43,12 @@ it('checks formatting, types and tests with the expected commands', function (st
     ['frontend', 'npm ci'],
     ['frontend', 'npx vue-tsc --noEmit'],
     ['frontend', 'npm run build'],
+    ['frontend', 'npm test'],
+    ['frontend', 'npm run storybook:build'],
+    ['browser', 'npm run storybook:build'],
+    ['browser', 'npm run build:testing'],
+    ['browser', 'npx playwright install --with-deps chromium'],
+    ['browser', 'php artisan test --testsuite=Browser'],
     ['tests', 'php artisan test --parallel --exclude-group=performance'],
     ['sail-smoke', 'curl -f'],
 ]);
@@ -52,7 +58,16 @@ it('uses php 8.4 for php jobs', function (string $job) {
         ->first(fn (array $step): bool => str_starts_with($step['uses'] ?? '', 'shivammathur/setup-php'));
 
     expect($setup['with']['php-version'] ?? null)->toBe('8.4');
-})->with(['pint', 'larastan', 'tests']);
+})->with(['pint', 'larastan', 'tests', 'browser']);
+
+it('enables the sockets extension where composer installs the browser plugin', function (string $job) {
+    $setup = collect(testsWorkflow()['jobs'][$job]['steps'])
+        ->first(fn (array $step): bool => str_starts_with($step['uses'] ?? '', 'shivammathur/setup-php'));
+
+    $extensions = array_map('trim', explode(',', $setup['with']['extensions'] ?? ''));
+
+    expect($extensions)->toContain('sockets');
+})->with(['pint', 'larastan', 'tests', 'browser', 'sail-smoke']);
 
 it('runs tests against postgres 17 and redis 7', function () {
     $services = testsWorkflow()['jobs']['tests']['services'];
@@ -77,4 +92,24 @@ it('runs the sail smoke check only when the environment changes', function () {
         ->toContain('docker/')
         ->and($jobs['sail-smoke']['needs'] ?? [])->toContain('changes')
         ->and($jobs['sail-smoke']['if'] ?? '')->toContain('needs.changes.outputs.environment');
+});
+
+it('runs frontend tests after the build they inspect', function () {
+    $script = jobScript(testsWorkflow()['jobs']['frontend']);
+
+    expect(strpos($script, 'npm test'))->toBeGreaterThan(strpos($script, 'npm run build'));
+});
+
+it('builds the testing assets before browser tests and keeps failure artifacts', function () {
+    $job = testsWorkflow()['jobs']['browser'];
+    $script = jobScript($job);
+
+    expect(strpos($script, 'php artisan test --testsuite=Browser'))
+        ->toBeGreaterThan(strpos($script, 'npm run build:testing'));
+
+    $upload = collect($job['steps'])
+        ->first(fn (array $step): bool => str_starts_with($step['uses'] ?? '', 'actions/upload-artifact'));
+
+    expect($upload['if'] ?? null)->toBe('failure()')
+        ->and($upload['with']['path'] ?? '')->toContain('tests/Browser/Screenshots');
 });
