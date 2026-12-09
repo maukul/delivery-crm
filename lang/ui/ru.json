@@ -69,5 +69,10 @@
     },
     "form": {
         "errorSummary": "В форме :count ошибка|В форме :count ошибки|В форме :count ошибок"
+    },
+    "translations": {
+        "filled": "заполнено",
+        "empty": "не заполнено",
+        "filledCount": "Заполнено языков: :filled из :total"
     }
 }

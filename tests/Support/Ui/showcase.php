@@ -18,6 +18,7 @@ return [
     'form/Switch.vue' => ['Off', 'On', 'Hover', 'Focus', 'Disabled', 'Error'],
     'form/TextArea.vue' => ['Default', 'Hover', 'Focus', 'Disabled', 'Error', 'Computed'],
     'form/TextInput.vue' => ['Default', 'Hover', 'Focus', 'Disabled', 'Error', 'Computed'],
+    'form/TranslationField.vue' => ['Empty', 'Filled', 'WithErrors', 'Counter', 'OverLimit', 'Multiline'],
     'shell/ToastRegion.vue' => ['Stack'],
     'shell/TopProgress.vue' => ['Loading'],
     'ui/Accordion.vue' => ['Collapsed', 'Expanded', 'Hover', 'Focus', 'Pressed', 'Disabled'],

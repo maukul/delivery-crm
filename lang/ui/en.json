@@ -69,5 +69,10 @@
     },
     "form": {
         "errorSummary": "The form has :count error|The form has :count errors"
+    },
+    "translations": {
+        "filled": "filled",
+        "empty": "empty",
+        "filledCount": "Languages filled: :filled of :total"
     }
 }

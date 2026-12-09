@@ -13,13 +13,20 @@ export type TabItem = {
     disabled?: boolean;
 };
 
-defineProps<{
-    tabs: TabItem[];
-    /**
-     * Accessible name of the tab list.
-     */
-    label?: string;
-}>();
+withDefaults(
+    defineProps<{
+        tabs: TabItem[];
+        /**
+         * Accessible name of the tab list.
+         */
+        label?: string;
+        /**
+         * Put the panel itself in the tab order; turn off when the panel starts with a field, so Tab goes straight to it.
+         */
+        panelFocusable?: boolean;
+    }>(),
+    { label: undefined, panelFocusable: true },
+);
 
 const active = defineModel<string>({ required: true });
 
@@ -52,7 +59,13 @@ const { t } = useTrans();
                 </template>
             </TabsTrigger>
         </TabsList>
-        <TabsContent v-for="tab in tabs" :key="tab.value" :value="tab.value" class="focus-ring pt-4">
+        <TabsContent
+            v-for="tab in tabs"
+            :key="tab.value"
+            :value="tab.value"
+            :tabindex="panelFocusable ? undefined : -1"
+            class="focus-ring pt-4"
+        >
             <slot name="panel" :tab="tab" />
         </TabsContent>
     </TabsRoot>
