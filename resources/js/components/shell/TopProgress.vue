@@ -60,7 +60,7 @@ onBeforeUnmount(() => {
         v-if="visible"
         role="progressbar"
         :aria-label="t('ui.shell.pageLoading')"
-        class="pointer-events-none fixed inset-x-0 top-0 z-50 h-half"
+        class="pointer-events-none fixed inset-x-0 top-0 z-60 h-half"
     >
         <div
             ref="bar"

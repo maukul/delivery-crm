@@ -3,6 +3,9 @@ import { computed } from 'vue';
 import { useTrans } from '../../lib/i18n';
 import Icon from './Icon.vue';
 import type { IconName } from './icons';
+import Tooltip from './Tooltip.vue';
+
+defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(
     defineProps<{
@@ -68,22 +71,25 @@ function press(event: MouseEvent): void {
 </script>
 
 <template>
-    <button
-        :type="type"
-        :disabled="disabled"
-        :aria-busy="loading ? 'true' : undefined"
-        :aria-label="label"
-        class="focus-ring inline-grid shrink-0 select-none place-items-center rounded-sm text-label whitespace-nowrap disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled disabled:text-text-disabled"
-        :class="classes"
-        @click="press"
-    >
-        <span class="col-start-1 row-start-1 inline-flex items-center gap-2" :class="{ invisible: loading }">
-            <Icon v-if="icon" :name="icon" />
-            <slot v-if="!iconOnly" />
-        </span>
-        <span v-if="loading" class="col-start-1 row-start-1 inline-flex items-center gap-2">
-            <Icon name="loader-circle" class="animate-spin motion-reduce:[animation-duration:3s]" />
-            <span v-if="!iconOnly">{{ loadingText ?? t('ui.common.loading') }}</span>
-        </span>
-    </button>
+    <Tooltip :text="label ?? ''" :disabled="!iconOnly">
+        <button
+            v-bind="$attrs"
+            :type="type"
+            :disabled="disabled"
+            :aria-busy="loading ? 'true' : undefined"
+            :aria-label="label"
+            class="focus-ring inline-grid shrink-0 select-none place-items-center rounded-sm text-label whitespace-nowrap disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled disabled:text-text-disabled"
+            :class="classes"
+            @click="press"
+        >
+            <span class="col-start-1 row-start-1 inline-flex items-center gap-2" :class="{ invisible: loading }">
+                <Icon v-if="icon" :name="icon" />
+                <slot v-if="!iconOnly" />
+            </span>
+            <span v-if="loading" class="col-start-1 row-start-1 inline-flex items-center gap-2">
+                <Icon name="loader-circle" class="animate-spin motion-reduce:[animation-duration:3s]" />
+                <span v-if="!iconOnly">{{ loadingText ?? t('ui.common.loading') }}</span>
+            </span>
+        </button>
+    </Tooltip>
 </template>

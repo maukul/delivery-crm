@@ -1,4 +1,5 @@
 import { createInertiaApp } from '@inertiajs/vue3';
+import { TooltipProvider } from 'reka-ui';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 
@@ -26,7 +27,8 @@ createInertiaApp({
         return page();
     },
     setup({ el, App, props, plugin }) {
-        createApp({ render: () => h(App, props) })
+        // One tooltip provider for the whole app: tooltips open after 300 ms, and right away when moving between them.
+        createApp({ render: () => h(TooltipProvider, { delayDuration: 300 }, () => h(App, props)) })
             .use(plugin)
             .mount(el);
     },

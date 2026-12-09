@@ -1,4 +1,5 @@
 import type { Preview } from '@storybook/vue3-vite';
+import { TooltipProvider } from 'reka-ui';
 import '../resources/css/app.css';
 import { applyTheme, type ThemeChoice } from '../resources/js/lib/theme';
 import type { Locale } from '../resources/js/types';
@@ -43,7 +44,10 @@ const preview: Preview = {
             document.documentElement.lang = locale;
             page.props.locale = locale;
 
-            return { components: { story }, template: '<story />' };
+            return {
+                components: { story, TooltipProvider },
+                template: '<TooltipProvider :delay-duration="300"><story /></TooltipProvider>',
+            };
         },
     ],
 };
