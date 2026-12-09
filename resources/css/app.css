@@ -2,3 +2,19 @@
 @import './design-system/theme.css';
 
 @source '../../storage/framework/views/*.php';
+
+/* One keyboard focus indicator for every control: a focus-coloured outline outside the element. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+}
+
+/* The same indicator drawn inside, where an outline outside would be clipped: menu items, tabs, column headers. */
+@utility focus-ring-inset {
+  &:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: calc(var(--focus-width) * -1);
+  }
+}

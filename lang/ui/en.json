@@ -7,7 +7,8 @@
         "more": "More"
     },
     "shell": {
-        "version": "Version :version"
+        "version": "Version :version",
+        "pageLoading": "Loading page"
     },
     "home": {
         "title": "Home"

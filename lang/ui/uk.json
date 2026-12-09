@@ -7,7 +7,8 @@
         "more": "Ще"
     },
     "shell": {
-        "version": "Версія :version"
+        "version": "Версія :version",
+        "pageLoading": "Завантаження сторінки"
     },
     "home": {
         "title": "Головна"

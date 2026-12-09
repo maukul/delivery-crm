@@ -1,0 +1,89 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useTrans } from '../../lib/i18n';
+import Icon from './Icon.vue';
+import type { IconName } from './icons';
+
+const props = withDefaults(
+    defineProps<{
+        variant?: 'primary' | 'secondary' | 'quiet' | 'danger';
+        size?: 'default' | 'compact';
+        type?: 'button' | 'submit';
+        icon?: IconName;
+        /**
+         * Accessible name of a button that shows only its icon.
+         */
+        label?: string;
+        disabled?: boolean;
+        /**
+         * The action is running: the button keeps its width and focus, shows the process text and ignores presses.
+         */
+        loading?: boolean;
+        /**
+         * Process text while loading, such as «Збереження…»; the generic loading text by default.
+         */
+        loadingText?: string;
+    }>(),
+    {
+        variant: 'secondary',
+        size: 'default',
+        type: 'button',
+        icon: undefined,
+        label: undefined,
+        disabled: false,
+        loading: false,
+        loadingText: undefined,
+    },
+);
+
+const emit = defineEmits<{ click: [event: MouseEvent] }>();
+
+const { t } = useTrans();
+
+const iconOnly = computed<boolean>(() => props.label !== undefined);
+
+const variantClasses: Record<NonNullable<typeof props.variant>, string> = {
+    primary: 'bg-primary text-text-on-primary hover:bg-primary-hover active:bg-primary-active',
+    secondary: 'border border-border-field bg-secondary text-text hover:bg-secondary-hover active:bg-secondary-active',
+    quiet: 'text-text hover:bg-surface-hover active:bg-surface-active',
+    danger: 'bg-danger text-text-on-danger hover:bg-danger-hover active:bg-danger-active',
+};
+
+const classes = computed<string[]>(() => [
+    variantClasses[props.variant],
+    props.size === 'compact' ? 'h-6' : 'h-8',
+    iconOnly.value ? (props.size === 'compact' ? 'w-6' : 'w-8') : props.size === 'compact' ? 'px-2' : 'px-3',
+    props.loading ? 'cursor-progress' : '',
+]);
+
+function press(event: MouseEvent): void {
+    if (props.loading) {
+        event.preventDefault();
+
+        return;
+    }
+
+    emit('click', event);
+}
+</script>
+
+<template>
+    <button
+        :type="type"
+        :disabled="disabled"
+        :aria-busy="loading ? 'true' : undefined"
+        :aria-label="label"
+        class="focus-ring inline-grid shrink-0 select-none place-items-center rounded-sm text-label whitespace-nowrap disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled disabled:text-text-disabled"
+        :class="classes"
+        @click="press"
+    >
+        <span class="col-start-1 row-start-1 inline-flex items-center gap-2" :class="{ invisible: loading }">
+            <Icon v-if="icon" :name="icon" />
+            <slot v-if="!iconOnly" />
+        </span>
+        <span v-if="loading" class="col-start-1 row-start-1 inline-flex items-center gap-2">
+            <Icon name="loader-circle" class="animate-spin motion-reduce:[animation-duration:3s]" />
+            <span v-if="!iconOnly">{{ loadingText ?? t('ui.common.loading') }}</span>
+        </span>
+    </button>
+</template>

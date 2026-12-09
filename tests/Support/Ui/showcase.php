@@ -9,7 +9,10 @@
  * @return array<string, list<string>>
  */
 return [
+    'shell/TopProgress.vue' => ['Loading'],
+    'ui/Button.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Loading', 'Compact', 'IconOnly'],
     'ui/Code.vue' => ['Default'],
     'ui/Formatted.vue' => ['Dates', 'Numbers', 'Money', 'Measures', 'Missing'],
     'ui/Icon.vue' => ['Default', 'Sizes', 'WithLabel', 'AllIcons'],
+    'ui/LoadingIndicator.vue' => ['Inline', 'Skeleton'],
 ];

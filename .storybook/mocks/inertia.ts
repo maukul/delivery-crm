@@ -20,6 +20,17 @@ export function usePage() {
 
 function noop(): void {}
 
+type Listener = (event: { detail: Record<string, unknown> }) => void;
+
+const listeners = new Map<string, Set<Listener>>();
+
+/**
+ * Fire a router event such as `start` or `finish`, for stories that show a visit in progress.
+ */
+export function emitRouterEvent(type: string, detail: Record<string, unknown> = {}): void {
+    listeners.get(type)?.forEach((listener) => listener({ detail }));
+}
+
 export const router = {
     visit: noop,
     get: noop,
@@ -29,7 +40,14 @@ export const router = {
     delete: noop,
     reload: noop,
     cancelAll: noop,
-    on: () => noop,
+    on: (type: string, listener: Listener): (() => void) => {
+        const forType = listeners.get(type) ?? new Set<Listener>();
+
+        forType.add(listener);
+        listeners.set(type, forType);
+
+        return () => forType.delete(listener);
+    },
 };
 
 export const Head = defineComponent({
