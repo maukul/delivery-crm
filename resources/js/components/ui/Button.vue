@@ -56,6 +56,13 @@ const { t } = useTrans();
 
 const iconOnly = computed<boolean>(() => props.label !== undefined);
 
+/**
+ * A link that cannot be followed now is a plain anchor without an address, marked unavailable.
+ */
+const inactiveLink = computed<boolean>(() => props.href !== undefined && (props.disabled || props.loading));
+
+const element = computed(() => (props.href === undefined ? 'button' : inactiveLink.value ? 'a' : Link));
+
 const variantClasses: Record<NonNullable<typeof props.variant>, string> = {
     primary: 'bg-primary text-text-on-primary hover:bg-primary-hover active:bg-primary-active',
     secondary: 'border border-border-field bg-secondary text-text hover:bg-secondary-hover active:bg-secondary-active',
@@ -86,11 +93,12 @@ function press(event: MouseEvent): void {
 <template>
     <Tooltip :text="label ?? ''" :disabled="!iconOnly">
         <component
-            :is="href ? Link : 'button'"
+            :is="element"
             v-bind="$attrs"
-            :href="href"
+            :href="inactiveLink ? undefined : href"
             :type="href ? undefined : type"
             :disabled="href ? undefined : disabled"
+            :aria-disabled="inactiveLink && disabled ? 'true' : undefined"
             :aria-busy="loading ? 'true' : undefined"
             :aria-label="label"
             class="focus-ring inline-grid shrink-0 select-none place-items-center rounded-sm text-label whitespace-nowrap disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled disabled:text-text-disabled aria-disabled:cursor-not-allowed aria-disabled:border-transparent aria-disabled:bg-disabled aria-disabled:text-text-disabled"
