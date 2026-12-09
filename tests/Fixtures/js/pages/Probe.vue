@@ -8,7 +8,5 @@ defineProps<{
 
 <template>
     <Head :title="title" />
-    <main>
-        <h1>{{ title }}</h1>
-    </main>
+    <h1>{{ title }}</h1>
 </template>

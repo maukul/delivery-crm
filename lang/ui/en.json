@@ -8,7 +8,9 @@
     },
     "shell": {
         "version": "Version :version",
-        "pageLoading": "Loading page"
+        "pageLoading": "Loading page",
+        "skipToContent": "Skip to content",
+        "mainMenu": "Main menu"
     },
     "home": {
         "title": "Home",

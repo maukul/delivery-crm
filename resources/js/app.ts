@@ -1,7 +1,9 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { TooltipProvider } from 'reka-ui';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
+import AdminLayout from './components/shell/AdminLayout.vue';
+import { toasts } from './lib/toasts';
 
 type PageModules = Record<string, () => Promise<DefineComponent>>;
 
@@ -15,9 +17,18 @@ const fixturePages: PageModules =
         ? import.meta.glob<DefineComponent>('../../tests/Fixtures/js/pages/**/*.vue')
         : {};
 
+// Toasts of the server arrive as flash data: with the first page and after every action.
+router.on('flash', (event) => {
+    event.detail.flash.toasts?.forEach((toast) => toasts.push(toast));
+});
+
 createInertiaApp({
     // Pages set the whole tab title themselves: the product name comes from the server.
     title: (title) => title,
+    // The shell stays mounted between visits, so the menu keeps its scroll and state.
+    layout: (name) => (name === 'Admin/Error' ? null : AdminLayout),
+    // The shell shows its own progress bar on the design tokens.
+    progress: false,
     resolve: async (name) => {
         const page = pages[`./pages/${name}.vue`] ?? fixturePages[`../../tests/Fixtures/js/pages/${name}.vue`];
 

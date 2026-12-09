@@ -1,5 +1,13 @@
 import type { IconName } from '../components/ui/icons';
 
+declare module '@inertiajs/core' {
+    export interface InertiaConfig {
+        flashDataType: {
+            toasts?: Toast[];
+        };
+    }
+}
+
 /**
  * A supported interface and content locale.
  */

@@ -16,8 +16,8 @@ const tabTitle = computed(() => `${props.title} — ${page.props.app.name}`);
 
 <template>
     <Head :title="tabTitle" />
-    <main>
+    <div class="grid gap-3">
         <h1 class="text-page-title text-text">{{ title }}</h1>
         <EmptyState icon="house" :title="t('ui.home.empty.title')" :description="t('ui.home.empty.description')" />
-    </main>
+    </div>
 </template>
