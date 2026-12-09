@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Support\Admin\Menu\MenuRegistry;
+use App\Support\Admin\Menu\MenuResolver;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -23,5 +24,7 @@ class AdminMenuServiceProvider extends ServiceProvider
 
             return $menu;
         });
+
+        $this->app->scoped(MenuResolver::class);
     }
 }
