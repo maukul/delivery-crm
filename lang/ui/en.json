@@ -1,4 +1,11 @@
 {
+    "common": {
+        "close": "Close",
+        "cancel": "Cancel",
+        "required": "required",
+        "loading": "Loading…",
+        "more": "More"
+    },
     "shell": {
         "version": "Version :version"
     },

@@ -1,4 +1,11 @@
 {
+    "common": {
+        "close": "Закрыть",
+        "cancel": "Отменить",
+        "required": "обязательное",
+        "loading": "Загрузка…",
+        "more": "Ещё"
+    },
     "shell": {
         "version": "Версия :version"
     },

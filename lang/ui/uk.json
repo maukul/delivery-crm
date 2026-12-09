@@ -1,4 +1,11 @@
 {
+    "common": {
+        "close": "Закрити",
+        "cancel": "Скасувати",
+        "required": "обов’язкове",
+        "loading": "Завантаження…",
+        "more": "Ще"
+    },
     "shell": {
         "version": "Версія :version"
     },

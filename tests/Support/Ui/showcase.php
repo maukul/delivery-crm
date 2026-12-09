@@ -8,4 +8,8 @@
  *
  * @return array<string, list<string>>
  */
-return [];
+return [
+    'ui/Code.vue' => ['Default'],
+    'ui/Formatted.vue' => ['Dates', 'Numbers', 'Money', 'Measures', 'Missing'],
+    'ui/Icon.vue' => ['Default', 'Sizes', 'WithLabel', 'AllIcons'],
+];
