@@ -12,6 +12,12 @@ use Tests\Fixtures\FixtureMenuServiceProvider;
  */
 Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(function () {
     Route::get('probe', fn () => Inertia::render('Probe', ['title' => 'Probe page']))->name('probe');
+    Route::get('403', fn () => abort(403))->name('403');
+    Route::get('410', fn () => abort(410))->name('410');
+    Route::get('500', fn () => throw new RuntimeException('secret-detail'))->name('500');
+    Route::get('503', fn () => abort(503))->name('503');
+    Route::post('post-only', fn () => response()->noContent())->name('post-only');
+    Route::post('validated', fn (Request $request) => $request->validate(['name' => 'required']))->name('validated');
     Route::get('toasts', function (Request $request) {
         $tones = array_filter(explode(',', (string) $request->query('tones')));
         $label = (string) $request->query('label', 'first');
