@@ -1,9 +1,9 @@
 <?php
 
 return [
-    'moved' => 'The record was moved to the trash.',
-    'restored' => 'The record was restored.',
-    'deleted' => 'The record was deleted for good.',
+    'moved' => 'The record ":title" was moved to the trash.',
+    'restored' => 'The record ":title" was restored.',
+    'deleted' => 'The record ":title" was deleted for good.',
     'count' => ':type — :count',
     'denied' => [
         'has_active_children' => 'The record cannot be moved to the trash while it has active child records: :children.',

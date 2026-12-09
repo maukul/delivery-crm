@@ -9,6 +9,7 @@ use App\Exceptions\TrashActionDenied;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TrashIndexRequest;
 use App\Models\Contracts\HasTrash;
+use App\Support\Admin\Toast;
 use App\Support\Translations\TranslationSearch;
 use Carbon\CarbonInterface;
 use Closure;
@@ -113,17 +114,23 @@ class TrashController extends Controller
     }
 
     /**
-     * Run a trash action and go back with a one-time message about it.
+     * Run a trash action and go back with a toast about it.
+     *
+     * @param  Closure(): (Model&HasTrash)  $action
      */
     private function attempt(Closure $action, string $successKey): RedirectResponse
     {
         try {
-            $action();
+            $record = $action();
         } catch (TrashActionDenied $denial) {
-            return back()->with('flash', ['type' => 'error', 'message' => $denial->translatedMessage()]);
+            Toast::push(Toast::ERROR, $denial->translatedMessage());
+
+            return back();
         }
 
-        return back()->with('flash', ['type' => 'success', 'message' => __($successKey)]);
+        Toast::push(Toast::SUCCESS, __($successKey, ['title' => $record->trashTitle()]));
+
+        return back();
     }
 
     private function timestamp(mixed $value): ?string

@@ -53,7 +53,6 @@ class HandleInertiaRequests extends Middleware
             'breadcrumbs' => fn (): array => $resolveMenu()->breadcrumbs,
             'locale' => app()->getLocale(),
             'locales' => config('app.locales'),
-            'flash' => fn (): ?array => $request->session()->get('flash'),
         ];
     }
 }

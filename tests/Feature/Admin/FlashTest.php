@@ -1,24 +1,31 @@
 <?php
 
+use App\Support\Admin\Toast;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     adminTestRoutes(function () {
-        Route::post('test/action', fn () => redirect('/admin')->with('flash', [
-            'type' => 'success',
-            'message' => 'Saved',
-        ]));
+        Route::post('test/action', function () {
+            Toast::push(Toast::SUCCESS, 'Saved');
+            Toast::push(Toast::WARNING, 'Check the address');
+
+            return redirect('/admin');
+        });
     });
 });
 
-it('passes a one-time message to the next page only', function () {
+it('passes every toast of an action to the next page only', function () {
     $this->post('/admin/test/action')->assertRedirect('/admin');
 
     $this->get('/admin')
         ->assertInertia(fn (Assert $page) => $page
-            ->where('flash', ['type' => 'success', 'message' => 'Saved'])
+            ->hasFlash('toasts', [
+                ['tone' => 'success', 'message' => 'Saved'],
+                ['tone' => 'warning', 'message' => 'Check the address'],
+            ])
+            ->missing('flash')
         );
 
     $this->get('/admin')
-        ->assertInertia(fn (Assert $page) => $page->where('flash', null));
+        ->assertInertia(fn (Assert $page) => $page->missingFlash('toasts'));
 });

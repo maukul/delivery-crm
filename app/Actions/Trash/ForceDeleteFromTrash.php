@@ -24,16 +24,19 @@ final class ForceDeleteFromTrash
 
     /**
      * @param  class-string<Model&HasTrash>  $model
+     * @return Model&HasTrash the deleted record, which keeps its attributes
      *
      * @throws ModelNotFoundException when no record in the trash has the id
      * @throws TrashActionDenied
      */
-    public function handle(string $model, int $id): void
+    public function handle(string $model, int $id): Model&HasTrash
     {
         try {
-            DB::transaction(function () use ($model, $id): void {
+            return DB::transaction(function () use ($model, $id): Model&HasTrash {
                 $record = $model::queryInTrash()->lockForUpdate()->findOrFail($id);
                 $record->forceDelete();
+
+                return $record;
             });
         } catch (QueryException $exception) {
             if ($exception->getCode() !== self::FOREIGN_KEY_VIOLATION) {

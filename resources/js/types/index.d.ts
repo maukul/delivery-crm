@@ -15,10 +15,10 @@ export type Translations = {
 };
 
 /**
- * A one-time message about the result of the previous action.
+ * A one-time message about the result of an action, shown as a toast.
  */
-export type FlashMessage = {
-    type: 'success' | 'error';
+export type Toast = {
+    tone: 'success' | 'error' | 'warning' | 'info';
     message: string;
 };
 
@@ -76,5 +76,4 @@ export type SharedProps = {
     breadcrumbs: Breadcrumb[];
     locale: Locale;
     locales: Locale[];
-    flash: FlashMessage | null;
 };
