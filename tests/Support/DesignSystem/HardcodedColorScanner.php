@@ -13,19 +13,24 @@ final class HardcodedColorScanner
     private const string HEX = '#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])';
 
     /**
-     * CSS properties whose value is a colour, where named colours are reported.
+     * CSS properties whose value may hold a colour, where named colours are reported; also custom properties.
      */
-    private const string COLOR_PROPERTIES = '/^(?:color|background(?:-color)?|border(?:-[a-z-]+)?|fill|stroke|outline(?:-color)?)$/i';
-
-    /**
-     * Style keys written in JavaScript (camelCase) or as plain properties, whose quoted value is a colour.
-     */
-    private const string COLOR_KEYS = 'color|background(?:Color)?|border(?:Top|Right|Bottom|Left|Block|Inline)?(?:Start|End)?Color|outlineColor|fill|stroke';
+    private const string COLOR_PROPERTIES = '/^(?:color|background(?:-color)?|border(?:-[a-z-]+)?|outline(?:-color)?|fill|stroke|box-shadow|text-shadow|caret-color|accent-color|text-decoration(?:-color)?|stop-color|flood-color|lighting-color|column-rule(?:-color)?|--[\w-]+)$/i';
 
     /**
      * SVG and HTML attributes whose literal value is a colour.
      */
     private const string COLOR_ATTRIBUTES = 'fill|stroke|stop-color|flood-color|lighting-color|color';
+
+    /**
+     * Script inside markup: `<script>` blocks and values of Vue bindings, events and directives.
+     *
+     * @var list<string>
+     */
+    private const array SCRIPT_REGIONS = [
+        '~<script\b[^>]*>(?<script>.*?)</script>~s',
+        '~(?<=\s)(?::|v-bind:|v-[\w-]+(?::[\w.\[\]-]+)?|@|#)[\w.\[\]-]*\s*=\s*"(?<script>[^"]*)"~',
+    ];
 
     /**
      * Spans removed before scanning: comments, character references, fragment links and URLs.
@@ -96,13 +101,12 @@ final class HardcodedColorScanner
     public static function scan(string $file, string $contents): array
     {
         $source = self::withoutIgnoredSpans($contents);
-        $found = [];
+        [$markup, $script] = self::split($file, $source);
 
-        foreach (self::patterns() as $pattern) {
-            $found += self::matches($pattern, $source);
-        }
-
-        $found += self::declarationColors($source);
+        $found = self::markupColors($markup)
+            + self::scriptColors($script)
+            + self::matches(self::paletteUtility(), $source)
+            + self::styleValueColors($source);
 
         ksort($found);
 
@@ -120,31 +124,119 @@ final class HardcodedColorScanner
     }
 
     /**
-     * Every pattern captures the offending text as the `color` group.
+     * Markup (styles, templates) and script parts of a file, each the full length with the other part blanked.
      *
-     * @return list<string>
+     * @return array{0: string, 1: string}
      */
-    private static function patterns(): array
+    private static function split(string $file, string $source): array
+    {
+        $blank = (string) preg_replace('/[^\n]/', ' ', $source);
+
+        if (preg_match('~\.(?:ts|js|mjs)$~', $file) === 1) {
+            return [$blank, self::withoutLineComments($source)];
+        }
+
+        if (str_ends_with($file, '.css')) {
+            return [$source, $blank];
+        }
+
+        $markup = $source;
+        $script = $blank;
+
+        foreach (self::SCRIPT_REGIONS as $pattern) {
+            preg_match_all($pattern, $source, $regions, PREG_OFFSET_CAPTURE);
+
+            foreach ($regions['script'] as [$region, $offset]) {
+                if ($offset < 0) {
+                    continue;
+                }
+
+                $markup = substr_replace($markup, (string) preg_replace('/[^\n]/', ' ', $region), $offset, strlen($region));
+                $script = substr_replace($script, $region, $offset, strlen($region));
+            }
+        }
+
+        return [$markup, self::withoutLineComments($script)];
+    }
+
+    /**
+     * Colours in styles and templates: hex and colour function values, literal SVG attributes and declarations.
+     *
+     * @return array<int, string> matches by offset
+     */
+    private static function markupColors(string $markup): array
     {
         $hex = self::HEX;
-        $prefixes = implode('|', self::UTILITY_PREFIXES);
-        $palette = implode('|', self::PALETTE);
         $named = implode('|', self::NAMED_COLORS);
-        $keys = self::COLOR_KEYS;
         $attributes = self::COLOR_ATTRIBUTES;
 
-        return [
-            // Hex as a value: right after `:`, `(`, `[`, `,` or an opening quote.
-            "~(?<=[:(\\[,'\"])\\s*(?<color>{$hex})~",
-            // Colour functions, also as Tailwind arbitrary values such as `[rgb(…)]`.
-            '~(?<![\w.$-])(?<color>(?:rgba?|hsla?|oklch|oklab|color)\([^()]*\))~',
-            // Tailwind palette utilities, with variants such as `hover:` or `!`.
-            "~(?<=^|[\\s\"'`:!])(?<color>(?:{$prefixes})-(?:{$palette})(?:-\\d{2,3})?(?:/\\d{1,3})?)(?![\\w-])~m",
-            // Named colour as a quoted style value in scripts: `{ color: 'red' }`, `el.style.color = 'red'`.
-            "~(?<![\\w-])(?:{$keys})\\s*[:=]\\s*(['\"`])\\s*(?<color>{$named})\\s*\\1~i",
-            // Named colour as a literal attribute value: `<path fill=\"white\">`; bindings such as `:fill` are skipped.
-            "~(?<![\\w:.@-])(?:{$attributes})\\s*=\\s*(['\"])\\s*(?<color>{$named})\\s*\\1~i",
+        return self::matches("~(?<=[:(\\[,'\"])\\s*(?<color>{$hex})~", $markup)
+            + self::matches(self::colorFunction(), $markup)
+            + self::matches("~(?<![\\w:.@-])(?:{$attributes})\\s*=\\s*(['\"])\\s*(?<color>{$named})\\s*\\1~i", $markup)
+            + self::declarationColors($markup);
+    }
+
+    /**
+     * Hex and colour function values inside string literals of scripts; code such as `#add in value` is skipped.
+     *
+     * @return array<int, string> matches by offset
+     */
+    private static function scriptColors(string $script): array
+    {
+        $found = [];
+
+        preg_match_all('~([\'"])(?<string>(?:(?!\1)[^\n\\\\]|\\\\.)*)\1|`(?<template>[^`]*)`~', $script, $strings, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
+        foreach ($strings as $string) {
+            [$value, $offset] = isset($string['template']) && $string['template'][1] >= 0 ? $string['template'] : $string['string'];
+
+            $found += self::matches('~(?<![\w&])(?<color>'.self::HEX.')~', $value, $offset);
+            $found += self::matches(self::colorFunction(), $value, $offset);
+        }
+
+        return $found;
+    }
+
+    /**
+     * Named colours in quoted style values of scripts and bindings: `{ border: '1px solid red' }`,
+     * `{ 'background-color': 'red' }`, `el.style.color = 'red'`, `style.setProperty('--x', 'red')`.
+     *
+     * A value counts only in a style position: an object value that ends with `,`, `}` or the line,
+     * so that types such as `{ color: 'red' | 'blue' }` and plain assignments are skipped.
+     *
+     * @return array<int, string> matches by offset
+     */
+    private static function styleValueColors(string $source): array
+    {
+        $patterns = [
+            '~(?<![\w.$#-])(?<kq>[\'"]?)(?<key>--[\w-]+|[A-Za-z][\w-]*)\k<kq>\s*:\s*(?<vq>[\'"`])(?<value>(?:(?!\k<vq>)[^\n])*)\k<vq>(?=\s*(?:[,;})\]]|$))~m',
+            '~\bstyle\.(?<key>[A-Za-z]\w*)\s*=\s*(?<vq>[\'"`])(?<value>(?:(?!\k<vq>)[^\n])*)\k<vq>~',
+            '~\bstyle\.setProperty\(\s*([\'"])(?<key>[\w-]+)\1\s*,\s*(?<vq>[\'"`])(?<value>(?:(?!\k<vq>)[^\n])*)\k<vq>~',
         ];
+
+        $found = [];
+
+        foreach ($patterns as $pattern) {
+            preg_match_all($pattern, $source, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
+            foreach ($matches as $match) {
+                if (self::isColorProperty($match['key'][0])) {
+                    $found += self::matches(self::namedColor(), $match['value'][0], $match['value'][1]);
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * Whether a CSS property or a camelCase style key such as `caretColor` may hold a colour.
+     */
+    private static function isColorProperty(string $key): bool
+    {
+        $property = str_starts_with($key, '--') ? $key : strtolower((string) preg_replace('/(?<!^)[A-Z]/', '-$0', $key));
+
+        return preg_match(self::COLOR_PROPERTIES, $property) === 1;
     }
 
     /**
@@ -156,11 +248,10 @@ final class HardcodedColorScanner
      */
     private static function declarationColors(string $source): array
     {
-        $named = '~(?<![\w-])(?<color>'.implode('|', self::NAMED_COLORS).')(?![\w-])~i';
         $found = [];
 
         preg_match_all(
-            '~(?<![\w-])(?<property>[a-z-]+)\s*:(?<value>[^;{}"\'<>]+)~i',
+            '~(?<![\w-])(?<property>-{0,2}[a-z][\w-]*)\s*:(?<value>[^;{}"\'<>]+)~i',
             $source,
             $declarations,
             PREG_SET_ORDER | PREG_OFFSET_CAPTURE,
@@ -171,12 +262,39 @@ final class HardcodedColorScanner
 
             $found += self::matches('~(?<color>'.self::HEX.')~', $value, $offset);
 
-            if (preg_match(self::COLOR_PROPERTIES, $declaration['property'][0]) === 1) {
-                $found += self::matches($named, $value, $offset);
+            if (self::isColorProperty($declaration['property'][0])) {
+                $found += self::matches(self::namedColor(), $value, $offset);
             }
         }
 
         return $found;
+    }
+
+    /**
+     * Tailwind palette utilities, with variants such as `hover:` or `!`.
+     */
+    private static function paletteUtility(): string
+    {
+        $prefixes = implode('|', self::UTILITY_PREFIXES);
+        $palette = implode('|', self::PALETTE);
+
+        return "~(?<=^|[\\s\"'`:!])(?<color>(?:{$prefixes})-(?:{$palette})(?:-\\d{2,3})?(?:/\\d{1,3})?)(?![\\w-])~m";
+    }
+
+    /**
+     * Colour functions, also as Tailwind arbitrary values such as `[rgb(…)]`.
+     */
+    private static function colorFunction(): string
+    {
+        return '~(?<![\w.$-])(?<color>(?:rgba?|hsla?|oklch|oklab|color)\([^()]*\))~';
+    }
+
+    /**
+     * A named colour as a whole word.
+     */
+    private static function namedColor(): string
+    {
+        return '~(?<![\w-])(?<color>'.implode('|', self::NAMED_COLORS).')(?![\w-])~i';
     }
 
     /**
@@ -195,6 +313,18 @@ final class HardcodedColorScanner
         }
 
         return $found;
+    }
+
+    /**
+     * Blank out `// …` comments of scripts, keeping offsets; `://` in addresses is kept.
+     */
+    private static function withoutLineComments(string $script): string
+    {
+        return (string) preg_replace_callback(
+            '~(?<![:/\w\'"`])//[^\n]*~',
+            fn (array $match): string => str_repeat(' ', strlen($match[0])),
+            $script,
+        );
     }
 
     /**
