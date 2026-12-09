@@ -10,7 +10,7 @@ const config: StorybookConfig = {
         disableTelemetry: true,
     },
     stories: ['../resources/js/**/*.stories.ts'],
-    addons: ['@storybook/addon-a11y'],
+    addons: ['@storybook/addon-a11y', 'storybook-addon-pseudo-states'],
 };
 
 export default config;

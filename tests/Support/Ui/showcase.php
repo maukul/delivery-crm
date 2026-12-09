@@ -1,0 +1,45 @@
+<?php
+
+/**
+ * Shared components and the states their showcase stories must show.
+ *
+ * Keys are paths under `resources/js/components`; each state is a named export of the
+ * `*.stories.ts` file next to the component, named after the state in the design system.
+ *
+ * @return array<string, list<string>>
+ */
+return [
+    'form/Checkbox.vue' => ['Default', 'Checked', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Error'],
+    'form/ErrorSummary.vue' => ['Default', 'SingleError'],
+    'form/FormField.vue' => ['Default', 'Required', 'WithHint', 'Error', 'Computed', 'LongLabel'],
+    'form/NumberInput.vue' => ['Default', 'Currency', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Error', 'Computed'],
+    'form/RadioGroup.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'Disabled', 'DisabledOption', 'Error'],
+    'form/SelectField.vue' => ['Default', 'Placeholder', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Error'],
+    'form/Switch.vue' => ['Off', 'On', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Error'],
+    'form/TextArea.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Error', 'Computed'],
+    'form/TextInput.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Error', 'Computed'],
+    'form/TranslationField.vue' => ['Empty', 'Filled', 'WithErrors', 'Counter', 'OverLimit', 'Multiline'],
+    'shell/ToastRegion.vue' => ['Stack'],
+    'shell/TopProgress.vue' => ['Loading'],
+    'ui/Accordion.vue' => ['Collapsed', 'Expanded', 'Hover', 'Focus', 'Pressed', 'Disabled'],
+    'ui/ActionMenu.vue' => ['Default', 'Open', 'HighlightedItem', 'PressedItem', 'DisabledItem', 'DangerItem'],
+    'ui/Banner.vue' => ['Warning', 'Error', 'Info', 'Dismissible'],
+    'ui/Breadcrumbs.vue' => ['Default', 'Collapsed', 'LongLabels'],
+    'ui/Button.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Loading', 'Compact', 'IconOnly'],
+    'ui/Code.vue' => ['Default'],
+    'ui/DataTable.vue' => ['Default', 'SortedAscending', 'SortedDescending', 'RowHover', 'RowSelected', 'Loading', 'Empty', 'NothingFound', 'WideScroll'],
+    'ui/Dialog.vue' => ['Confirm', 'Irreversible', 'Discard', 'Processing', 'Form'],
+    'ui/EmptyState.vue' => ['WithAction', 'WithoutAction'],
+    'ui/FilterPanel.vue' => ['NoFilters', 'ActiveFilters'],
+    'ui/Formatted.vue' => ['Dates', 'Numbers', 'Money', 'Measures', 'Missing'],
+    'ui/Icon.vue' => ['Default', 'Sizes', 'WithLabel', 'AllIcons'],
+    'ui/LoadingIndicator.vue' => ['Inline', 'Skeleton'],
+    'ui/PageHeader.vue' => ['Default', 'TwoActions', 'ThreeActions', 'LongTitle'],
+    'ui/Pagination.vue' => ['Default', 'FirstPage', 'LastPage', 'SinglePage'],
+    'ui/Panel.vue' => ['Default', 'WithActions', 'WithFooter', 'Flush'],
+    'ui/SearchField.vue' => ['Default', 'WithQuery', 'Focus'],
+    'ui/StatusBadge.vue' => ['Tones', 'LongText'],
+    'ui/Tabs.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'WithError', 'Disabled'],
+    'ui/Toast.vue' => ['Success', 'Info', 'Warning', 'Error', 'LongText'],
+    'ui/Tooltip.vue' => ['Name', 'Explanation'],
+];

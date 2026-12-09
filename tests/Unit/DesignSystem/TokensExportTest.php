@@ -70,6 +70,22 @@ it('reports a shadow with a colour of its own', function () {
     ]);
 });
 
+it('reports each mistake of a shadow precisely', function (string $shadow, array $lines) {
+    $tokens = DesignTokens::fromArray([
+        'color' => ['shadow-near' => ['light' => '#1a202714', 'dark' => '#00000066']],
+        'shadow' => ['1' => $shadow],
+    ]);
+
+    expect($tokens->invalidShadows())->toBe($lines);
+})->with([
+    'named colour' => ['0 1px 2px black', ['shadow.1: black', 'shadow.1: no colour token']],
+    'named colour next to a token' => ['0 1px 2px var(--color-shadow-near), 0 2px 4px navy', ['shadow.1: navy']],
+    'colour function' => ['inset 0 1px 2px rgb(0 0 0 / 10%)', ['shadow.1: rgb(0 0 0 / 10%)', 'shadow.1: no colour token']],
+    'fallback colour' => ['0 1px 2px var(--color-shadow-near, #000)', ['shadow.1: fallback #000 in var(--color-shadow-near)']],
+    'fallback of an unknown token' => ['0 1px 2px var(--color-x, #000)', ['shadow.1: fallback #000 in var(--color-x)', 'shadow.1: unknown colour token x']],
+    'lengths, inset and a token' => ['inset 0 -1px 0.5px var(--color-shadow-near)', []],
+]);
+
 it('resolves colour and status tone references', function () {
     $tokens = DesignTokens::load();
 

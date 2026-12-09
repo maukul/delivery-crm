@@ -70,3 +70,38 @@ it('ignores things that only look like colours', function (string $contents) {
     'colour word in text after a style' => ['<p style="color: var(--color-text)">Red apples; white pears</p>'],
     'image url' => ['background: url("images/red.png");'],
 ]);
+
+it('ignores colour words outside a style position', function (string $file, string $contents) {
+    expect(HardcodedColorScanner::scan($file, $contents))->toBe([]);
+})->with([
+    'property of another object' => ['example.ts', "params.color = 'red';"],
+    'prop type' => ['Example.vue', "<script setup lang=\"ts\">\ndefineProps<{ color: 'red' | 'blue' }>();\n</script>"],
+    'variable named like a property' => ['example.ts', "const fill = 'white';"],
+    'style value ending with a comma' => ['example.ts', "const style = { color: tone,\n    label: gold };"],
+    'style value ending with a comma in a binding' => ['Example.vue', "<template>\n<div :style=\"{ color: tone,\n label: gold }\" />\n</template>"],
+    'private method after a colon' => ['example.ts', "static isQueue(value: object): boolean {\n    return ready ? false : #add in value;\n}"],
+    'private method in a script block' => ['Example.vue', "<script setup lang=\"ts\">\nconst ok = ready ? false : #add in queue;\n</script>"],
+    'colour in a script comment' => ['example.ts', "// border: 1px solid #ffffff\nconst a = 1;"],
+]);
+
+it('finds colours anywhere in a style value', function (string $file, string $contents, string $match) {
+    expect(HardcodedColorScanner::scan($file, $contents))
+        ->toBe([['file' => $file, 'line' => 1, 'match' => $match]]);
+})->with([
+    'hex after a width' => ['example.ts', "const style = { border: '1px solid #ffffff' };", '#ffffff'],
+    'named colour after a width' => ['example.ts', "el.style.border = '1px solid red';", 'red'],
+    'quoted kebab case key' => ['example.ts', "const style = { 'background-color': 'red' };", 'red'],
+    'kebab case key in a binding' => ['Example.vue', "<div :style=\"{ 'border-color': 'navy' }\" />", 'navy'],
+    'box shadow' => ['app.css', 'a { box-shadow: 0 1px 2px black; }', 'black'],
+    'caret colour' => ['app.css', 'input { caret-color: red; }', 'red'],
+    'accent colour' => ['app.css', 'input { accent-color: green; }', 'green'],
+    'text decoration colour' => ['app.css', 'a { text-decoration-color: blue; }', 'blue'],
+    'stop colour' => ['Example.vue', '<stop style="stop-color: white" />', 'white'],
+    'custom property' => ['app.css', ':root { --x: red; }', 'red'],
+    'caret colour key' => ['example.ts', "const style = { caretColor: 'red' };", 'red'],
+    'accent colour key' => ['example.ts', "const style = { accentColor: 'red' };", 'red'],
+    'text decoration colour key' => ['example.ts', "const style = { textDecorationColor: 'red' };", 'red'],
+    'custom property set from a script' => ['example.ts', "el.style.setProperty('--x', 'red');", 'red'],
+    'hex in a script string' => ['example.ts', "const accent = '#1a2027';", '#1a2027'],
+    'colour function in a script string' => ['example.ts', 'const accent = `rgb(0 0 0)`;', 'rgb(0 0 0)'],
+]);

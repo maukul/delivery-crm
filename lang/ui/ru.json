@@ -1,6 +1,14 @@
 {
+    "common": {
+        "close": "Закрыть",
+        "cancel": "Отменить",
+        "required": "обязательное",
+        "loading": "Загрузка…",
+        "more": "Ещё"
+    },
     "shell": {
-        "version": "Версия :version"
+        "version": "Версия :version",
+        "pageLoading": "Загрузка страницы"
     },
     "home": {
         "title": "Главная"
@@ -9,5 +17,62 @@
         "uk": "Українська",
         "ru": "Русский",
         "en": "English"
+    },
+    "units": {
+        "kg": "кг",
+        "g": "г",
+        "cm": "см",
+        "m": "м",
+        "m3": "м³"
+    },
+    "tabs": {
+        "hasErrors": "есть ошибки"
+    },
+    "toasts": {
+        "region": "Уведомления",
+        "close": "Закрыть уведомление",
+        "tones": {
+            "success": "Успех",
+            "info": "Информация",
+            "warning": "Предупреждение",
+            "error": "Ошибка"
+        }
+    },
+    "table": {
+        "actions": "Действия"
+    },
+    "pagination": {
+        "label": "Страницы",
+        "range": ":from–:to из :total",
+        "total": "Всего: :total",
+        "page": "Страница :page из :pages",
+        "previous": "Предыдущая",
+        "next": "Следующая"
+    },
+    "search": {
+        "label": "Поиск по названию",
+        "clear": "Очистить поиск"
+    },
+    "filters": {
+        "apply": "Применить",
+        "reset": "Сбросить",
+        "active": "Активный фильтр|Активных фильтра|Активных фильтров",
+        "none": "Фильтры не применены"
+    },
+    "breadcrumbs": {
+        "label": "Хлебные крошки",
+        "more": "Другие уровни"
+    },
+    "fields": {
+        "numberFormat": "Введите число, например 12,5.",
+        "selectPlaceholder": "Выберите…"
+    },
+    "form": {
+        "errorSummary": "В форме :count ошибка|В форме :count ошибки|В форме :count ошибок"
+    },
+    "translations": {
+        "filled": "заполнено",
+        "empty": "не заполнено",
+        "filledCount": "Заполнено языков: :filled из :total"
     }
 }

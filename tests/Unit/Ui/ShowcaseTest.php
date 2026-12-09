@@ -1,0 +1,134 @@
+<?php
+
+use Illuminate\Support\Facades\File;
+
+/**
+ * Directories of shared components, under `resources/js/components`.
+ */
+const SHOWCASE_DIRECTORIES = ['ui', 'form', 'shell', 'templates'];
+
+/**
+ * @return array<string, list<string>>
+ */
+function showcase(): array
+{
+    return require base_path('tests/Support/Ui/showcase.php');
+}
+
+/**
+ * Shared Vue components, relative to `resources/js/components`.
+ *
+ * @return list<string>
+ */
+function sharedComponents(): array
+{
+    $root = resource_path('js/components');
+
+    return collect(SHOWCASE_DIRECTORIES)
+        ->map(fn (string $directory): string => "{$root}/{$directory}")
+        ->filter(fn (string $directory): bool => File::isDirectory($directory))
+        ->flatMap(fn (string $directory): array => File::allFiles($directory))
+        ->filter(fn (SplFileInfo $file): bool => $file->getExtension() === 'vue')
+        ->map(fn (SplFileInfo $file): string => str_replace("{$root}/", '', $file->getPathname()))
+        ->sort()
+        ->values()
+        ->all();
+}
+
+/**
+ * Components that have no entry in the showcase list.
+ *
+ * @param  list<string>  $components
+ * @param  array<string, list<string>>  $showcase
+ * @return list<string>
+ */
+function componentsMissingFromShowcase(array $components, array $showcase): array
+{
+    return array_values(array_diff($components, array_keys($showcase)));
+}
+
+/**
+ * The stories file of a component: `ui/Button.vue` → `ui/Button.stories.ts`.
+ */
+function storiesFileOf(string $component): string
+{
+    return preg_replace('~\.vue$~', '.stories.ts', $component);
+}
+
+/**
+ * Required states without a story, as `component: state`.
+ *
+ * @param  array<string, list<string>>  $showcase
+ * @param  Closure(string): ?string  $readStories  contents of a stories file, or null when there is none
+ * @return list<string>
+ */
+function statesMissingStories(array $showcase, Closure $readStories): array
+{
+    $missing = [];
+
+    foreach ($showcase as $component => $states) {
+        $stories = $readStories(storiesFileOf($component));
+
+        if ($stories === null) {
+            $missing[] = "{$component}: no ".storiesFileOf($component);
+
+            continue;
+        }
+
+        preg_match_all('~^export\s+(?:const|let|function)\s+(\w+)~m', $stories, $exports);
+
+        foreach (array_diff($states, $exports[1]) as $state) {
+            $missing[] = "{$component}: {$state}";
+        }
+    }
+
+    return $missing;
+}
+
+/**
+ * @return Closure(string): ?string
+ */
+function storiesOnDisk(): Closure
+{
+    return function (string $stories): ?string {
+        $path = resource_path("js/components/{$stories}");
+
+        return File::exists($path) ? File::get($path) : null;
+    };
+}
+
+it('lists every shared component in the showcase', function () {
+    $missing = componentsMissingFromShowcase(sharedComponents(), showcase());
+
+    expect($missing)->toBe([], "Components without showcase entries in tests/Support/Ui/showcase.php:\n".implode("\n", $missing));
+});
+
+it('lists only existing components', function () {
+    $unknown = array_values(array_diff(array_keys(showcase()), sharedComponents()));
+
+    expect($unknown)->toBe([]);
+});
+
+it('has a story for every state of every component', function () {
+    $missing = statesMissingStories(showcase(), storiesOnDisk());
+
+    expect($missing)->toBe([], "States without stories:\n".implode("\n", $missing));
+});
+
+it('names a component left out of the showcase', function () {
+    expect(componentsMissingFromShowcase(['ui/Button.vue', 'form/TextInput.vue'], ['ui/Button.vue' => ['Default']]))
+        ->toBe(['form/TextInput.vue']);
+});
+
+it('names states without a story', function () {
+    $stories = [
+        'ui/Button.stories.ts' => "export default meta;\n\nexport const Default: Story = {};\nexport const Disabled: Story = {};\nconst Hover = {};",
+    ];
+
+    $missing = statesMissingStories(
+        ['ui/Button.vue' => ['Default', 'Hover', 'Disabled'], 'ui/Panel.vue' => ['Default']],
+        fn (string $file): ?string => $stories[$file] ?? null,
+    );
+
+    expect($missing)->toBe(['ui/Button.vue: Hover', 'ui/Panel.vue: no ui/Panel.stories.ts']);
+});

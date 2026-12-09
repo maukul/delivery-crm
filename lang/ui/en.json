@@ -1,6 +1,14 @@
 {
+    "common": {
+        "close": "Close",
+        "cancel": "Cancel",
+        "required": "required",
+        "loading": "Loading…",
+        "more": "More"
+    },
     "shell": {
-        "version": "Version :version"
+        "version": "Version :version",
+        "pageLoading": "Loading page"
     },
     "home": {
         "title": "Home"
@@ -9,5 +17,62 @@
         "uk": "Українська",
         "ru": "Русский",
         "en": "English"
+    },
+    "units": {
+        "kg": "kg",
+        "g": "g",
+        "cm": "cm",
+        "m": "m",
+        "m3": "m³"
+    },
+    "tabs": {
+        "hasErrors": "has errors"
+    },
+    "toasts": {
+        "region": "Notifications",
+        "close": "Close notification",
+        "tones": {
+            "success": "Success",
+            "info": "Information",
+            "warning": "Warning",
+            "error": "Error"
+        }
+    },
+    "table": {
+        "actions": "Actions"
+    },
+    "pagination": {
+        "label": "Pages",
+        "range": ":from–:to of :total",
+        "total": "Total: :total",
+        "page": "Page :page of :pages",
+        "previous": "Previous",
+        "next": "Next"
+    },
+    "search": {
+        "label": "Search by name",
+        "clear": "Clear search"
+    },
+    "filters": {
+        "apply": "Apply",
+        "reset": "Reset",
+        "active": "Active filter|Active filters",
+        "none": "No filters applied"
+    },
+    "breadcrumbs": {
+        "label": "Breadcrumbs",
+        "more": "More levels"
+    },
+    "fields": {
+        "numberFormat": "Enter a number, for example 12.5.",
+        "selectPlaceholder": "Select…"
+    },
+    "form": {
+        "errorSummary": "The form has :count error|The form has :count errors"
+    },
+    "translations": {
+        "filled": "filled",
+        "empty": "empty",
+        "filledCount": "Languages filled: :filled of :total"
     }
 }

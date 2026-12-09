@@ -1,6 +1,14 @@
 {
+    "common": {
+        "close": "Закрити",
+        "cancel": "Скасувати",
+        "required": "обов’язкове",
+        "loading": "Завантаження…",
+        "more": "Ще"
+    },
     "shell": {
-        "version": "Версія :version"
+        "version": "Версія :version",
+        "pageLoading": "Завантаження сторінки"
     },
     "home": {
         "title": "Головна"
@@ -9,5 +17,62 @@
         "uk": "Українська",
         "ru": "Русский",
         "en": "English"
+    },
+    "units": {
+        "kg": "кг",
+        "g": "г",
+        "cm": "см",
+        "m": "м",
+        "m3": "м³"
+    },
+    "tabs": {
+        "hasErrors": "є помилки"
+    },
+    "toasts": {
+        "region": "Сповіщення",
+        "close": "Закрити сповіщення",
+        "tones": {
+            "success": "Успіх",
+            "info": "Інформація",
+            "warning": "Попередження",
+            "error": "Помилка"
+        }
+    },
+    "table": {
+        "actions": "Дії"
+    },
+    "pagination": {
+        "label": "Сторінки",
+        "range": ":from–:to із :total",
+        "total": "Усього: :total",
+        "page": "Сторінка :page із :pages",
+        "previous": "Попередня",
+        "next": "Наступна"
+    },
+    "search": {
+        "label": "Пошук за назвою",
+        "clear": "Очистити пошук"
+    },
+    "filters": {
+        "apply": "Застосувати",
+        "reset": "Скинути",
+        "active": "Активний фільтр|Активні фільтри|Активних фільтрів",
+        "none": "Фільтри не застосовано"
+    },
+    "breadcrumbs": {
+        "label": "Хлібні крихти",
+        "more": "Інші рівні"
+    },
+    "fields": {
+        "numberFormat": "Введіть число, наприклад 12,5.",
+        "selectPlaceholder": "Виберіть…"
+    },
+    "form": {
+        "errorSummary": "У формі :count помилка|У формі :count помилки|У формі :count помилок"
+    },
+    "translations": {
+        "filled": "заповнено",
+        "empty": "не заповнено",
+        "filledCount": "Заповнено мов: :filled з :total"
     }
 }

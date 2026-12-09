@@ -150,6 +150,8 @@ final class DesignTokens
     /**
      * Shadows that do not take every colour from a colour token, so they would not switch with the theme.
      *
+     * A shadow is lengths, `inset` and `var(--color-…)` references; anything else is a colour of its own.
+     *
      * @return list<string> lines like `shadow.2: #1a2027`
      */
     public function invalidShadows(): array
@@ -163,19 +165,39 @@ final class DesignTokens
                 continue;
             }
 
-            preg_match_all('/#[0-9a-f]{3,8}\\b|\\b(?:rgba?|hsla?|oklch|oklab)\\(/i', $value, $literals);
+            $references = [];
+            $fallbacks = [];
 
-            foreach ($literals[0] as $literal) {
-                $invalid[] = "shadow.{$name}: {$literal}";
+            $rest = (string) preg_replace_callback(
+                '/var\(\s*--color-([\w-]+)\s*(?:,(?<fallback>[^()]*(?:\([^()]*\)[^()]*)*))?\)/',
+                function (array $match) use (&$references, &$fallbacks): string {
+                    $references[] = $match[1];
+
+                    if (trim($match['fallback'] ?? '') !== '') {
+                        $fallbacks[] = 'fallback '.trim($match['fallback'])." in var(--color-{$match[1]})";
+                    }
+
+                    return ' ';
+                },
+                $value,
+            );
+
+            preg_match_all('/[\w-]+\([^()]*\)|[^\s,()]+/', $rest, $words);
+
+            $literals = array_filter(
+                $words[0],
+                fn (string $word): bool => preg_match('/^(?:-?(?:\d+|\d*\.\d+)(?:px|rem|em)?|inset)$/i', $word) !== 1,
+            );
+
+            foreach ([...$fallbacks, ...$literals] as $problem) {
+                $invalid[] = "shadow.{$name}: {$problem}";
             }
 
-            preg_match_all('/var\\(--color-([\\w-]+)\\)/', $value, $references);
-
-            if ($references[1] === []) {
+            if ($references === []) {
                 $invalid[] = "shadow.{$name}: no colour token";
             }
 
-            foreach ($references[1] as $color) {
+            foreach ($references as $color) {
                 if (! array_key_exists($color, $this->data['color'] ?? [])) {
                     $invalid[] = "shadow.{$name}: unknown colour token {$color}";
                 }
