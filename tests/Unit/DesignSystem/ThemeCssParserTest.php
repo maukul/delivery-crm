@@ -121,6 +121,17 @@ it('names a shadow redefined in a dark block', function () {
     ]);
 });
 
+it('reports a shadow exported for each theme as a mismatch', function () {
+    $tokens = DesignTokens::fromArray([
+        ...parserFixtureTokens()->toArray(),
+        'shadow' => ['1' => ['light' => '0 1px 2px #1a202714', 'dark' => '0 1px 2px #00000066']],
+    ]);
+
+    expect(ThemeCss::fromString(parserFixtureCss())->mismatches($tokens))->toBe([
+        'shadow.1 (light): css 0  1px 2px var(--color-shadow-near) ≠ export {"light":"0 1px 2px #1a202714","dark":"0 1px 2px #00000066"}',
+    ]);
+});
+
 it('ignores variables inside comments', function () {
     $css = parserFixtureCss(['--radius-sm: 4px;' => '--radius-sm: 4px; /* --color-x: #000; */']);
     $theme = ThemeCss::fromString($css);

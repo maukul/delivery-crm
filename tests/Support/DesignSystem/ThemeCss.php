@@ -159,7 +159,10 @@ final class ThemeCss
         };
 
         $plain = function (string $variable, string $token, mixed $value) use (&$light): void {
-            $light[$variable] = ['token' => $token, 'value' => (string) $value];
+            $light[$variable] = [
+                'token' => $token,
+                'value' => is_array($value) ? (string) json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : (string) $value,
+            ];
         };
 
         foreach ($data['color'] ?? [] as $name => $themes) {
