@@ -57,3 +57,17 @@ it('moves three more page actions into the action menu', function () {
 
     BrowserAssertions::assertConsoleClean($page);
 });
+
+it('shows the menu, the top bar with both switchers and the version in the footer', function () {
+    config(['app.version' => '2.4.1']);
+
+    $page = visit('/admin');
+
+    $page->assertVisible('#main-menu')
+        ->assertSeeIn('header:not(#content header)', 'Delivery CRM')
+        ->assertVisible('#locale-switcher')
+        ->assertVisible('#theme-switcher')
+        ->assertSeeIn('footer:not(#content footer)', 'Версія 2.4.1');
+
+    BrowserAssertions::assertConsoleClean($page);
+});

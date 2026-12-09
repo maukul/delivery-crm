@@ -7,6 +7,9 @@ use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Pest\Browser\Api\AwaitableWebpage;
 use Pest\Browser\Api\PendingAwaitablePage;
+use Pest\Browser\Enums\ColorScheme;
+use Pest\Browser\Playwright\Client;
+use ReflectionProperty;
 use Tests\Support\Admin\FakePermissions;
 
 /**
@@ -65,6 +68,20 @@ trait BrowserHelpers
     protected function goOnline(AwaitableWebpage|PendingAwaitablePage $page): void
     {
         $page->online();
+    }
+
+    /**
+     * Switch the operating system theme the open page sees, without reloading it.
+     *
+     * The browser plugin sets the colour scheme only when a page opens, so this
+     * sends the protocol message for a media change to the page directly.
+     */
+    protected function setSystemTheme(AwaitableWebpage|PendingAwaitablePage $page, ColorScheme $scheme): void
+    {
+        $playwrightPage = $page->page();
+        $guid = (new ReflectionProperty($playwrightPage, 'guid'))->getValue($playwrightPage);
+
+        iterator_to_array(Client::instance()->execute($guid, 'emulateMedia', ['colorScheme' => $scheme->value]));
     }
 
     /**

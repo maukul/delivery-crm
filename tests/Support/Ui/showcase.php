@@ -24,6 +24,7 @@ return [
     'shell/LocaleSwitcher.vue' => ['Default', 'Open'],
     'shell/Sidebar.vue' => ['Default', 'ActiveInGroup', 'LongLabels', 'Collapsed'],
     'shell/SkipLink.vue' => ['Focus'],
+    'shell/ThemeSwitcher.vue' => ['Default', 'Open'],
     'shell/ToastRegion.vue' => ['Stack'],
     'shell/Topbar.vue' => ['Default', 'LongName'],
     'shell/TopProgress.vue' => ['Loading'],

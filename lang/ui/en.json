@@ -87,5 +87,11 @@
         "sections": {
             "main": "Main"
         }
+    },
+    "theme": {
+        "label": "Theme",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "Same as system"
     }
 }

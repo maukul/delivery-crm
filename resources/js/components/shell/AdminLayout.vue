@@ -7,6 +7,7 @@ import { useTrans } from '../../lib/i18n';
 import { setSidebarCollapsed, sidebarCollapsed, useWideScreen } from '../../lib/sidebar';
 import Button from '../ui/Button.vue';
 import LocaleSwitcher from './LocaleSwitcher.vue';
+import ThemeSwitcher from './ThemeSwitcher.vue';
 import AppFooter from './AppFooter.vue';
 import Sidebar from './Sidebar.vue';
 import SkipLink from './SkipLink.vue';
@@ -124,6 +125,7 @@ onBeforeUnmount(stopListening);
             </template>
             <template #end>
                 <LocaleSwitcher />
+                <ThemeSwitcher />
             </template>
         </Topbar>
         <div v-if="isOverlay && isOverlayOpen" aria-hidden="true" class="absolute inset-x-0 top-(--layout-topbar) bottom-0 z-15 bg-overlay" @click="closeOverlay(false)" />
