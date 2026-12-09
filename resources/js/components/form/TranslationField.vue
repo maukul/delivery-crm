@@ -92,11 +92,14 @@ provideField({
 });
 
 /**
- * After a rejected save, open the first language with an error in this field.
+ * After a rejected save, open the first language with an error in this field. The form replaces its
+ * errors object on every response, so even the same errors a second time open that language again.
  */
 watch(
-    () => LOCALES.find((locale) => errorOf(locale)),
-    (firstWithError) => {
+    () => props.errors,
+    () => {
+        const firstWithError = LOCALES.find((locale) => errorOf(locale));
+
         if (firstWithError) {
             active.value = firstWithError;
         }
