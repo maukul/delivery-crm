@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="TForm extends object">
 import { router, type InertiaForm } from '@inertiajs/vue3';
-import { computed, nextTick, onBeforeUnmount, useTemplateRef } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue';
 import { useTrans } from '../../lib/i18n';
 import { navigationHistory } from '../../lib/navigation-history';
 import { toasts } from '../../lib/toasts';
@@ -8,6 +8,7 @@ import { unsavedGuard } from '../../lib/unsaved-guard';
 import ErrorSummary, { type FormError } from '../form/ErrorSummary.vue';
 import type { Breadcrumb } from '../ui/Breadcrumbs.vue';
 import Button from '../ui/Button.vue';
+import Dialog from '../ui/Dialog.vue';
 import AdminPage from './AdminPage.vue';
 
 const props = withDefaults(
@@ -67,6 +68,28 @@ const unregister = unsavedGuard.register(() => !saved && props.form.isDirty);
 
 onBeforeUnmount(unregister);
 
+/**
+ * The «Close without saving?» question, open while the guard waits for the answer.
+ */
+const discardOpen = ref<boolean>(false);
+let answerDiscard: ((discard: boolean) => void) | null = null;
+
+unsavedGuard.setAsker(
+    () =>
+        new Promise<boolean>((resolve) => {
+            answerDiscard = resolve;
+            discardOpen.value = true;
+        }),
+);
+
+function answer(discard: boolean): void {
+    discardOpen.value = false;
+    answerDiscard?.(discard);
+    answerDiscard = null;
+}
+
+onBeforeUnmount(() => answer(true));
+
 function save(): void {
     if (props.form.processing) {
         return;
@@ -117,5 +140,15 @@ function cancel(): void {
                 <Button data-action="cancel" @click="cancel">{{ t('ui.common.cancel') }}</Button>
             </div>
         </form>
+        <Dialog
+            :open="discardOpen"
+            variant="irreversible"
+            :title="t('ui.dialogs.discard.title')"
+            :description="t('ui.dialogs.discard.description')"
+            :confirm-label="t('ui.dialogs.discard.confirm')"
+            :cancel-label="t('ui.dialogs.discard.cancel')"
+            @update:open="(open) => !open && answer(false)"
+            @confirm="answer(true)"
+        />
     </AdminPage>
 </template>

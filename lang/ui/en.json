@@ -207,6 +207,12 @@
             "description": "“:title” will be deleted for good. This cannot be undone.",
             "confirm": "Delete permanently",
             "processing": "Deleting…"
+        },
+        "discard": {
+            "title": "Close without saving?",
+            "description": "Your changes will be lost.",
+            "confirm": "Close without saving",
+            "cancel": "Keep editing"
         }
     }
 }

@@ -108,3 +108,58 @@ it('keeps what was typed without a connection', function () {
 
     expect($country->fresh()->name->get())->toBe('Україна');
 });
+
+const DISCARD_DIALOG = '[role="alertdialog"]';
+
+it('asks before leaving a changed form by the menu, Back and Cancel', function (string $leave, string $destination) {
+    $country = editableCountry();
+
+    $page = visit('/admin/countries');
+    $page->click("#content tr[data-row-id=\"{$country->id}\"] [data-action=\"edit\"]");
+    waitForPath($page, "/admin/countries/{$country->id}/edit");
+    $page->type('#field-code', 'PL');
+
+    $page->script($leave);
+    $page->assertSeeIn(DISCARD_DIALOG, 'Закрити без збереження?')
+        ->assertSeeIn(DISCARD_DIALOG, 'Внесені зміни буде втрачено.')
+        ->click('[data-dialog-cancel]')
+        ->assertMissing(DISCARD_DIALOG)
+        ->assertPathIs("/admin/countries/{$country->id}/edit")
+        ->assertValue('#field-code', 'PL');
+
+    $page->script($leave);
+    $page->assertSeeIn('[data-dialog-confirm]', 'Закрити без збереження')
+        ->click('[data-dialog-confirm]');
+    waitForPath($page, $destination);
+
+    expect($country->fresh()->code)->toBe('UA');
+})->with([
+    'a menu item' => ["document.querySelector('#main-menu a[href=\"/admin/regions\"]').click()", '/admin/regions'],
+    'Back in the browser' => ['history.back()', '/admin/countries'],
+    'Cancel' => ["document.querySelector('#content [data-action=\"cancel\"]').click()", '/admin/countries'],
+]);
+
+it('leaves an unchanged form without asking', function () {
+    $country = editableCountry();
+
+    $page = visit("/admin/countries/{$country->id}/edit");
+
+    $page->click('#main-menu a[href="/admin/regions"]');
+    waitForPath($page, '/admin/regions');
+
+    $page->assertMissing(DISCARD_DIALOG);
+});
+
+it('leaves a saved form without asking', function () {
+    $country = editableCountry();
+
+    $page = visit("/admin/countries/{$country->id}/edit");
+
+    $page->type('#field-code', 'PL')
+        ->click(SAVE);
+    waitForPath($page, '/admin/countries');
+    $page->click('#main-menu a[href="/admin/regions"]');
+    waitForPath($page, '/admin/regions');
+
+    $page->assertMissing(DISCARD_DIALOG);
+});

@@ -2,7 +2,10 @@
  * A visit as the guard sees it.
  */
 export type GuardedVisit = {
-    method: 'get' | 'post' | 'put' | 'patch' | 'delete';
+    /**
+     * The request method in lower case; only a GET leaves the page.
+     */
+    method: string;
     url: string | URL;
     /**
      * `false` for a visit the staff member already confirmed, such as a language change that asked first.
