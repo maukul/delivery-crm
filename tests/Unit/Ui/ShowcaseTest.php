@@ -130,6 +130,15 @@ it('lists only existing components', function () {
     expect($unknown)->toBe([]);
 });
 
+it('lists every screen of the admin shell', function () {
+    $screens = array_values(array_filter(array_keys(showcase()), fn (string $entry): bool => str_starts_with($entry, SCREEN_PREFIX)));
+
+    expect($screens)->toEqualCanonicalizing(array_map(
+        fn (string $screen): string => SCREEN_PREFIX.$screen,
+        ['Shell', 'Home', 'Trash', 'Dialogs', 'Toasts', 'TranslationField', 'Errors'],
+    ));
+});
+
 it('has a story for every state of every component', function () {
     $missing = statesMissingStories(showcase(), storiesOnDisk());
 

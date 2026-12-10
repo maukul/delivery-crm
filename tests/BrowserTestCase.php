@@ -28,7 +28,8 @@ abstract class BrowserTestCase extends TestCase
     ];
 
     /**
-     * Sources that end up in the static showcase build.
+     * Sources that end up in the static showcase build, and the lock file of the packages
+     * that build it.
      *
      * @var list<string>
      */
@@ -37,6 +38,7 @@ abstract class BrowserTestCase extends TestCase
         'resources/css',
         'lang/ui',
         '.storybook',
+        'package-lock.json',
     ];
 
     protected bool $fakeVite = false;
@@ -103,27 +105,28 @@ abstract class BrowserTestCase extends TestCase
     }
 
     /**
-     * @param  list<string>  $sources
+     * @param  list<string>  $sources  directories and files, relative to the project
      * @return array{path: string, time: int}|null
      */
     private function newestSource(array $sources): ?array
     {
-        $directories = array_values(array_filter(
-            array_map(base_path(...), $sources),
-            is_dir(...),
-        ));
+        $paths = array_map(base_path(...), $sources);
+        $directories = array_values(array_filter($paths, is_dir(...)));
+        $files = array_values(array_filter($paths, is_file(...)));
 
-        if ($directories === []) {
-            return null;
+        if ($directories !== []) {
+            foreach (Finder::create()->files()->in($directories) as $file) {
+                $files[] = $file->getPathname();
+            }
         }
 
         $newest = null;
 
-        foreach (Finder::create()->files()->in($directories) as $file) {
-            $time = $file->getMTime();
+        foreach ($files as $file) {
+            $time = (int) filemtime($file);
 
             if ($newest === null || $time > $newest['time']) {
-                $newest = ['path' => str_replace(base_path().'/', '', $file->getPathname()), 'time' => $time];
+                $newest = ['path' => str_replace(base_path().'/', '', $file), 'time' => $time];
             }
         }
 
