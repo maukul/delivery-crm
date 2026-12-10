@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useOtherLocalesHint } from '../../composables/useOtherLocalesHint';
 import { useRecordAction } from '../../composables/useRecordAction';
-import { formatNumber } from '../../lib/format';
 import { useTrans } from '../../lib/i18n';
 import type { Locale } from '../../types';
 import Button from '../ui/Button.vue';
@@ -78,7 +78,7 @@ const emit = defineEmits<{
     page: [page: number];
 }>();
 
-const { t, choice, locale } = useTrans();
+const { t } = useTrans();
 
 const columns = computed<DataColumn[]>(() => [
     { key: 'title', label: t('ui.trash.columns.title') },
@@ -89,24 +89,7 @@ const actions = computed<PageAction[]>(() =>
     props.listUrl ? [{ key: 'list', label: t('ui.trash.toList'), icon: 'chevron-left', href: props.listUrl }] : [],
 );
 
-/**
- * «Found in other languages: Ukrainian — 3, Russian — 1»; languages without matches are left out.
- */
-const otherLocalesHint = computed<string | null>(() => {
-    const matches = (Object.entries(props.otherLocaleCounts) as [Locale, number][]).filter(([, count]) => count > 0);
-
-    if (matches.length === 0) {
-        return null;
-    }
-
-    const list = matches
-        .map(([language, count]) =>
-            t('ui.search.match', { language: t(`ui.search.inLocale.${language}`), count: formatNumber(count, locale.value) }),
-        )
-        .join(', ');
-
-    return choice('ui.search.otherLocales', matches.length, { matches: list });
-});
+const otherLocalesHint = useOtherLocalesHint(() => props.otherLocaleCounts);
 
 const { target, open, processing, restoreFocus, ask, confirm } = useRecordAction();
 

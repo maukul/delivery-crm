@@ -20,6 +20,8 @@ export type ActionMenuItem = {
     separated?: boolean;
 };
 
+defineOptions({ inheritAttrs: false });
+
 withDefaults(
     defineProps<{
         items: ActionMenuItem[];
@@ -44,7 +46,7 @@ const { t } = useTrans();
 <template>
     <DropdownMenuRoot :default-open="defaultOpen" :modal="false">
         <DropdownMenuTrigger as-child>
-            <Button variant="quiet" icon="ellipsis" :size="size" :label="label ?? t('ui.common.more')" />
+            <Button v-bind="$attrs" variant="quiet" icon="ellipsis" :size="size" :label="label ?? t('ui.common.more')" />
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
             <DropdownMenuContent

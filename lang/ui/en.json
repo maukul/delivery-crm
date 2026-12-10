@@ -79,6 +79,23 @@
         "active": "Active filter|Active filters",
         "none": "No filters applied"
     },
+    "list": {
+        "create": "Create",
+        "trash": "Trash",
+        "actions": {
+            "edit": "Edit",
+            "delete": "Delete"
+        },
+        "empty": {
+            "title": "No records yet",
+            "description": "Records you create will appear here."
+        },
+        "nothingFound": {
+            "title": "Nothing found",
+            "description": "No record matches the search and filters.",
+            "reset": "Reset filters"
+        }
+    },
     "breadcrumbs": {
         "label": "Breadcrumbs",
         "more": "More levels"
