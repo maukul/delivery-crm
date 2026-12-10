@@ -11,12 +11,12 @@ use Illuminate\Pagination\LengthAwarePaginator;
 final class PageNumber
 {
     /**
-     * The address to redirect to when the requested page number is out of
-     * range, or null when it can be shown as it is.
+     * The address to redirect to when the page number in the address is not
+     * the one shown, or null when it can be shown as it is.
      *
-     * A number that is not a positive integer leads to the same address
-     * without it (the first page); a number past the last page leads to the
-     * last page.
+     * The first page has no number in its address. A number that is not a
+     * positive integer leads to the first page, a number past the last page
+     * to the last page, and a number with a plus sign to its plain form.
      *
      * @param  LengthAwarePaginator<array-key, mixed>  $paginator
      */
@@ -28,14 +28,16 @@ final class PageNumber
             return null;
         }
 
-        $number = filter_var($request->query($name), FILTER_VALIDATE_INT);
+        $requested = $request->query($name);
+        $number = filter_var($requested, FILTER_VALIDATE_INT);
+        $shown = $number === false || $number < 1 ? 1 : min($number, $paginator->lastPage());
 
-        if ($number === false || $number < 1) {
+        if ($shown === 1) {
             return $request->fullUrlWithoutQuery([$name]);
         }
 
-        if ($number > $paginator->lastPage()) {
-            return $request->fullUrlWithQuery([$name => $paginator->lastPage()]);
+        if ($requested !== (string) $shown) {
+            return $request->fullUrlWithQuery([$name => $shown]);
         }
 
         return null;

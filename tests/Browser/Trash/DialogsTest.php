@@ -203,7 +203,7 @@ it('shows the previous page when an action empties the last one and keeps the se
         ->click('[data-dialog-confirm]')
         ->assertSee('Запис «Київ 26» відновлено');
     BrowserAssertions::waitUntil($page, "document.body.innerText.includes('Усього: 25')");
-    $page->assertQueryStringHas('page', '1')
+    $page->assertQueryStringMissing('page')
         ->assertFocused(rowAction($countries[0], 'restore'));
 
     $page->navigate('/admin/countries/trash?search=київ 1')

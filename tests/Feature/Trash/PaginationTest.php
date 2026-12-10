@@ -57,8 +57,26 @@ it('shows one page with the total when the records fit on it', function (TrashEn
 
 it('redirects any page number of an empty trash to the first page', function (TrashEntity $entity) {
     $this->get($entity->url('trash').'?page=2')
-        ->assertRedirect($entity->url('trash').'?page=1');
+        ->assertRedirect($entity->url('trash'));
 })->with('trash entities');
+
+it('gives the first page an address without a number', function () {
+    regionTrashEntity()->createTrashed();
+
+    $this->get('/admin/regions/trash?page=1')
+        ->assertRedirect('/admin/regions/trash');
+});
+
+it('redirects a page number with a plus sign to its plain form', function (string $number) {
+    $entity = regionTrashEntity();
+
+    foreach (range(1, 26) as $ignored) {
+        $entity->createTrashed();
+    }
+
+    $this->get($entity->url('trash').'?page='.urlencode($number))
+        ->assertRedirect($entity->url('trash').'?page=2');
+})->with(['+2']);
 
 it('splits the trash into pages of the size the route sets', function () {
     adminTestRoutes(fn () => Route::trash('small-countries', Country::class, 5));
