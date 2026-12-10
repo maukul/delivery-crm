@@ -19,6 +19,7 @@ use App\Support\Translations\TranslationSearch;
 use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -94,7 +95,7 @@ class TrashController extends Controller
      */
     public function destroy(Request $request, MoveToTrash $action): RedirectResponse
     {
-        return $this->attempt(fn () => $action->handle($this->model($request), $this->id($request)), 'trash.moved');
+        return $this->attempt($request, fn () => $action->handle($this->model($request), $this->id($request)), 'trash.moved');
     }
 
     /**
@@ -102,7 +103,7 @@ class TrashController extends Controller
      */
     public function restore(Request $request, RestoreFromTrash $action): RedirectResponse
     {
-        return $this->attempt(fn () => $action->handle($this->model($request), $this->id($request)), 'trash.restored');
+        return $this->attempt($request, fn () => $action->handle($this->model($request), $this->id($request)), 'trash.restored');
     }
 
     /**
@@ -110,7 +111,7 @@ class TrashController extends Controller
      */
     public function forceDelete(Request $request, ForceDeleteFromTrash $action): RedirectResponse
     {
-        return $this->attempt(fn () => $action->handle($this->model($request), $this->id($request)), 'trash.deleted');
+        return $this->attempt($request, fn () => $action->handle($this->model($request), $this->id($request)), 'trash.deleted');
     }
 
     /**
@@ -186,14 +187,28 @@ class TrashController extends Controller
     /**
      * Run a trash action and go back with a toast about it.
      *
+     * A record that another window has already restored, deleted or moved to
+     * the trash is not found. The admin client then goes back to the same
+     * page with a warning; any other client gets the usual 404.
+     *
      * @param  Closure(): (Model&HasTrash)  $action
+     *
+     * @throws ModelNotFoundException<Model> outside the admin client
      */
-    private function attempt(Closure $action, string $successKey): RedirectResponse
+    private function attempt(Request $request, Closure $action, string $successKey): RedirectResponse
     {
         try {
             $record = $action();
         } catch (TrashActionDenied $denial) {
             Toast::push(Toast::ERROR, $denial->translatedMessage());
+
+            return back();
+        } catch (ModelNotFoundException $missing) {
+            if (! $request->inertia()) {
+                throw $missing;
+            }
+
+            Toast::push(Toast::WARNING, __('ui.trash.stale'));
 
             return back();
         }

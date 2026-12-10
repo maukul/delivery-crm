@@ -138,6 +138,7 @@
     },
     "trash": {
         "title": "Trash: :section",
-        "untitled": "Trash"
+        "untitled": "Trash",
+        "stale": "The record has already been changed in another window"
     }
 }

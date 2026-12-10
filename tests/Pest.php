@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Inertia\Support\SessionKey;
@@ -52,4 +54,18 @@ function assertToast(TestResponse $response, string $tone, string ...$contains):
     foreach ($contains as $text) {
         expect($toasts[0]['message'])->toContain($text);
     }
+}
+
+/**
+ * Headers of a visit made by the Inertia client of the current build.
+ *
+ * @return array<string, string>
+ */
+function inertiaVisitHeaders(): array
+{
+    return [
+        'X-Inertia' => 'true',
+        'X-Requested-With' => 'XMLHttpRequest',
+        'X-Inertia-Version' => (string) app(HandleInertiaRequests::class)->version(Request::create('/admin')),
+    ];
 }
