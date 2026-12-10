@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.8.0](https://github.com/maukul/delivery-crm/compare/v1.7.0...v1.8.0) (2026-12-10)
+
+
+### Features
+
+* **ui:** add the form page template ([54794b8](https://github.com/maukul/delivery-crm/commit/54794b8d08544e47dadd2019bb02f2ebef278ef0))
+* **ui:** add the list and form page templates ([91b3be7](https://github.com/maukul/delivery-crm/commit/91b3be70182813a1ff2dbf70a3331bc72e7a0a52))
+* **ui:** add the list page template ([d23a11b](https://github.com/maukul/delivery-crm/commit/d23a11bcbc11a2aec83b3fb8d9cc5910dc1b021f))
+* **ui:** ask before leaving a form with unsaved changes ([165c8ed](https://github.com/maukul/delivery-crm/commit/165c8ed43786f56dd48d75ba86b4c9e862711991))
+* **ui:** ask before switching language with unsaved changes ([843ec2b](https://github.com/maukul/delivery-crm/commit/843ec2b37d7ac729a600b8dc21190d28c27a10f8))
+* **ui:** confirm moving a record to the trash ([186ba20](https://github.com/maukul/delivery-crm/commit/186ba20ef09a2a4cbb6867b95c17988ae06b9ce0))
+* **ui:** track unsaved forms and the previous admin page ([2c1303d](https://github.com/maukul/delivery-crm/commit/2c1303dafe618f6d988d0a3927c5f1375ba2cb55))
+
+
+### Bug Fixes
+
+* **ui:** focus a field in another language tab from the error summary ([172efdf](https://github.com/maukul/delivery-crm/commit/172efdf3e440bbfe2abd3b36ac78bb3a05627d91))
+* **ui:** keep asking about changes after a save that stays on the form ([bc3b42a](https://github.com/maukul/delivery-crm/commit/bc3b42ab6d334be1951bdee6f15a8eee87e91a66))
+* **ui:** leave once when back is pressed again during the question ([eab0400](https://github.com/maukul/delivery-crm/commit/eab0400cc4a78343f9c6924fe15543239081efd3))
+
 ## [1.7.0](https://github.com/maukul/delivery-crm/compare/v1.6.0...v1.7.0) (2026-12-10)
 
 
