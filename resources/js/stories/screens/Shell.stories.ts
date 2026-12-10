@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { computed, onBeforeUnmount } from 'vue';
+import { computed, onBeforeUnmount, watchEffect } from 'vue';
 import { useLongShellTexts } from '../../../../.storybook/helpers/shell';
 import { narrow, openNarrowMenu, screenViewports, wide } from '../../../../.storybook/helpers/screens';
 import { page } from '../../../../.storybook/mocks/inertia';
 import AdminLayout from '../../components/shell/AdminLayout.vue';
 import AdminPage from '../../components/templates/AdminPage.vue';
 import EmptyState from '../../components/ui/EmptyState.vue';
-import { setSidebarCollapsed } from '../../lib/sidebar';
-import type { MenuSection } from '../../types';
+import { setSidebarCollapsed, sidebarCollapsed } from '../../lib/sidebar';
+import type { Breadcrumb, MenuGroup, MenuItem, MenuSection } from '../../types';
 
 const meta: Meta = {
     title: 'Screens/Shell',
@@ -19,6 +19,26 @@ export default meta;
 type Story = StoryObj;
 
 /**
+ * The way from home to the active menu item: home, its section, its group and the item itself.
+ */
+function trailToActive(sections: MenuSection[]): Breadcrumb[] {
+    for (const section of sections) {
+        for (const entry of section.entries) {
+            const items: MenuItem[] = entry.type === 'group' ? (entry as MenuGroup).items : [entry as MenuItem];
+            const active = items.find((item) => item.active);
+
+            if (active !== undefined) {
+                const group = entry.type === 'group' ? [{ label: entry.label, url: null }] : [];
+
+                return [{ label: sections[0].entries[0].label, url: '/admin' }, { label: section.label, url: null }, ...group, { label: active.label, url: active.url }];
+            }
+        }
+    }
+
+    return [];
+}
+
+/**
  * A page of the active menu item in the frame, with the longest menu names and product name.
  */
 function shell(collapsed = false) {
@@ -28,13 +48,21 @@ function shell(collapsed = false) {
             useLongShellTexts();
 
             if (collapsed) {
+                const previous = sidebarCollapsed.value;
+
                 setSidebarCollapsed(true);
-                onBeforeUnmount(() => setSidebarCollapsed(false));
+                onBeforeUnmount(() => setSidebarCollapsed(previous));
             }
 
-            const sections = computed(() => page.props.menu as MenuSection[]);
+            const trail = computed(() => trailToActive(page.props.menu as MenuSection[]));
+            const previousBreadcrumbs = page.props.breadcrumbs;
 
-            return { title: computed(() => sections.value[1]?.label ?? '') };
+            watchEffect(() => {
+                page.props.breadcrumbs = trail.value;
+            });
+            onBeforeUnmount(() => (page.props.breadcrumbs = previousBreadcrumbs));
+
+            return { title: computed(() => trail.value.at(-1)?.label ?? '') };
         },
         template: `
             <AdminLayout>

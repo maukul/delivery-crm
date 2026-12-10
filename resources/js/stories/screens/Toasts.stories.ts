@@ -41,7 +41,7 @@ function region(tones: ToastTone[]) {
 
             const texts = localized(messages);
 
-            useFrameToasts(tones.map((tone): ToastMessage => ({ tone, message: texts.value[tone] })));
+            useFrameToasts(() => tones.map((tone): ToastMessage => ({ tone, message: texts.value[tone] })));
 
             return useTrans();
         },
