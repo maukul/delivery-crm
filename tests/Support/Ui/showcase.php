@@ -1,10 +1,11 @@
 <?php
 
 /**
- * Shared components and the states their showcase stories must show.
+ * Shared components and screens, and the states their showcase stories must show.
  *
- * Keys are paths under `resources/js/components`; each state is a named export of the
- * `*.stories.ts` file next to the component, named after the state in the design system.
+ * Component keys are paths under `resources/js/components`; each state is a named export of
+ * the `*.stories.ts` file next to the component, named after the state in the design system.
+ * Screen keys start with `screens/`; their stories are in `resources/js/stories/screens`.
  *
  * @return array<string, list<string>>
  */
@@ -54,4 +55,11 @@ return [
     'ui/Tabs.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'WithError', 'Disabled'],
     'ui/Toast.vue' => ['Success', 'Info', 'Warning', 'Error', 'LongText'],
     'ui/Tooltip.vue' => ['Name', 'Explanation'],
+    'screens/Dialogs' => ['MoveToTrash', 'ForceDelete', 'Discard', 'Narrow'],
+    'screens/Errors' => ['Forbidden', 'NotFound', 'SessionExpired', 'ServerError', 'Maintenance', 'OtherCode', 'Narrow'],
+    'screens/Home' => ['Wide', 'Narrow'],
+    'screens/Shell' => ['Expanded', 'Collapsed', 'NarrowMenuOpen', 'NarrowMenuClosed'],
+    'screens/Toasts' => ['Success', 'Info', 'Warning', 'Error', 'Stack', 'Narrow'],
+    'screens/TranslationField' => ['Filled', 'WithErrors', 'Narrow'],
+    'screens/Trash' => ['WithData', 'Empty', 'NothingFound', 'ActionRefused', 'Narrow'],
 ];

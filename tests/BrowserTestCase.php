@@ -27,6 +27,18 @@ abstract class BrowserTestCase extends TestCase
         'tests/Fixtures/js',
     ];
 
+    /**
+     * Sources that end up in the static showcase build.
+     *
+     * @var list<string>
+     */
+    private const array SHOWCASE_SOURCES = [
+        'resources/js',
+        'resources/css',
+        'lang/ui',
+        '.storybook',
+    ];
+
     protected bool $fakeVite = false;
 
     protected function setUp(): void
@@ -64,21 +76,40 @@ abstract class BrowserTestCase extends TestCase
             $this->fail('The testing build is missing. '.$hint);
         }
 
-        $builtAt = filemtime($manifest);
-        $newest = $this->newestSource();
+        $newest = $this->newestSource(self::SOURCES);
 
-        if ($newest !== null && $newest['time'] > $builtAt) {
+        if ($newest !== null && $newest['time'] > filemtime($manifest)) {
             $this->fail("The testing build is older than {$newest['path']}. ".$hint);
         }
     }
 
     /**
+     * Stop early when the static showcase build is missing or older than its stories.
+     */
+    protected function ensureFreshShowcase(): void
+    {
+        $hint = 'Run `npm run storybook:build` before showcase browser tests.';
+        $index = base_path('storybook-static/index.json');
+
+        if (! is_file($index)) {
+            $this->fail('The showcase build is missing. '.$hint);
+        }
+
+        $newest = $this->newestSource(self::SHOWCASE_SOURCES);
+
+        if ($newest !== null && $newest['time'] > filemtime($index)) {
+            $this->fail("The showcase build is older than {$newest['path']}. ".$hint);
+        }
+    }
+
+    /**
+     * @param  list<string>  $sources
      * @return array{path: string, time: int}|null
      */
-    private function newestSource(): ?array
+    private function newestSource(array $sources): ?array
     {
         $directories = array_values(array_filter(
-            array_map(base_path(...), self::SOURCES),
+            array_map(base_path(...), $sources),
             is_dir(...),
         ));
 
