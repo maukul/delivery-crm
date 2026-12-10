@@ -25,12 +25,18 @@ const query = ref<string>(listQuery.value.search);
 const loading = ref<boolean>(false);
 
 /**
- * «Back» and «Forward» bring another search into the field.
+ * The search this page asked for last. Its answer leaves the field alone, so typing that went on
+ * meanwhile is kept; any other search in the address, after «Back» or «Forward», fills the field.
  */
+let requestedSearch = listQuery.value.search;
+
 watch(
     () => listQuery.value.search,
     (search) => {
-        query.value = search;
+        if (search !== requestedSearch) {
+            requestedSearch = search;
+            query.value = search;
+        }
     },
 );
 
@@ -42,6 +48,8 @@ let latestVisit = 0;
 function visit(changes: Partial<ListQuery>, replace: boolean): void {
     const next = changeListQuery(listQuery.value, changes);
     const visitNumber = ++latestVisit;
+
+    requestedSearch = next.search;
 
     router.get(window.location.pathname, toQueryParams(next), {
         only: ['items', 'search', 'otherLocaleCounts'],

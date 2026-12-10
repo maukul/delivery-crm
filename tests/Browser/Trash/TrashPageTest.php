@@ -155,3 +155,22 @@ it('shows the answer to the newest search even when an older one comes later', f
 
     BrowserAssertions::assertConsoleClean($page);
 });
+
+it('keeps typing that goes on while an earlier search is answered', function () {
+    trashCountries([['uk' => 'Київ'], ['uk' => 'Хутір Киї'], ['uk' => 'Львів']]);
+
+    $page = visit('/admin/countries/trash');
+    $page->script("window.__requestDelays = [{ param: 'search', value: 'киї', ms: 200 }]");
+
+    $page->fill('[data-search-field]', 'киї');
+    BrowserAssertions::waitUntil($page, "document.querySelector('#content table[aria-busy=\"true\"]') !== null");
+    $page->append('[data-search-field]', 'в');
+    BrowserAssertions::waitUntil($page, "new URL(location.href).searchParams.get('search') === 'киї'");
+    $page->assertValue('[data-search-field]', 'київ');
+
+    BrowserAssertions::waitUntil($page, "new URL(location.href).searchParams.get('search') === 'київ'");
+    BrowserAssertions::waitUntil($page, rowCount(1));
+    $page->assertValue('[data-search-field]', 'київ');
+
+    BrowserAssertions::assertConsoleClean($page);
+});
