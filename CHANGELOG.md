@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/maukul/delivery-crm/compare/v1.6.0...v1.7.0) (2026-12-10)
+
+
+### Features
+
+* **ui:** add the trash page with restore and delete dialogs ([9edbe7f](https://github.com/maukul/delivery-crm/commit/9edbe7f31266a2db900eef4f96bb070ee6efcf75))
+
 ## [1.6.0](https://github.com/maukul/delivery-crm/compare/v1.5.0...v1.6.0) (2026-12-10)
 
 
