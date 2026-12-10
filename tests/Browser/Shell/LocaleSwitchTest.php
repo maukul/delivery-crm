@@ -46,3 +46,28 @@ it('keeps the page and the search of a list when the language changes', function
 
     BrowserAssertions::assertConsoleClean($page);
 });
+
+it('asks before switching the language of a changed form', function () {
+    $country = Country::factory()->create(['code' => 'UA', 'name' => ['uk' => 'Україна', 'en' => 'Ukraine']]);
+
+    $page = visit("/admin/countries/{$country->id}/edit");
+
+    $page->type('#field-code', 'PL')
+        ->click('#locale-switcher')
+        ->click('[role="menuitemradio"][lang="en"]')
+        ->assertSeeIn('[role="alertdialog"]', 'Закрити без збереження?')
+        ->click('[data-dialog-cancel]')
+        ->assertMissing('[role="alertdialog"]')
+        ->assertAttribute('html[lang]', 'lang', 'uk')
+        ->assertValue('#field-code', 'PL');
+
+    $page->click('#locale-switcher')
+        ->click('[role="menuitemradio"][lang="en"]')
+        ->click('[data-dialog-confirm]')
+        ->assertSeeIn('#content h1', 'Edit: Ukraine')
+        ->assertAttribute('html[lang]', 'lang', 'en')
+        ->assertValue('#field-code', 'UA')
+        ->assertPathIs("/admin/countries/{$country->id}/edit");
+
+    expect($country->fresh()->code)->toBe('UA');
+});

@@ -3,6 +3,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import { DropdownMenuContent, DropdownMenuItemIndicator, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui';
 import { nextTick } from 'vue';
 import { useTrans } from '../../lib/i18n';
+import { unsavedGuard } from '../../lib/unsaved-guard';
 import type { Locale, SharedProps } from '../../types';
 import Button from '../ui/Button.vue';
 import Icon from '../ui/Icon.vue';
@@ -22,9 +23,17 @@ const page = usePage<SharedProps>();
 
 /**
  * Send the choice; the server shows the same address in the new language and focus returns here.
+ * A form with unsaved changes asks first; after «Close without saving» the page starts afresh, so it
+ * shows the saved values rather than the discarded ones.
  */
-function choose(locale: string): void {
+async function choose(locale: string): Promise<void> {
     if (locale === page.props.locale) {
+        return;
+    }
+
+    const discarding = unsavedGuard.hasUnsavedChanges();
+
+    if (!(await unsavedGuard.confirmLeave())) {
         return;
     }
 
@@ -33,6 +42,7 @@ function choose(locale: string): void {
         { locale },
         {
             preserveScroll: true,
+            ...(discarding ? { preserveState: false } : {}),
             onSuccess: () => {
                 void nextTick(() => document.getElementById('locale-switcher')?.focus());
             },
@@ -48,7 +58,7 @@ function choose(locale: string): void {
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
             <DropdownMenuContent align="end" :side-offset="4" class="z-30 min-w-(--layout-menu) rounded-md border border-border bg-surface-raised p-1 shadow-2">
-                <DropdownMenuRadioGroup :model-value="page.props.locale" @update:model-value="(value) => choose(String(value))">
+                <DropdownMenuRadioGroup :model-value="page.props.locale" @update:model-value="(value) => void choose(String(value))">
                     <DropdownMenuRadioItem
                         v-for="locale in page.props.locales"
                         :key="locale"
