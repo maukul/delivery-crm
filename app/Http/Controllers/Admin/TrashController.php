@@ -53,8 +53,7 @@ class TrashController extends Controller
         $resource = $this->resource($request);
         $routes = $this->routePrefix($request);
         $query = $model::queryInTrash();
-        $otherLocaleCounts = TranslationSearch::otherLocaleCounts($query, self::TITLE_COLUMN, $search);
-
+        $unfiltered = $query->clone();
         $items = TranslationSearch::whereContains($query, self::TITLE_COLUMN, $search)
             ->orderByDesc($query->qualifyColumn('deleted_at'))
             ->orderByDesc($query->getModel()->getQualifiedKeyName())
@@ -67,6 +66,7 @@ class TrashController extends Controller
             return redirect($pageUrl);
         }
 
+        $otherLocaleCounts = TranslationSearch::otherLocaleCounts($unfiltered, self::TITLE_COLUMN, $search);
         $items = $items->through(fn (Model&HasTrash $record): array => [
             'id' => $record->getKey(),
             'title' => $record->trashTitle(),
@@ -160,7 +160,13 @@ class TrashController extends Controller
      */
     private function routePrefix(Request $request): string
     {
-        return Str::beforeLast((string) $request->route()?->getName(), 'trash.index');
+        $name = (string) $request->route()?->getName();
+
+        if (! str_ends_with($name, 'trash.index')) {
+            throw new LogicException('The trash list route must be named "<prefix>trash.index".');
+        }
+
+        return Str::beforeLast($name, 'trash.index');
     }
 
     /**
