@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/maukul/delivery-crm/compare/v1.8.0...v1.9.0) (2026-12-10)
+
+
+### Features
+
+* **ui:** show admin screens in the showcase ([345d5b6](https://github.com/maukul/delivery-crm/commit/345d5b679257951538713e712afb7c4846d85210))
+
 ## [1.8.0](https://github.com/maukul/delivery-crm/compare/v1.7.0...v1.8.0) (2026-12-10)
 
 
