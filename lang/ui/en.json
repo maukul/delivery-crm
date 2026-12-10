@@ -59,7 +59,19 @@
     },
     "search": {
         "label": "Search by name",
-        "clear": "Clear search"
+        "clear": "Clear search",
+        "nothingFound": {
+            "title": "Nothing found",
+            "description": "Try another search."
+        },
+        "reset": "Reset search",
+        "otherLocales": "{1} Found in another language: :matches|[2,*] Found in other languages: :matches",
+        "match": ":language — :count",
+        "inLocale": {
+            "uk": "Ukrainian",
+            "ru": "Russian",
+            "en": "English"
+        }
     },
     "filters": {
         "apply": "Apply",
@@ -139,6 +151,16 @@
     "trash": {
         "title": "Trash: :section",
         "untitled": "Trash",
-        "stale": "The record has already been changed in another window"
+        "stale": "The record has already been changed in another window",
+        "toList": "Back to list",
+        "crumb": "Trash",
+        "columns": {
+            "title": "Name",
+            "deletedAt": "Deleted at"
+        },
+        "empty": {
+            "title": "The trash is empty",
+            "description": "Records deleted from the section list appear here. You can restore them or delete them permanently."
+        }
     }
 }

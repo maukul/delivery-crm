@@ -1,16 +1,74 @@
 <script setup lang="ts">
-import AdminPage from '../../../components/templates/AdminPage.vue';
+import { router, usePage } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
+import TrashTemplate, { type TrashPage } from '../../../components/templates/TrashTemplate.vue';
+import { changeListQuery, readListQuery, toQueryParams, type ListQuery } from '../../../lib/url-state';
+import type { Locale } from '../../../types';
 
 defineProps<{
     title: string;
-    items: { data: { id: number; title: string }[] };
+    listUrl: string | null;
+    items: TrashPage;
+    search: string;
+    otherLocaleCounts: Partial<Record<Locale, number>>;
 }>();
+
+const page = usePage();
+
+/**
+ * The search and page live in the address, so reloading and «Back» show the same list.
+ */
+const listQuery = computed<ListQuery>(() => readListQuery(page.url));
+
+const query = ref<string>(listQuery.value.search);
+const loading = ref<boolean>(false);
+
+/**
+ * «Back» and «Forward» bring another search into the field.
+ */
+watch(
+    () => listQuery.value.search,
+    (search) => {
+        query.value = search;
+    },
+);
+
+/**
+ * The visit in progress; a newer one replaces it, so an older answer never shows.
+ */
+let latestVisit = 0;
+
+function visit(changes: Partial<ListQuery>, replace: boolean): void {
+    const next = changeListQuery(listQuery.value, changes);
+    const visitNumber = ++latestVisit;
+
+    router.get(window.location.pathname, toQueryParams(next), {
+        only: ['items', 'search', 'otherLocaleCounts'],
+        preserveState: true,
+        preserveScroll: true,
+        replace,
+        onStart: () => {
+            loading.value = true;
+        },
+        onFinish: () => {
+            if (visitNumber === latestVisit) {
+                loading.value = false;
+            }
+        },
+    });
+}
 </script>
 
 <template>
-    <AdminPage :title="title">
-        <ul>
-            <li v-for="item in items.data" :key="item.id">{{ item.title }}</li>
-        </ul>
-    </AdminPage>
+    <TrashTemplate
+        v-model:query="query"
+        :title="title"
+        :list-url="listUrl"
+        :items="items"
+        :search="search"
+        :other-locale-counts="otherLocaleCounts"
+        :loading="loading"
+        @search="(search) => visit({ search }, true)"
+        @page="(number) => visit({ page: number }, false)"
+    />
 </template>
