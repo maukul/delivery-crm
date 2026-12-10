@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.6.0](https://github.com/maukul/delivery-crm/compare/v1.5.0...v1.6.0) (2026-12-10)
+
+
+### Features
+
+* **auth:** check permissions through one contract ([eece0c3](https://github.com/maukul/delivery-crm/commit/eece0c3e795e003cebeb37bcdcc895d70fb537e1))
+* **ui:** add error pages ([f9ef10f](https://github.com/maukul/delivery-crm/commit/f9ef10fdb03a903ca68f7236fb632e42cbe37ad8))
+* **ui:** add the admin page frame ([090bba8](https://github.com/maukul/delivery-crm/commit/090bba8b729c72fcd3ea5da040a336fc140e1d4a))
+* **ui:** add the admin shell layout ([4f1b8d2](https://github.com/maukul/delivery-crm/commit/4f1b8d27ee40b45ae74386e94ae3d67ee282e5fc))
+* **ui:** add the admin shell with menu, switchers, toasts and error pages ([9169f62](https://github.com/maukul/delivery-crm/commit/9169f6213d6ba2d104649c720fe92fae70d59544))
+* **ui:** add the side menu ([dd5ebe2](https://github.com/maukul/delivery-crm/commit/dd5ebe2b59d323a20ede31de79143369c6840ef1))
+* **ui:** add the theme switcher ([2a91c88](https://github.com/maukul/delivery-crm/commit/2a91c88b91358a0316977cc8fb087d813d5a6977))
+* **ui:** collapse the side menu to icons ([22ae852](https://github.com/maukul/delivery-crm/commit/22ae852798da7f588f813434ef77a41f217965ee))
+* **ui:** open the menu over content on narrow screens ([b75de8b](https://github.com/maukul/delivery-crm/commit/b75de8b1430429c79064fa1430e12a5f90de7220))
+* **ui:** register admin menu entries in one place ([3755be0](https://github.com/maukul/delivery-crm/commit/3755be01194b2ad07fa724d1fef1aaf1921bd89d))
+* **ui:** render admin error pages in the user's language ([726253e](https://github.com/maukul/delivery-crm/commit/726253edd9235399f70df87a950dd1c3f864aa72))
+* **ui:** resolve the visible menu and the active item ([7332b05](https://github.com/maukul/delivery-crm/commit/7332b05dcae5f5be07efce4191a53ee5f15ba60d))
+* **ui:** send action results as a list of toasts ([8c9b358](https://github.com/maukul/delivery-crm/commit/8c9b3584153a9e9ce48749ed44c2b36b30d255dd))
+* **ui:** share the menu and product name with admin pages ([15af287](https://github.com/maukul/delivery-crm/commit/15af2875a6fb79e80aaff5d851a8a210d057aa99))
+* **ui:** show long texts in the shell showcase ([866e7f2](https://github.com/maukul/delivery-crm/commit/866e7f2dd7f4c89019f599ace4ccb1861a8f348b))
+* **ui:** switch the interface language from the top bar ([6361114](https://github.com/maukul/delivery-crm/commit/6361114536aa17c85f57dea6f84585117e305825))
+
+
+### Bug Fixes
+
+* **ui:** mark a menu group that holds the current page ([a794293](https://github.com/maukul/delivery-crm/commit/a794293a58c1a948c094f083dfaf9b6f3048b3ab))
+* **ui:** reopen the previous page after an expired session ([b84c7ca](https://github.com/maukul/delivery-crm/commit/b84c7caf0ce112c2599ec9a33109be1070d47d43))
+* **ui:** show the newest toast on top ([96586a1](https://github.com/maukul/delivery-crm/commit/96586a10b35a047e468879402d55e8c56fcdc0d7))
+
 ## [1.5.0](https://github.com/maukul/delivery-crm/compare/v1.4.0...v1.5.0) (2026-12-09)
 
 
