@@ -23,6 +23,12 @@ class FieldsDemoController extends Controller
     public const array DEFAULTS = [
         'title' => ['uk' => 'Київ'],
         'note' => '',
+        'description' => '',
+        'weight' => null,
+        'kind' => null,
+        'fragile' => false,
+        'delivery' => null,
+        'insured' => false,
     ];
 
     public function edit(): Response

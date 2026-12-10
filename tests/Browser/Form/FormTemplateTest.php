@@ -163,3 +163,65 @@ it('leaves a saved form without asking', function () {
 
     $page->assertMissing(DISCARD_DIALOG);
 });
+
+it('labels every kind of field, marks it required and links its error', function () {
+    $page = visit('/admin/test/fields-demo');
+
+    $page->click(SAVE)
+        ->assertVisible('#field-note-error');
+
+    foreach (['note', 'description', 'weight', 'kind', 'fragile', 'insured'] as $field) {
+        $page->assertPresent("label[for=\"field-{$field}\"]")
+            ->assertSeeIn("label[for=\"field-{$field}\"]", '(обов’язкове)')
+            ->assertPresent("#field-{$field}-error svg")
+            ->assertAttributeContains("#field-{$field}", 'aria-describedby', "field-{$field}-error")
+            ->assertAttribute("#field-{$field}", 'aria-invalid', 'true');
+    }
+
+    $page->assertSeeIn('#field-delivery-label', '(обов’язкове)')
+        ->assertPresent('#field-delivery-error svg')
+        ->assertAttributeContains('[role="radiogroup"]', 'aria-describedby', 'field-delivery-error');
+
+    foreach (['fragile', 'insured'] as $field) {
+        $page->assertScript("document.getElementById('field-{$field}-error').previousElementSibling.contains(document.getElementById('field-{$field}'))", true);
+    }
+
+    $page->assertScript("document.getElementById('field-delivery-error').parentElement.tagName", 'FIELDSET')
+        ->assertScript("document.getElementById('field-delivery-error').parentElement.lastElementChild.id", 'field-delivery-error');
+});
+
+it('reads numbers with a comma, a point or spaces and checks format and limits', function () {
+    $page = visit('/admin/test/fields-demo');
+
+    $page->assertSeeIn('#content', 'кг');
+
+    foreach (['12,5' => '12,5', '12.5' => '12,5', '1 000' => '1000'] as $typed => $shown) {
+        $page->type('#field-weight', $typed)
+            ->keys('#field-weight', 'Tab')
+            ->assertValue('#field-weight', $shown)
+            ->assertMissing('#field-weight-error');
+    }
+
+    $page->type('#field-weight', 'abc')
+        ->keys('#field-weight', 'Tab')
+        ->assertSeeIn('#field-weight-error', 'Введіть число, наприклад 12,5.');
+
+    $page->type('#field-weight', '-1')
+        ->keys('#field-weight', 'Tab')
+        ->assertMissing('#field-weight-error')
+        ->click(SAVE)
+        ->assertSeeIn('#field-weight-error', 'Вага')
+        ->assertSeeIn('#field-weight-error', '1000');
+});
+
+it('shows numbers with the decimal point of English', function () {
+    $page = visit('/admin/test/fields-demo');
+
+    $page->click('#locale-switcher')
+        ->click('[role="menuitemradio"][lang="en"]')
+        ->assertAttribute('html[lang]', 'lang', 'en')
+        ->type('#field-weight', '12,5')
+        ->keys('#field-weight', 'Tab')
+        ->assertValue('#field-weight', '12.5')
+        ->assertSeeIn('#content', 'kg');
+});

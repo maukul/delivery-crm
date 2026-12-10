@@ -7,7 +7,8 @@ use App\Support\Translations\Translations;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Saves the demo form: a title in uk and en at least, and a note.
+ * Saves the demo form: a title in uk and en at least and one field of every
+ * other kind, all required.
  */
 class FieldsDemoRequest extends FormRequest
 {
@@ -26,6 +27,12 @@ class FieldsDemoRequest extends FormRequest
         return [
             ...Translations::rules('title', required: ['uk', 'en']),
             'note' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:2000'],
+            'weight' => ['required', 'numeric', 'between:0,1000'],
+            'kind' => ['required', 'in:letter,parcel'],
+            'fragile' => ['accepted'],
+            'delivery' => ['required', 'in:door,depot'],
+            'insured' => ['accepted'],
         ];
     }
 
@@ -43,7 +50,9 @@ class FieldsDemoRequest extends FormRequest
             'title.uk' => $names['name.uk'],
             'title.ru' => $names['name.ru'],
             'title.en' => $names['name.en'],
-            'note' => __('fixtures.fields_demo.fields.note'),
+            ...collect(['note', 'description', 'weight', 'kind', 'fragile', 'delivery', 'insured'])
+                ->mapWithKeys(fn (string $field) => [$field => __("fixtures.fields_demo.fields.{$field}")])
+                ->all(),
         ];
     }
 }

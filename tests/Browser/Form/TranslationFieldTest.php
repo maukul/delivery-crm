@@ -46,7 +46,7 @@ it('shows rejected languages in the summary and under the field and keeps what w
         ->click(languageTab('ru'))
         ->assertValue('#field-title-ru', 'Киев');
 
-    $page->click('#content form > section a')
+    $page->click('#content form > section a[href="#field-title-en"]')
         ->assertAttribute(languageTab('en'), 'aria-selected', 'true');
     BrowserAssertions::waitUntil($page, "document.activeElement?.id === 'field-title-en'");
 });
