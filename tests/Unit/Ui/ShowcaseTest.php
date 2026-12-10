@@ -44,15 +44,36 @@ function sharedComponents(): array
  */
 function componentsMissingFromShowcase(array $components, array $showcase): array
 {
-    return array_values(array_diff($components, array_keys($showcase)));
+    return array_values(array_diff($components, showcaseComponents($showcase)));
 }
 
 /**
- * The stories file of a component: `ui/Button.vue` → `ui/Button.stories.ts`.
+ * Showcase entries that are whole screens rather than components.
  */
-function storiesFileOf(string $component): string
+const SCREEN_PREFIX = 'screens/';
+
+/**
+ * The stories file of an entry, under `resources/js`: `ui/Button.vue` →
+ * `components/ui/Button.stories.ts`, `screens/Home` → `stories/screens/Home.stories.ts`.
+ */
+function storiesFileOf(string $entry): string
 {
-    return preg_replace('~\.vue$~', '.stories.ts', $component);
+    if (str_starts_with($entry, SCREEN_PREFIX)) {
+        return "stories/{$entry}.stories.ts";
+    }
+
+    return 'components/'.preg_replace('~\.vue$~', '.stories.ts', $entry);
+}
+
+/**
+ * Component entries of the showcase, without the screens.
+ *
+ * @param  array<string, list<string>>  $showcase
+ * @return list<string>
+ */
+function showcaseComponents(array $showcase): array
+{
+    return array_values(array_filter(array_keys($showcase), fn (string $entry): bool => ! str_starts_with($entry, SCREEN_PREFIX)));
 }
 
 /**
@@ -91,7 +112,7 @@ function statesMissingStories(array $showcase, Closure $readStories): array
 function storiesOnDisk(): Closure
 {
     return function (string $stories): ?string {
-        $path = resource_path("js/components/{$stories}");
+        $path = resource_path("js/{$stories}");
 
         return File::exists($path) ? File::get($path) : null;
     };
@@ -104,7 +125,7 @@ it('lists every shared component in the showcase', function () {
 });
 
 it('lists only existing components', function () {
-    $unknown = array_values(array_diff(array_keys(showcase()), sharedComponents()));
+    $unknown = array_values(array_diff(showcaseComponents(showcase()), sharedComponents()));
 
     expect($unknown)->toBe([]);
 });
@@ -122,13 +143,17 @@ it('names a component left out of the showcase', function () {
 
 it('names states without a story', function () {
     $stories = [
-        'ui/Button.stories.ts' => "export default meta;\n\nexport const Default: Story = {};\nexport const Disabled: Story = {};\nconst Hover = {};",
+        'components/ui/Button.stories.ts' => "export default meta;\n\nexport const Default: Story = {};\nexport const Disabled: Story = {};\nconst Hover = {};",
     ];
 
     $missing = statesMissingStories(
-        ['ui/Button.vue' => ['Default', 'Hover', 'Disabled'], 'ui/Panel.vue' => ['Default']],
+        ['ui/Button.vue' => ['Default', 'Hover', 'Disabled'], 'ui/Panel.vue' => ['Default'], 'screens/Home' => ['Wide']],
         fn (string $file): ?string => $stories[$file] ?? null,
     );
 
-    expect($missing)->toBe(['ui/Button.vue: Hover', 'ui/Panel.vue: no ui/Panel.stories.ts']);
+    expect($missing)->toBe([
+        'ui/Button.vue: Hover',
+        'ui/Panel.vue: no components/ui/Panel.stories.ts',
+        'screens/Home: no stories/screens/Home.stories.ts',
+    ]);
 });
