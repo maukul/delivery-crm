@@ -35,6 +35,11 @@ class FixtureMenuServiceProvider extends ServiceProvider
      */
     private const array TEXTS = [
         'uk' => [
+            'countries.create' => 'Новий тестовий запис',
+            'countries.groups.main' => 'Основне',
+            'countries.fields.name' => 'Назва',
+            'countries.fields.code' => 'Код',
+            'countries.fields.area' => 'Площа',
             'countries.columns.name' => 'Назва',
             'countries.columns.code' => 'Код',
             'countries.columns.area' => 'Площа, км²',
@@ -53,6 +58,11 @@ class FixtureMenuServiceProvider extends ServiceProvider
             'menu.long' => 'Пункт',
         ],
         'ru' => [
+            'countries.create' => 'Новая тестовая запись',
+            'countries.groups.main' => 'Основное',
+            'countries.fields.name' => 'Название',
+            'countries.fields.code' => 'Код',
+            'countries.fields.area' => 'Площадь',
             'countries.columns.name' => 'Название',
             'countries.columns.code' => 'Код',
             'countries.columns.area' => 'Площадь, км²',
@@ -71,6 +81,11 @@ class FixtureMenuServiceProvider extends ServiceProvider
             'menu.long' => 'Пункт',
         ],
         'en' => [
+            'countries.create' => 'New test record',
+            'countries.groups.main' => 'Main',
+            'countries.fields.name' => 'Name',
+            'countries.fields.code' => 'Code',
+            'countries.fields.area' => 'Area',
             'countries.columns.name' => 'Name',
             'countries.columns.code' => 'Code',
             'countries.columns.area' => 'Area, km²',

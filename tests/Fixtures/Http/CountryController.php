@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Support\Admin\Abilities;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
+use App\Support\Admin\Toast;
 use App\Support\Translations\TranslationSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -76,6 +77,57 @@ class CountryController extends Controller
             'otherLocaleCounts' => TranslationSearch::otherLocaleCounts($filtered, 'name', $search),
             'texts' => __('fixtures.countries'),
         ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('Countries/Create', [
+            'title' => __('fixtures.countries.create'),
+            'action' => route('admin.countries.store'),
+            'listUrl' => route('admin.countries.index'),
+            'texts' => __('fixtures.countries'),
+        ]);
+    }
+
+    public function store(CountryRequest $request): RedirectResponse
+    {
+        $country = Country::create($request->validated());
+
+        return $this->saved($country);
+    }
+
+    public function edit(Country $country): Response
+    {
+        $title = __('ui.form.editTitle', ['title' => $country->name->get()]);
+
+        return Inertia::render('Countries/Edit', [
+            'title' => $title,
+            'action' => route('admin.countries.update', $country),
+            'listUrl' => route('admin.countries.index'),
+            'country' => [
+                'name' => $country->name->toArray(),
+                'code' => $country->code,
+                'area' => $country->area === null ? null : (float) $country->area,
+            ],
+            'texts' => __('fixtures.countries'),
+        ]);
+    }
+
+    public function update(CountryRequest $request, Country $country): RedirectResponse
+    {
+        $country->update($request->validated());
+
+        return $this->saved($country);
+    }
+
+    /**
+     * Back to the list with a toast that names the record.
+     */
+    private function saved(Country $country): RedirectResponse
+    {
+        Toast::push(Toast::SUCCESS, __('ui.form.saved', ['title' => $country->name->get()]));
+
+        return redirect()->route('admin.countries.index');
     }
 
     /**

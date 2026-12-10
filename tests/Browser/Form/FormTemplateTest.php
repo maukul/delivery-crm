@@ -1,0 +1,110 @@
+<?php
+
+use Tests\Fixtures\Models\Country;
+use Tests\Support\Browser\BrowserAssertions;
+
+const SAVE = '#content [data-action="save"]';
+
+function editableCountry(): Country
+{
+    return Country::factory()->create(['code' => 'UA', 'name' => ['uk' => 'Україна']]);
+}
+
+function waitForPath(mixed $page, string $path): void
+{
+    BrowserAssertions::waitUntil($page, "window.location.pathname === '{$path}'");
+}
+
+it('returns to the list on cancel', function () {
+    $country = editableCountry();
+
+    $page = visit('/admin/countries');
+
+    $page->click("#content tr[data-row-id=\"{$country->id}\"] [data-action=\"edit\"]");
+    waitForPath($page, "/admin/countries/{$country->id}/edit");
+    $page->assertSeeIn('#content h1', 'Редагування: Україна')
+        ->click('#content [data-action="cancel"]');
+    waitForPath($page, '/admin/countries');
+
+    $page->assertSeeIn('#content h1', 'Тестові записи');
+});
+
+it('returns to the list on cancel when the form was opened directly', function () {
+    $country = editableCountry();
+
+    $page = visit("/admin/countries/{$country->id}/edit");
+
+    $page->click('#content [data-action="cancel"]');
+    waitForPath($page, '/admin/countries');
+
+    $page->assertSeeIn('#content h1', 'Тестові записи');
+});
+
+it('sends the form with Enter in a field', function () {
+    $country = editableCountry();
+
+    $page = visit("/admin/countries/{$country->id}/edit");
+
+    $page->type('#field-code', 'PL')
+        ->keys('#field-code', 'Enter');
+    waitForPath($page, '/admin/countries');
+    $page->assertSee('Запис «Україна» збережено.');
+
+    expect($country->fresh()->code)->toBe('PL');
+});
+
+it('sends one request when Save is pressed twice and shows it running', function () {
+    $country = editableCountry();
+    $this->countRequests();
+    $path = "/admin/countries/{$country->id}";
+
+    $page = visit("/admin/countries/{$country->id}/edit");
+    $page->script("window.__requestDelays = [{ path: '{$path}', ms: 1000 }]");
+
+    $page->script("document.querySelector('".SAVE."').click(); document.querySelector('".SAVE."').click()");
+    $page->assertAttribute(SAVE, 'aria-busy', 'true')
+        ->assertSeeIn(SAVE, 'Збереження…');
+    waitForPath($page, '/admin/countries');
+
+    expect($this->requestCount('PUT', $path))->toBe(1);
+});
+
+it('keeps what was typed after an expired session and saves on the second try', function () {
+    $this->withCsrf();
+    $country = editableCountry();
+
+    $page = visit("/admin/countries/{$country->id}/edit");
+
+    $page->type('#field-name-uk', 'Нова Україна');
+    $this->expireXsrfCookie($page);
+    $page->click(SAVE)
+        ->assertSee('Сесія застаріла. Натисніть «Зберегти» ще раз.')
+        ->assertValue('#field-name-uk', 'Нова Україна')
+        ->assertPathIs("/admin/countries/{$country->id}/edit");
+
+    expect($country->fresh()->name->get())->toBe('Україна');
+
+    $page->click(SAVE);
+    waitForPath($page, '/admin/countries');
+    $page->assertSee('Запис «Нова Україна» збережено.');
+
+    expect($country->fresh()->name->get())->toBe('Нова Україна');
+});
+
+it('keeps what was typed without a connection', function () {
+    $country = editableCountry();
+
+    $page = visit("/admin/countries/{$country->id}/edit");
+
+    $page->type('#field-name-uk', 'Нова Україна');
+    $this->goOffline($page);
+    $page->click(SAVE)
+        ->assertSee("Немає зв'язку з сервером")
+        ->assertValue('#field-name-uk', 'Нова Україна')
+        ->assertAttributeMissing(SAVE, 'aria-busy');
+    $this->goOnline($page);
+
+    BrowserAssertions::assertConsoleClean($page, ['ERR_INTERNET_DISCONNECTED']);
+
+    expect($country->fresh()->name->get())->toBe('Україна');
+});
