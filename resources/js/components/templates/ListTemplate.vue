@@ -2,11 +2,13 @@
 import { router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useOtherLocalesHint } from '../../composables/useOtherLocalesHint';
+import { useRecordAction } from '../../composables/useRecordAction';
 import { useTrans } from '../../lib/i18n';
 import type { Locale } from '../../types';
 import ActionMenu, { type ActionMenuItem } from '../ui/ActionMenu.vue';
 import Button from '../ui/Button.vue';
 import DataTable, { type DataColumn, type TableSort } from '../ui/DataTable.vue';
+import Dialog from '../ui/Dialog.vue';
 import EmptyState from '../ui/EmptyState.vue';
 import FilterPanel from '../ui/FilterPanel.vue';
 import type { IconName } from '../ui/icons';
@@ -29,6 +31,10 @@ export type ListRowAction = {
      * Shown in the error colour, last in the action menu.
      */
     danger?: boolean;
+    /**
+     * Move the record to the trash after a confirmation that names it.
+     */
+    moveToTrash?: { url: string; title: string };
 };
 
 export type ListPage<TRow> = {
@@ -161,9 +167,25 @@ function menuItems(row: TRow): ActionMenuItem[] {
     return actions.map(({ key, label, icon, danger }, index) => ({ key, label, icon, danger, separated: index > 0 && index === firstDanger }));
 }
 
-function press(action: ListRowAction, row: TRow): void {
+const { target, open, processing, restoreFocus, ask, confirm } = useRecordAction();
+
+/**
+ * Run an action without an address: a confirmed move to the trash, or an event for the page.
+ * `control` is the row control focus returns to, the action button or the action menu.
+ */
+function run(action: ListRowAction, row: TRow, control: string, trigger: HTMLElement | null): void {
+    if (action.moveToTrash) {
+        ask({ id: row.id, title: action.moveToTrash.title, url: action.moveToTrash.url, method: 'delete', action: control, trigger });
+
+        return;
+    }
+
+    emit('action', action.key, row);
+}
+
+function press(action: ListRowAction, row: TRow, event: MouseEvent): void {
     if (!action.href) {
-        emit('action', action.key, row);
+        run(action, row, action.key, event.currentTarget as HTMLElement);
     }
 }
 
@@ -177,7 +199,9 @@ function selectFromMenu(key: string, row: TRow): void {
     }
 
     if (action) {
-        emit('action', key, row);
+        const menuButton = document.querySelector<HTMLElement>(`#content [data-row-id="${CSS.escape(String(row.id))}"] [data-action="more"]`);
+
+        run(action, row, 'more', menuButton);
     }
 }
 
@@ -219,7 +243,7 @@ function resetAll(): void {
                             :label="action.label"
                             :href="action.href"
                             :data-action="action.key"
-                            @click="press(action, row)"
+                            @click="(event: MouseEvent) => press(action, row, event)"
                         />
                     </template>
                 </template>
@@ -238,5 +262,16 @@ function resetAll(): void {
             </DataTable>
             <Pagination :page="items.current_page" :per-page="items.per_page" :total="items.total" @change="(page) => emit('page', page)" />
         </div>
+        <Dialog
+            v-model:open="open"
+            variant="confirm"
+            :title="t('ui.dialogs.moveToTrash.title')"
+            :description="t('ui.dialogs.moveToTrash.description', { title: target?.title ?? '' })"
+            :confirm-label="t('ui.dialogs.moveToTrash.confirm')"
+            :processing-label="t('ui.dialogs.moveToTrash.processing')"
+            :processing="processing"
+            :restore-focus="restoreFocus"
+            @confirm="confirm"
+        />
     </AdminPage>
 </template>

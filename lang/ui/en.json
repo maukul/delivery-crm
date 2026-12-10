@@ -185,6 +185,12 @@
         }
     },
     "dialogs": {
+        "moveToTrash": {
+            "title": "Move to the trash?",
+            "description": "The record “:title” will go to the trash. You can restore it later.",
+            "confirm": "Move to the trash",
+            "processing": "Deleting…"
+        },
         "restore": {
             "title": "Restore the record?",
             "description": "“:title” will return to the section list.",

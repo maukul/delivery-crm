@@ -34,7 +34,7 @@ const columns: DataColumn[] = [
 
 const editAndDelete = (row: CityRow): ListRowAction[] => [
     { key: 'edit', label: 'Редагувати', icon: 'pencil', href: `/admin/cities/${row.id}/edit` },
-    { key: 'delete', label: 'Видалити', icon: 'trash-2', danger: true },
+    { key: 'delete', label: 'Видалити', icon: 'trash-2', danger: true, moveToTrash: { url: `/admin/cities/${row.id}`, title: row.name } },
 ];
 
 /**
@@ -43,7 +43,7 @@ const editAndDelete = (row: CityRow): ListRowAction[] => [
 const threeActions = (row: CityRow): ListRowAction[] => [
     { key: 'edit', label: 'Редагувати', icon: 'pencil', href: `/admin/cities/${row.id}/edit` },
     { key: 'print', label: 'Друкувати', icon: 'printer' },
-    { key: 'delete', label: 'Видалити', icon: 'trash-2', danger: true },
+    { key: 'delete', label: 'Видалити', icon: 'trash-2', danger: true, moveToTrash: { url: `/admin/cities/${row.id}`, title: row.name } },
 ];
 
 const meta: Meta<typeof ListTemplate<CityRow>> = {
@@ -132,4 +132,14 @@ export const EditOnly: Story = {
  */
 export const ActionMenu: Story = {
     args: { items: listPage(rows(3)), rowActions: threeActions },
+};
+
+/**
+ * «Delete» asks first, names the record and says it can be restored.
+ */
+export const MoveToTrashDialog: Story = {
+    args: { items: listPage(rows(3)) },
+    play: ({ canvasElement }) => {
+        canvasElement.querySelector<HTMLElement>('[data-action="delete"]')?.click();
+    },
 };

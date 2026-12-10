@@ -79,7 +79,13 @@ function rowActions(row: CountryRow): ListRowAction[] {
     }
 
     if (props.abilities.delete) {
-        actions.push({ key: 'delete', label: t('ui.list.actions.delete'), icon: 'trash-2', danger: true });
+        actions.push({
+            key: 'delete',
+            label: t('ui.list.actions.delete'),
+            icon: 'trash-2',
+            danger: true,
+            moveToTrash: { url: row.destroyUrl, title: row.name },
+        });
     }
 
     return actions;

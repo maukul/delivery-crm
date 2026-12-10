@@ -5,6 +5,13 @@ use Tests\Support\Browser\BrowserAssertions;
 
 const LIST_ROWS = '#content tbody tr[data-row-id]';
 
+const LIST_DIALOG = '[role="alertdialog"]';
+
+function listRowAction(Country $country, string $action): string
+{
+    return LIST_ROWS."[data-row-id=\"{$country->id}\"] [data-action=\"{$action}\"]";
+}
+
 /**
  * Names in the first column of the list, top to bottom.
  */
@@ -149,5 +156,50 @@ it('shows every action with all permissions', function () {
     $page->assertVisible("{$row} a[data-action=\"edit\"]")
         ->assertVisible("{$row} button[data-action=\"delete\"]")
         ->assertVisible('#content [data-action="create"]')
-        ->assertVisible('#content [data-action="trash"]');
+        ->assertVisible('#content [data-action="trash"]')
+        ->click("{$row} button[data-action=\"delete\"]")
+        ->assertSeeIn(LIST_DIALOG, 'Видалити в кошик?');
+});
+
+it('confirms a move to the trash with the record name and focus on cancel', function () {
+    $kyiv = Country::factory()->create(['name' => ['uk' => 'Київ']]);
+
+    $page = visit('/admin/countries');
+
+    $page->click(listRowAction($kyiv, 'delete'))
+        ->assertSeeIn(LIST_DIALOG, 'Видалити в кошик?')
+        ->assertSeeIn(LIST_DIALOG, 'Запис «Київ» потрапить у кошик. Його можна буде відновити.')
+        ->assertSeeIn('[data-dialog-confirm]', 'Видалити в кошик')
+        ->assertFocused('[data-dialog-cancel]')
+        ->keys('[data-dialog-cancel]', 'Escape')
+        ->assertMissing(LIST_DIALOG)
+        ->assertFocused(listRowAction($kyiv, 'delete'));
+
+    $page->click(listRowAction($kyiv, 'delete'))
+        ->click(LIST_DIALOG.' header button')
+        ->assertMissing(LIST_DIALOG)
+        ->assertFocused(listRowAction($kyiv, 'delete'));
+
+    expect($kyiv->fresh()->trashed())->toBeFalse();
+
+    BrowserAssertions::assertConsoleClean($page);
+});
+
+it('moves focus to the same action in the next, then the previous row, then the heading', function () {
+    [$a, $b, $c] = array_map(
+        fn (string $name) => Country::factory()->create(['name' => ['uk' => $name]]),
+        ['A', 'B', 'C'],
+    );
+
+    $page = visit('/admin/countries');
+
+    foreach ([[$b, listRowAction($c, 'delete'), 'A,C'], [$c, listRowAction($a, 'delete'), 'A'], [$a, '#content h1', '']] as [$record, $focus, $left]) {
+        $page->click(listRowAction($record, 'delete'))
+            ->click('[data-dialog-confirm]');
+        BrowserAssertions::waitUntil($page, listNames()." === '{$left}' && document.querySelector('".LIST_DIALOG."') === null");
+        $page->assertFocused($focus)
+            ->assertSee("Запис «{$record->name->get()}» переміщено в кошик");
+
+        expect($record->fresh()->trashed())->toBeTrue();
+    }
 });
