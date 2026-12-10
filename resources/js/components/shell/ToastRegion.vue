@@ -18,12 +18,17 @@ const { t } = useTrans();
 </script>
 
 <template>
-    <!-- The queue owns the timers, so the provider never closes a message by itself. -->
+    <!--
+        The queue owns the timers, so the provider never closes a message by itself.
+        Each message is moved into the list when it appears, in an order that depends on how the
+        page was updated, so the place on screen comes from the queue: the newest message on top.
+    -->
     <ToastProvider :duration="Number.POSITIVE_INFINITY" disable-hover-pause disable-window-blur-pause swipe-direction="right" :label="t('ui.toasts.region')">
         <Toast
-            v-for="toast in props.queue.visible.value"
+            v-for="(toast, index) in props.queue.visible.value"
             :key="toast.id"
             :toast="toast"
+            :style="{ order: index }"
             @dismiss="props.queue.dismiss(toast.id)"
             @pause="(reason) => props.queue.pause(toast.id, reason)"
             @resume="(reason) => props.queue.resume(toast.id, reason)"

@@ -2,6 +2,8 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\TestResponse;
+use Inertia\Support\SessionKey;
 use Tests\BrowserTestCase;
 use Tests\TestCase;
 
@@ -33,4 +35,21 @@ function enableCsrf(): void
 function adminTestRoutes(Closure $routes): void
 {
     Route::middleware(['web', 'admin'])->prefix('admin')->group($routes);
+}
+
+/**
+ * Assert that the response leaves one toast of this tone whose message contains every given text.
+ */
+function assertToast(TestResponse $response, string $tone, string ...$contains): void
+{
+    $response->assertSessionHas(SessionKey::FLASH_DATA);
+
+    $toasts = session(SessionKey::FLASH_DATA)['toasts'] ?? [];
+
+    expect($toasts)->toHaveCount(1)
+        ->and($toasts[0]['tone'])->toBe($tone);
+
+    foreach ($contains as $text) {
+        expect($toasts[0]['message'])->toContain($text);
+    }
 }

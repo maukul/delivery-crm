@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Http\Controllers\Admin\TrashController;
+use App\Support\Admin\GrantAllPermissions;
+use App\Support\Admin\PermissionChecker;
 use App\Support\Database\ReferenceInspector;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -15,6 +17,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ReferenceInspector::class);
+        $this->app->bind(PermissionChecker::class, GrantAllPermissions::class);
     }
 
     /**

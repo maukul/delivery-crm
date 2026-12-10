@@ -1,7 +1,10 @@
 <?php
 
+use App\Support\Admin\Toast;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use Tests\Fixtures\FixtureMenuServiceProvider;
 
 /*
  * Admin pages that exist only for tests. Their components live in
@@ -9,5 +12,48 @@ use Inertia\Inertia;
  */
 Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(function () {
     Route::get('probe', fn () => Inertia::render('Probe', ['title' => 'Probe page']))->name('probe');
+    Route::get('403', fn () => abort(403))->name('403');
+    Route::get('410', fn () => abort(410))->name('410');
+    Route::get('500', fn () => throw new RuntimeException('secret-detail'))->name('500');
+    Route::get('503', fn () => abort(503))->name('503');
+    Route::post('post-only', fn () => response()->noContent())->name('post-only');
+    Route::post('validated', fn (Request $request) => $request->validate(['name' => 'required']))->name('validated');
+    Route::get('toasts', function (Request $request) {
+        $tones = array_filter(explode(',', (string) $request->query('tones')));
+        $label = (string) $request->query('label', 'first');
+
+        foreach ($tones as $index => $tone) {
+            Toast::push($tone, sprintf('%s %s %d', $label, $tone, $index + 1));
+        }
+
+        return Inertia::render('Toasts', ['title' => 'Toasts']);
+    })->name('toasts');
     Route::patch('probe', fn () => response()->noContent())->name('probe.update');
+    Route::get('page-actions/{count}', fn (int $count) => Inertia::render('PageActions', [
+        'title' => 'Page with actions',
+        'actionCount' => $count,
+    ]))->whereIn('count', ['2', '3'])->name('page-actions');
+
+    Route::get('wide-table', fn () => Inertia::render('WideTable', ['title' => 'Wide table']))->name('wide-table');
+    Route::get('cities', fn () => Inertia::render('Probe', ['title' => 'Cities']))->name('cities');
+    Route::get('streets', fn () => Inertia::render('Probe', ['title' => 'Streets']))->name('streets');
+
+    foreach (range(1, FixtureMenuServiceProvider::LONG_MENU_SIZE) as $number) {
+        Route::get("long-menu/{$number}", function () use ($number) {
+            // A slow page keeps the progress bar on screen long enough to see it.
+            if (config('fixtures.slow_pages')) {
+                usleep(600_000);
+            }
+
+            return Inertia::render('Probe', ['title' => "Long menu item {$number}"]);
+        })->name("long-menu.{$number}");
+    }
+});
+
+/*
+ * List pages of the fixture entities, linked from the fixture menu.
+ */
+Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+    Route::get('countries', fn () => Inertia::render('Probe', ['title' => 'Countries']))->name('countries.index');
+    Route::get('regions', fn () => Inertia::render('Probe', ['title' => 'Regions']))->name('regions.index');
 });

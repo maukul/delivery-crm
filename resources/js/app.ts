@@ -1,7 +1,11 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { TooltipProvider } from 'reka-ui';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
+import AdminLayout from './components/shell/AdminLayout.vue';
+import { translate } from './lib/i18n';
+import { toasts } from './lib/toasts';
+import type { Locale } from './types';
 
 type PageModules = Record<string, () => Promise<DefineComponent>>;
 
@@ -15,8 +19,52 @@ const fixturePages: PageModules =
         ? import.meta.glob<DefineComponent>('../../tests/Fixtures/js/pages/**/*.vue')
         : {};
 
+// Toasts of the server arrive as flash data: with the first page and after every action.
+router.on('flash', (event) => {
+    event.detail.flash.toasts?.forEach((toast) => toasts.push(toast));
+});
+
+// The server sets the document language on a full load only; a visit after a language change updates it here.
+// A language change returns to the same address, which is a success without a navigation.
+router.on('success', (event) => {
+    const locale = (event.detail.page.props as { locale?: unknown }).locale;
+
+    if (typeof locale === 'string') {
+        document.documentElement.lang = locale;
+    }
+});
+
+/**
+ * The interface language: the document language, which follows every visit.
+ */
+function currentLocale(): Locale {
+    const locale = document.documentElement.lang;
+
+    return locale === 'ru' || locale === 'en' ? locale : 'uk';
+}
+
+// Fallbacks for visits without their own handler. A form or a dialog shows its own message first.
+// An expired session keeps the page as it is: the next GET renews the protection, so trying again works.
+router.on('httpException', (event) => {
+    if (event.detail.response.status === 419) {
+        event.preventDefault();
+        toasts.push({ tone: 'error', message: translate(currentLocale(), 'ui.errors.sessionExpired') });
+    }
+});
+
+// Without preventDefault() the client rejects the visit with an unhandled error.
+router.on('networkError', (event) => {
+    event.preventDefault();
+    toasts.push({ tone: 'error', message: translate(currentLocale(), 'ui.errors.network') });
+});
+
 createInertiaApp({
-    title: (title) => (title ? `${title} — ${import.meta.env.VITE_APP_NAME}` : import.meta.env.VITE_APP_NAME),
+    // Pages set the whole tab title themselves: the product name comes from the server.
+    title: (title) => title,
+    // The shell stays mounted between visits, so the menu keeps its scroll and state.
+    layout: (name) => (name === 'Admin/Error' ? null : AdminLayout),
+    // The shell shows its own progress bar on the design tokens.
+    progress: false,
     resolve: async (name) => {
         const page = pages[`./pages/${name}.vue`] ?? fixturePages[`../../tests/Fixtures/js/pages/${name}.vue`];
 

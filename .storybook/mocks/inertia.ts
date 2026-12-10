@@ -8,7 +8,9 @@ export const page = reactive({
     component: 'Story',
     url: '/admin',
     props: {
-        app: { version: '1.0.0' },
+        app: { name: 'Delivery CRM', version: '1.0.0', localeUrl: '/admin/locale' },
+        menu: [],
+        breadcrumbs: [],
         locale: 'uk' as Locale,
         locales: ['uk', 'ru', 'en'] as Locale[],
     } as Record<string, unknown>,

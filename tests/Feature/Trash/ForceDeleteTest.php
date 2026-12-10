@@ -3,10 +3,11 @@
 it('removes a record in the trash for good', function (TrashEntity $entity) {
     $record = $entity->createTrashed();
 
-    $this->from($entity->url('trash'))
+    $response = $this->from($entity->url('trash'))
         ->delete($entity->url("trash/{$record->getKey()}"))
-        ->assertRedirect($entity->url('trash'))
-        ->assertSessionHas('flash.type', 'success');
+        ->assertRedirect($entity->url('trash'));
+
+    assertToast($response, 'success', $record->trashTitle());
 
     expect($entity->find($record->getKey()))->toBeNull();
 })->with('trash entities');
@@ -24,11 +25,11 @@ it('keeps a record that other records refer to', function (TrashEntity $entity) 
     $entity->createDependent($record);
     $record->delete();
 
-    $this->from($entity->url('trash'))
+    $response = $this->from($entity->url('trash'))
         ->delete($entity->url("trash/{$record->getKey()}"))
-        ->assertRedirect($entity->url('trash'))
-        ->assertSessionHas('flash', fn (array $flash) => $flash['type'] === 'error'
-            && str_contains($flash['message'], "{$entity->dependentTable} — 1"));
+        ->assertRedirect($entity->url('trash'));
+
+    assertToast($response, 'error', "{$entity->dependentTable} — 1");
 
     expect($entity->find($record->getKey()))->not->toBeNull()
         ->and(DB::table($entity->dependentTable)->count())->toBe(1);

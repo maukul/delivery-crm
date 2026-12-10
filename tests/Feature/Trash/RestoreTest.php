@@ -7,10 +7,11 @@ it('restores a record with all its values', function (TrashEntity $entity) {
     $before = Arr::except($entity->find($record->getKey())->getAttributes(), ['updated_at', 'deleted_at']);
     $record->delete();
 
-    $this->from($entity->url('trash'))
+    $response = $this->from($entity->url('trash'))
         ->patch($entity->url("trash/{$record->getKey()}/restore"))
-        ->assertRedirect($entity->url('trash'))
-        ->assertSessionHas('flash.type', 'success');
+        ->assertRedirect($entity->url('trash'));
+
+    assertToast($response, 'success', $record->trashTitle());
 
     $restored = $entity->model::query()->find($record->getKey());
 
@@ -29,11 +30,11 @@ it('keeps a record in the trash while its parent is there', function (TrashEntit
     $parent = $entity->parentOf($record);
     $parent->delete();
 
-    $this->from($entity->url('trash'))
+    $response = $this->from($entity->url('trash'))
         ->patch($entity->url("trash/{$record->getKey()}/restore"))
-        ->assertRedirect($entity->url('trash'))
-        ->assertSessionHas('flash', fn (array $flash) => $flash['type'] === 'error'
-            && str_contains($flash['message'], $parent->trashTitle()));
+        ->assertRedirect($entity->url('trash'));
+
+    assertToast($response, 'error', $parent->trashTitle());
 
     expect($entity->find($record->getKey())->trashed())->toBeTrue();
 })->with('trash entities with a parent');
@@ -42,11 +43,10 @@ it('keeps a record in the trash when an active record has the same unique value'
     $record = $entity->createTrashed();
     $active = $entity->createDuplicate($record);
 
-    $this->from($entity->url('trash'))
-        ->patch($entity->url("trash/{$record->getKey()}/restore"))
-        ->assertSessionHas('flash', fn (array $flash) => $flash['type'] === 'error'
-            && str_contains($flash['message'], 'код')
-            && str_contains($flash['message'], "#{$active->getKey()}"));
+    $response = $this->from($entity->url('trash'))
+        ->patch($entity->url("trash/{$record->getKey()}/restore"));
+
+    assertToast($response, 'error', 'код', "#{$active->getKey()}");
 
     expect($entity->find($record->getKey())->trashed())->toBeTrue();
 })->with('trash entities');

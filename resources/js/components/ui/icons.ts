@@ -29,6 +29,7 @@ import {
     CreditCard,
     Ellipsis,
     Files,
+    Flag,
     FileText,
     Folder,
     Globe,
@@ -61,6 +62,7 @@ import {
     Scale,
     Search,
     Settings,
+    Signpost,
     Ship,
     Sun,
     Tag,
@@ -143,6 +145,7 @@ export const icons = {
     'file-text': FileText,
     files: Files,
     folder: Folder,
+    flag: Flag,
     'clipboard-list': ClipboardList,
     calendar: Calendar,
     clock: Clock,
@@ -163,6 +166,7 @@ export const icons = {
     'qr-code': QrCode,
     printer: Printer,
     settings: Settings,
+    signpost: Signpost,
 } as const;
 
 export type IconName = keyof typeof icons;

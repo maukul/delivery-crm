@@ -1,19 +1,17 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import AdminPage from '../../components/templates/AdminPage.vue';
+import EmptyState from '../../components/ui/EmptyState.vue';
+import { useTrans } from '../../lib/i18n';
 
 defineProps<{
     title: string;
-    name: string;
-    version: string;
-    versionLabel: string;
 }>();
+
+const { t } = useTrans();
 </script>
 
 <template>
-    <Head :title="title" />
-    <main>
-        <h1>{{ name }}</h1>
-        <p>{{ title }}</p>
-        <p>{{ versionLabel }}</p>
-    </main>
+    <AdminPage :title="title">
+        <EmptyState icon="house" :title="t('ui.home.empty.title')" :description="t('ui.home.empty.description')" />
+    </AdminPage>
 </template>

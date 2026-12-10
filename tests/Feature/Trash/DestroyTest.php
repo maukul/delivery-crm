@@ -3,10 +3,11 @@
 it('moves a record to the trash', function (TrashEntity $entity) {
     $record = $entity->create(['name' => ['uk' => 'Київ', 'en' => 'Kyiv']]);
 
-    $this->from($entity->url())
+    $response = $this->from($entity->url())
         ->delete($entity->url((string) $record->getKey()))
-        ->assertRedirect($entity->url())
-        ->assertSessionHas('flash.type', 'success');
+        ->assertRedirect($entity->url());
+
+    assertToast($response, 'success', $record->trashTitle());
 
     $model = $entity->model;
 
@@ -28,12 +29,11 @@ it('keeps a record with active children', function (TrashEntity $entity) {
     $record = $entity->create();
     $entity->createChildren($record, 2);
 
-    $this->from($entity->url())
+    $response = $this->from($entity->url())
         ->delete($entity->url((string) $record->getKey()))
-        ->assertRedirect($entity->url())
-        ->assertSessionHas('flash', fn (array $flash) => $flash['type'] === 'error'
-            && str_contains($flash['message'], $entity->childTable)
-            && str_contains($flash['message'], '2'));
+        ->assertRedirect($entity->url());
+
+    assertToast($response, 'error', $entity->childTable, '2');
 
     expect($entity->find($record->getKey())->trashed())->toBeFalse();
 })->with('trash entities');
