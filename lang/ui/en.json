@@ -79,6 +79,23 @@
         "active": "Active filter|Active filters",
         "none": "No filters applied"
     },
+    "list": {
+        "create": "Create",
+        "trash": "Trash",
+        "actions": {
+            "edit": "Edit",
+            "delete": "Delete"
+        },
+        "empty": {
+            "title": "No records yet",
+            "description": "Records you create will appear here."
+        },
+        "nothingFound": {
+            "title": "Nothing found",
+            "description": "No record matches the search and filters.",
+            "reset": "Reset filters"
+        }
+    },
     "breadcrumbs": {
         "label": "Breadcrumbs",
         "more": "More levels"
@@ -88,7 +105,12 @@
         "selectPlaceholder": "Select…"
     },
     "form": {
-        "errorSummary": "The form has :count error|The form has :count errors"
+        "errorSummary": "The form has :count error|The form has :count errors",
+        "save": "Save",
+        "saving": "Saving…",
+        "sessionExpired": "The session has expired. Press “Save” again.",
+        "editTitle": "Edit: :title",
+        "saved": "The record “:title” is saved."
     },
     "translations": {
         "filled": "filled",
@@ -168,6 +190,12 @@
         }
     },
     "dialogs": {
+        "moveToTrash": {
+            "title": "Move to the trash?",
+            "description": "The record “:title” will go to the trash. You can restore it later.",
+            "confirm": "Move to the trash",
+            "processing": "Deleting…"
+        },
         "restore": {
             "title": "Restore the record?",
             "description": "“:title” will return to the section list.",
@@ -179,6 +207,12 @@
             "description": "“:title” will be deleted for good. This cannot be undone.",
             "confirm": "Delete permanently",
             "processing": "Deleting…"
+        },
+        "discard": {
+            "title": "Close without saving?",
+            "description": "Your changes will be lost.",
+            "confirm": "Close without saving",
+            "cancel": "Keep editing"
         }
     }
 }

@@ -5,9 +5,12 @@ namespace Tests\Fixtures\Http;
 use App\Http\Requests\Concerns\NormalizesTranslations;
 use App\Support\Translations\Translations;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Tests\Fixtures\Models\Country;
 
 /**
- * Saves a fixture country with a translated name where only uk is required.
+ * Saves a fixture country with a translated name where only uk is required,
+ * and, when sent, a code unique among active countries and an area.
  */
 class CountryRequest extends FormRequest
 {
@@ -23,6 +26,20 @@ class CountryRequest extends FormRequest
      */
     public function rules(): array
     {
-        return Translations::rules('name');
+        $country = $this->route('country');
+
+        return [
+            ...Translations::rules('name'),
+            'code' => [
+                'sometimes',
+                'required',
+                'string',
+                'size:2',
+                Rule::unique('fixture_countries', 'code')
+                    ->whereNull('deleted_at')
+                    ->ignore($country instanceof Country ? $country->id : null),
+            ],
+            'area' => ['sometimes', 'nullable', 'numeric', 'between:0,99999999'],
+        ];
     }
 }

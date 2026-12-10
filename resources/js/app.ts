@@ -4,7 +4,9 @@ import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import AdminLayout from './components/shell/AdminLayout.vue';
 import { translate } from './lib/i18n';
+import { navigationHistory } from './lib/navigation-history';
 import { toasts } from './lib/toasts';
+import { unsavedGuard } from './lib/unsaved-guard';
 import type { Locale } from './types';
 
 type PageModules = Record<string, () => Promise<DefineComponent>>;
@@ -47,6 +49,99 @@ function currentLocale(): Locale {
 
     return locale === 'ru' || locale === 'en' ? locale : 'uk';
 }
+
+// «Cancel» on a form returns to the admin page the staff member came from. A visit that replaces the
+// history entry, such as a search while typing, stands in for the current page.
+let replacingEntry = false;
+
+router.on('start', (event) => {
+    replacingEntry = event.detail.visit.replace;
+});
+
+router.on('navigate', (event) => {
+    navigationHistory.record(event.detail.page.url, replacingEntry);
+    replacingEntry = false;
+});
+
+// A form with unsaved changes asks before the page is left by a visit: a menu item, a link, «Cancel».
+// After «Close without saving» the guard forgets the form and the same visit runs again.
+/**
+ * Whether «Close without saving?» is open. Attempts to leave meanwhile are held off, so only the
+ * first one runs after the answer: a second «Back» does not go back twice.
+ */
+let askingToLeave = false;
+
+function leaveAfterConfirmation(leave: () => void): void {
+    if (askingToLeave) {
+        return;
+    }
+
+    askingToLeave = true;
+
+    void unsavedGuard.confirmLeave().then((discard) => {
+        askingToLeave = false;
+
+        if (discard) {
+            leave();
+        }
+    });
+}
+
+router.on('before', (event) => {
+    const { visit } = event.detail;
+
+    if (!unsavedGuard.shouldAsk({ method: visit.method, url: visit.url }, window.location.href)) {
+        return;
+    }
+
+    event.preventDefault();
+
+    leaveAfterConfirmation(() =>
+        router.visit(visit.url, {
+            method: visit.method,
+            data: visit.data,
+            replace: visit.replace,
+            preserveScroll: visit.preserveScroll,
+            preserveState: visit.preserveState,
+            only: visit.only,
+            except: visit.except,
+            headers: visit.headers,
+        }),
+    );
+});
+
+// «Back» and «Forward» change the page without a visit. This listener runs before the one of the
+// client, so with unsaved changes it stops the change, puts the current page back into the history
+// and asks; after «Close without saving» it goes back for real.
+let shownState: unknown = null;
+let shownUrl = window.location.href;
+
+router.on('navigate', () => {
+    shownState = window.history.state;
+    shownUrl = window.location.href;
+});
+
+window.addEventListener(
+    'popstate',
+    (event) => {
+        if (!unsavedGuard.hasUnsavedChanges()) {
+            return;
+        }
+
+        event.stopImmediatePropagation();
+        window.history.pushState(shownState, '', shownUrl);
+
+        leaveAfterConfirmation(() => window.history.back());
+    },
+    { capture: true },
+);
+
+// Closing or reloading the tab with unsaved changes gets the browser's own warning.
+window.addEventListener('beforeunload', (event) => {
+    if (unsavedGuard.hasUnsavedChanges()) {
+        event.preventDefault();
+    }
+});
 
 // Fallbacks for visits without their own handler. A form or a dialog shows its own message first.
 // An expired session keeps the page as it is: the next GET renews the protection, so trying again works.

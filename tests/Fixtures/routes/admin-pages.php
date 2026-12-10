@@ -5,6 +5,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Tests\Fixtures\FixtureMenuServiceProvider;
+use Tests\Fixtures\Http\CountryController;
+use Tests\Fixtures\Http\FieldsDemoController;
 
 /*
  * Admin pages that exist only for tests. Their components live in
@@ -34,6 +36,8 @@ Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(fun
         'actionCount' => $count,
     ]))->whereIn('count', ['2', '3'])->name('page-actions');
 
+    Route::get('fields-demo', [FieldsDemoController::class, 'edit'])->name('fields-demo.edit');
+    Route::put('fields-demo', [FieldsDemoController::class, 'update'])->name('fields-demo.update');
     Route::get('wide-table', fn () => Inertia::render('WideTable', ['title' => 'Wide table']))->name('wide-table');
     Route::get('cities', fn () => Inertia::render('Probe', ['title' => 'Cities']))->name('cities');
     Route::get('streets', fn () => Inertia::render('Probe', ['title' => 'Streets']))->name('streets');
@@ -54,6 +58,10 @@ Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(fun
  * List pages of the fixture entities, linked from the fixture menu.
  */
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
-    Route::get('countries', fn () => Inertia::render('Probe', ['title' => 'Countries']))->name('countries.index');
-    Route::get('regions', fn () => Inertia::render('Probe', ['title' => 'Regions']))->name('regions.index');
+    Route::get('countries', [CountryController::class, 'index'])->name('countries.index');
+    Route::get('countries/create', [CountryController::class, 'create'])->name('countries.create');
+    Route::post('countries', [CountryController::class, 'store'])->name('countries.store');
+    Route::get('countries/{country}/edit', [CountryController::class, 'edit'])->whereNumber('country')->name('countries.edit');
+    Route::put('countries/{country}', [CountryController::class, 'update'])->whereNumber('country')->name('countries.update');
+    Route::get('regions', fn () => Inertia::render('Probe', ['title' => __('fixtures.menu.regions')]))->name('regions.index');
 });

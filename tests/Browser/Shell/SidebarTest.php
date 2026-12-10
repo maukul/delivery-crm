@@ -18,7 +18,7 @@ it('moves focus to the title of the page opened from the menu', function () {
     $page = visit('/admin');
 
     $page->click(MENU.' a:has-text("Тестові записи")')
-        ->assertSee('Countries')
+        ->assertSeeIn('#content h1', 'Тестові записи')
         ->assertFocused('#content h1')
         ->assertAttribute(MENU.' a:has-text("Тестові записи")', 'aria-current', 'page');
 
@@ -142,7 +142,7 @@ it('collapses the menu to icons and remembers it on every page and visit', funct
         ->assertVisible('[role="tooltip"]:has-text("Тестові записи")');
 
     $page->click(MENU.' a[href="/admin/regions"]')
-        ->assertSee('Regions');
+        ->assertSeeIn('#content h1', 'Регіони');
 
     expect(menuWidth($page))->toBe(49);
 
