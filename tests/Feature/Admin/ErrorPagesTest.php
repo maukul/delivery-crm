@@ -1,26 +1,10 @@
 <?php
 
-use App\Http\Middleware\HandleInertiaRequests;
-use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     config(['app.debug' => false]);
 });
-
-/**
- * Headers of a visit made by the Inertia client of the current build.
- *
- * @return array<string, string>
- */
-function inertiaVisitHeaders(): array
-{
-    return [
-        'X-Inertia' => 'true',
-        'X-Requested-With' => 'XMLHttpRequest',
-        'X-Inertia-Version' => (string) app(HandleInertiaRequests::class)->version(Request::create('/admin')),
-    ];
-}
 
 it('renders the error page with the code and its group', function (string $method, string $uri, int $status, string $group) {
     $this->call($method, $uri)

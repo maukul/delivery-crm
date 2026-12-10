@@ -1,5 +1,6 @@
 <?php
 
+use Tests\Fixtures\Models\Country;
 use Tests\Support\Browser\BrowserAssertions;
 
 it('shows the product name from the deployment settings in the top bar and the tab title', function () {
@@ -70,4 +71,12 @@ it('shows the menu, the top bar with both switchers and the version in the foote
         ->assertSeeIn('footer:not(#content footer)', 'Версія 2.4.1');
 
     BrowserAssertions::assertConsoleClean($page);
+});
+
+it('names the tab after the trash and its section', function () {
+    Country::factory()->create()->delete();
+
+    $page = visit('/admin/countries/trash');
+
+    $page->assertTitle('Кошик: Тестові записи — Delivery CRM');
 });

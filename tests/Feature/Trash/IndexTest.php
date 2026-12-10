@@ -40,12 +40,13 @@ it('lists records in the trash with titles and deletion dates, newest first', fu
                 ->where('id', $ids[19])
                 ->where('title', $entity->find($ids[19])->trashTitle())
                 ->where('deleted_at', '2026-03-29T04:19:00+03:00')
+                ->etc()
             )
             ->where('items.next_page_url', null)
         );
 
     $this->get($entity->url('trash').'?page=2')
-        ->assertInertia(fn (Assert $page) => $page->has('items.data', 0));
+        ->assertRedirect($entity->url('trash'));
 })->with('trash entities');
 
 it('breaks ties in deletion time by id', function (TrashEntity $entity) {

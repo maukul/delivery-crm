@@ -30,6 +30,7 @@ return [
     'shell/TopProgress.vue' => ['Loading'],
     'templates/AdminPage.vue' => ['Default', 'WithBreadcrumbs', 'WithActions'],
     'templates/ErrorTemplate.vue' => ['NotFound', 'SessionExpired'],
+    'templates/TrashTemplate.vue' => ['Default', 'Loading', 'Empty', 'NothingFound', 'OtherLocales', 'RestoreOnly', 'RestoreDialog', 'ForceDeleteDialog'],
     'ui/Accordion.vue' => ['Collapsed', 'Expanded', 'Hover', 'Focus', 'Pressed', 'Disabled'],
     'ui/ActionMenu.vue' => ['Default', 'Open', 'HighlightedItem', 'PressedItem', 'DisabledItem', 'DangerItem'],
     'ui/Banner.vue' => ['Warning', 'Error', 'Info', 'Dismissible'],

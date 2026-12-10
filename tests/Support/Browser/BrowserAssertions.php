@@ -27,4 +27,13 @@ final class BrowserAssertions
 
         expect($messages)->toBe([], 'Unexpected console output: '.implode(' | ', $messages));
     }
+
+    /**
+     * Wait until the JavaScript expression is true on the page, such as a
+     * list that a search updates after a pause.
+     */
+    public static function waitUntil(AwaitableWebpage|PendingAwaitablePage $page, string $expression): void
+    {
+        $page->page()->waitForFunction("() => {$expression}");
+    }
 }

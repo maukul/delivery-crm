@@ -24,7 +24,6 @@ class TrashIndexRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:255'],
-            'page' => ['nullable', 'integer', 'min:1'],
         ];
     }
 

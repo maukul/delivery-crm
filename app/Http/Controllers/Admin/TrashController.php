@@ -9,54 +9,81 @@ use App\Exceptions\TrashActionDenied;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TrashIndexRequest;
 use App\Models\Contracts\HasTrash;
+use App\Support\Admin\Abilities;
+use App\Support\Admin\Menu\MenuItem;
+use App\Support\Admin\Menu\MenuRegistry;
+use App\Support\Admin\PageNumber;
+use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
 use App\Support\Translations\TranslationSearch;
 use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use LogicException;
 
 /**
  * The trash of any entity registered with Route::trash(). The route carries
- * the model class as `trashModel`, the resource name as `trashResource` and
- * a numeric `id`; they are read by name because Laravel passes scalar route
- * parameters to controller methods by position.
+ * the model class as `trashModel`, the resource name as `trashResource`, the
+ * page size as `trashPerPage` and a numeric `id`; they are read by name
+ * because Laravel passes scalar route parameters to controller methods by
+ * position.
  */
 class TrashController extends Controller
 {
-    public const PER_PAGE = 25;
-
     /**
      * The column the trash shows and searches.
      */
     private const TITLE_COLUMN = 'name';
 
     /**
-     * List the records in the trash, newest deletions first.
+     * List the records in the trash, newest deletions first. A page number
+     * out of range redirects to the nearest page.
      */
-    public function index(TrashIndexRequest $request): Response
+    public function index(TrashIndexRequest $request, MenuRegistry $menu, PermissionChecker $can): Response|RedirectResponse
     {
         $search = $request->search();
-        $query = $this->model($request)::queryInTrash();
-        $otherLocaleCounts = TranslationSearch::otherLocaleCounts($query, self::TITLE_COLUMN, $search);
-
+        $model = $this->model($request);
+        $resource = $this->resource($request);
+        $routes = $this->routePrefix($request);
+        $query = $model::queryInTrash();
+        $unfiltered = $query->clone();
         $items = TranslationSearch::whereContains($query, self::TITLE_COLUMN, $search)
             ->orderByDesc($query->qualifyColumn('deleted_at'))
             ->orderByDesc($query->getModel()->getQualifiedKeyName())
-            ->paginate(self::PER_PAGE)
-            ->withQueryString()
-            ->through(fn (Model&HasTrash $record): array => [
-                'id' => $record->getKey(),
-                'title' => $record->trashTitle(),
-                'deleted_at' => $this->timestamp($record->getAttribute('deleted_at')),
-            ]);
+            ->paginate($this->perPage($request))
+            ->withQueryString();
+
+        $pageUrl = PageNumber::normalize($request, $items);
+
+        if ($pageUrl !== null) {
+            return redirect($pageUrl);
+        }
+
+        $otherLocaleCounts = TranslationSearch::otherLocaleCounts($unfiltered, self::TITLE_COLUMN, $search);
+        $items = $items->through(fn (Model&HasTrash $record): array => [
+            'id' => $record->getKey(),
+            'title' => $record->trashTitle(),
+            'deleted_at' => $this->timestamp($record->getAttribute('deleted_at')),
+            'restoreUrl' => route("{$routes}trash.restore", $record->getKey()),
+            'forceDeleteUrl' => route("{$routes}trash.force-delete", $record->getKey()),
+        ]);
+        $permissions = $model::trashAbilities($resource);
 
         return Inertia::render('Admin/Trash/Index', [
-            'resource' => $request->route('trashResource'),
+            'title' => $this->title($menu, "{$routes}index"),
+            'listUrl' => Route::has("{$routes}index") ? route("{$routes}index") : null,
+            'abilities' => Abilities::resolve($can, [
+                'restore' => $permissions['restore'],
+                'forceDelete' => $permissions['force-delete'],
+            ]),
+            'resource' => $resource,
             'items' => $items,
             'search' => $search,
             'otherLocaleCounts' => $otherLocaleCounts,
@@ -68,7 +95,7 @@ class TrashController extends Controller
      */
     public function destroy(Request $request, MoveToTrash $action): RedirectResponse
     {
-        return $this->attempt(fn () => $action->handle($this->model($request), $this->id($request)), 'trash.moved');
+        return $this->attempt($request, fn () => $action->handle($this->model($request), $this->id($request)), 'trash.moved');
     }
 
     /**
@@ -76,7 +103,7 @@ class TrashController extends Controller
      */
     public function restore(Request $request, RestoreFromTrash $action): RedirectResponse
     {
-        return $this->attempt(fn () => $action->handle($this->model($request), $this->id($request)), 'trash.restored');
+        return $this->attempt($request, fn () => $action->handle($this->model($request), $this->id($request)), 'trash.restored');
     }
 
     /**
@@ -84,7 +111,7 @@ class TrashController extends Controller
      */
     public function forceDelete(Request $request, ForceDeleteFromTrash $action): RedirectResponse
     {
-        return $this->attempt(fn () => $action->handle($this->model($request), $this->id($request)), 'trash.deleted');
+        return $this->attempt($request, fn () => $action->handle($this->model($request), $this->id($request)), 'trash.deleted');
     }
 
     /**
@@ -105,6 +132,56 @@ class TrashController extends Controller
         return $model;
     }
 
+    private function resource(Request $request): string
+    {
+        $resource = $request->route('trashResource');
+
+        if (! is_string($resource)) {
+            throw new LogicException('Trash routes must name their resource.');
+        }
+
+        return $resource;
+    }
+
+    private function perPage(Request $request): int
+    {
+        $perPage = filter_var($request->route('trashPerPage'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        if ($perPage === false) {
+            throw new LogicException('Trash routes must set a positive page size.');
+        }
+
+        return $perPage;
+    }
+
+    /**
+     * The name prefix shared by the routes of this trash and the entity list,
+     * such as `admin.countries.`.
+     */
+    private function routePrefix(Request $request): string
+    {
+        $name = (string) $request->route()?->getName();
+
+        if (! str_ends_with($name, 'trash.index')) {
+            throw new LogicException('The trash list route must be named "<prefix>trash.index".');
+        }
+
+        return Str::beforeLast($name, 'trash.index');
+    }
+
+    /**
+     * "Trash: <section>", where the section is the menu item of the entity
+     * list; just "Trash" when the menu has no such item.
+     */
+    private function title(MenuRegistry $menu, string $listRoute): string
+    {
+        $item = array_find($menu->items(), fn (MenuItem $item) => $item->route === $listRoute);
+
+        return $item === null
+            ? __('ui.trash.untitled')
+            : __('ui.trash.title', ['section' => __($item->label)]);
+    }
+
     /**
      * The record id; the route accepts digits only.
      */
@@ -116,14 +193,28 @@ class TrashController extends Controller
     /**
      * Run a trash action and go back with a toast about it.
      *
+     * A record that another window has already restored, deleted or moved to
+     * the trash is not found. The admin client then goes back to the same
+     * page with a warning; any other client gets the usual 404.
+     *
      * @param  Closure(): (Model&HasTrash)  $action
+     *
+     * @throws ModelNotFoundException<Model> outside the admin client
      */
-    private function attempt(Closure $action, string $successKey): RedirectResponse
+    private function attempt(Request $request, Closure $action, string $successKey): RedirectResponse
     {
         try {
             $record = $action();
         } catch (TrashActionDenied $denial) {
             Toast::push(Toast::ERROR, $denial->translatedMessage());
+
+            return back();
+        } catch (ModelNotFoundException $missing) {
+            if (! $request->inertia()) {
+                throw $missing;
+            }
+
+            Toast::push(Toast::WARNING, __('ui.trash.stale'));
 
             return back();
         }
