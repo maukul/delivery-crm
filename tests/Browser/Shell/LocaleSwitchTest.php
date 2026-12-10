@@ -1,5 +1,6 @@
 <?php
 
+use Tests\Fixtures\Models\Country;
 use Tests\Support\Browser\BrowserAssertions;
 
 it('switches the interface language from the top bar and keeps focus on the switcher', function () {
@@ -16,6 +17,29 @@ it('switches the interface language from the top bar and keeps focus on the swit
         ->assertPathIs('/admin')
         ->assertFocused('#locale-switcher')
         ->assertAttribute('#locale-switcher', 'aria-label', 'Interface language');
+
+    $page->click('#locale-switcher')
+        ->assertAttribute('[role="menuitemradio"][lang="en"]', 'aria-checked', 'true');
+
+    BrowserAssertions::assertConsoleClean($page);
+});
+
+it('keeps the page and the search of a list when the language changes', function () {
+    foreach (range(1, 30) as $number) {
+        Country::factory()->create(['name' => ['uk' => "Київ {$number}", 'en' => "Київ {$number}"]])->delete();
+    }
+
+    $page = visit('/admin/countries/trash?search=киї&page=2');
+
+    $page->assertSee('26–30 із 30')
+        ->click('#locale-switcher')
+        ->click('[role="menuitemradio"][lang="en"]')
+        ->assertSee('Trash: Test records')
+        ->assertSee('26–30 of 30')
+        ->assertPathIs('/admin/countries/trash')
+        ->assertQueryStringHas('search', 'киї')
+        ->assertQueryStringHas('page', '2')
+        ->assertValue('[data-search-field]', 'киї');
 
     $page->click('#locale-switcher')
         ->assertAttribute('[role="menuitemradio"][lang="en"]', 'aria-checked', 'true');

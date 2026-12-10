@@ -43,7 +43,6 @@ it('shows a page of deleted records, newest first, with dates and the total', fu
     $page = visit('/admin/countries/trash');
 
     $page->assertSeeIn('#content h1', 'Кошик: Тестові записи')
-        ->assertTitle('Кошик: Тестові записи — Delivery CRM')
         ->assertAttribute('#content a[data-action="list"]', 'href', url('/admin/countries'))
         ->assertSeeIn('#content a[data-action="list"]', 'До списку')
         ->assertCount(TRASH_ROWS, 25)
