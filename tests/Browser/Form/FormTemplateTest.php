@@ -225,3 +225,25 @@ it('shows numbers with the decimal point of English', function () {
         ->assertValue('#field-weight', '12.5')
         ->assertSeeIn('#content', 'kg');
 });
+
+it('asks again after a save that stays on the same form', function () {
+    $page = visit('/admin/test/fields-demo');
+
+    $page->click('#content [role="tab"]:nth-child(3)')
+        ->type('#field-title-en', 'Kyiv')
+        ->type('#field-note', 'Примітка')
+        ->type('#field-description', 'Опис')
+        ->type('#field-weight', '12,5')
+        ->click('#field-kind')
+        ->click('[role="option"]:first-child')
+        ->click('#field-fragile')
+        ->click('[role="radio"][value="door"]')
+        ->click('#field-insured')
+        ->click(SAVE)
+        ->assertSee('Запис «Київ» збережено.')
+        ->assertPathIs('/admin/test/fields-demo');
+
+    $page->type('#field-note', 'Інша примітка')
+        ->click('#main-menu a[href="/admin/regions"]')
+        ->assertSeeIn(DISCARD_DIALOG, 'Закрити без збереження?');
+});

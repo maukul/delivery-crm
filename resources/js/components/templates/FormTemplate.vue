@@ -62,9 +62,11 @@ function controlId(field: string): string {
     return translation ? `field-${translation[1]}-${translation[2]}` : `field-${field}`;
 }
 
-let saved = false;
-
-const unregister = unsavedGuard.register(() => !saved && props.form.isDirty);
+/**
+ * After a save the form takes the saved values as its defaults, so it has no changes until the next edit,
+ * also when the page that answers is this form again.
+ */
+const unregister = unsavedGuard.register(() => props.form.isDirty);
 
 onBeforeUnmount(unregister);
 
@@ -97,10 +99,6 @@ function save(): void {
 
     props.form.submit(props.method, props.action, {
         preserveScroll: true,
-        onSuccess: () => {
-            saved = true;
-            unregister();
-        },
         onError: () => {
             void nextTick(() => summary.value?.focus());
         },
