@@ -161,6 +161,24 @@
         "empty": {
             "title": "The trash is empty",
             "description": "Records deleted from the section list appear here. You can restore them or delete them permanently."
+        },
+        "actions": {
+            "restore": "Restore",
+            "forceDelete": "Delete permanently"
+        }
+    },
+    "dialogs": {
+        "restore": {
+            "title": "Restore the record?",
+            "description": "“:title” will return to the section list.",
+            "confirm": "Restore",
+            "processing": "Restoring…"
+        },
+        "forceDelete": {
+            "title": "Delete permanently?",
+            "description": "“:title” will be deleted for good. This cannot be undone.",
+            "confirm": "Delete permanently",
+            "processing": "Deleting…"
         }
     }
 }

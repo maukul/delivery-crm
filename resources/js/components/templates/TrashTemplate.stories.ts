@@ -26,6 +26,7 @@ const meta: Meta<typeof TrashTemplate> = {
         listUrl: '/admin/cities',
         search: '',
         query: '',
+        abilities: { restore: true, forceDelete: true },
     },
     beforeEach: () => {
         const breadcrumbs = page.props.breadcrumbs;
@@ -85,5 +86,32 @@ export const OtherLocales: Story = {
         search: 'киї',
         query: 'киї',
         otherLocaleCounts: { ru: 0, en: 2 },
+    },
+};
+
+/**
+ * Only the actions the staff member may take: here, restore without a permanent delete.
+ */
+export const RestoreOnly: Story = {
+    args: { items: trashPage(rows(3)), abilities: { restore: true, forceDelete: false } },
+};
+
+/**
+ * Restore asks first and names the record.
+ */
+export const RestoreDialog: Story = {
+    args: { items: trashPage(rows(3)) },
+    play: ({ canvasElement }) => {
+        canvasElement.querySelector<HTMLElement>('[data-action="restore"]')?.click();
+    },
+};
+
+/**
+ * A permanent delete is an irreversible action with a dangerous button.
+ */
+export const ForceDeleteDialog: Story = {
+    args: { items: trashPage(rows(3)) },
+    play: ({ canvasElement }) => {
+        canvasElement.querySelector<HTMLElement>('[data-action="forceDelete"]')?.click();
     },
 };

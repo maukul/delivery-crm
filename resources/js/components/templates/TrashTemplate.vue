@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useRecordAction } from '../../composables/useRecordAction';
 import { formatNumber } from '../../lib/format';
 import { useTrans } from '../../lib/i18n';
 import type { Locale } from '../../types';
 import Button from '../ui/Button.vue';
 import DataTable, { type DataColumn } from '../ui/DataTable.vue';
+import Dialog from '../ui/Dialog.vue';
 import EmptyState from '../ui/EmptyState.vue';
 import Formatted from '../ui/Formatted.vue';
 import type { PageAction } from '../ui/PageHeader.vue';
@@ -18,6 +20,11 @@ export type TrashRow = {
     deleted_at: string | null;
     restoreUrl: string;
     forceDeleteUrl: string;
+};
+
+export type TrashAbilities = {
+    restore: boolean;
+    forceDelete: boolean;
 };
 
 export type TrashPage = {
@@ -35,6 +42,10 @@ const props = withDefaults(
          */
         listUrl?: string | null;
         items: TrashPage;
+        /**
+         * Row actions the staff member may take.
+         */
+        abilities: TrashAbilities;
         /**
          * The search the shown records match; empty when there is none.
          */
@@ -97,6 +108,19 @@ const otherLocalesHint = computed<string | null>(() => {
     return choice('ui.search.otherLocales', matches.length, { matches: list });
 });
 
+const { target, open, processing, restoreFocus, ask, confirm } = useRecordAction();
+
+const isRestore = computed<boolean>(() => target.value?.action === 'restore');
+const dialogTexts = computed(() => (isRestore.value ? 'ui.dialogs.restore' : 'ui.dialogs.forceDelete'));
+
+function askRestore(row: TrashRow, event: MouseEvent): void {
+    ask({ id: row.id, title: row.title, url: row.restoreUrl, method: 'patch', action: 'restore', trigger: event.currentTarget as HTMLElement });
+}
+
+function askForceDelete(row: TrashRow, event: MouseEvent): void {
+    ask({ id: row.id, title: row.title, url: row.forceDeleteUrl, method: 'delete', action: 'forceDelete', trigger: event.currentTarget as HTMLElement });
+}
+
 function resetSearch(): void {
     query.value = '';
     emit('search', '');
@@ -114,6 +138,26 @@ function resetSearch(): void {
                 <template #cell="{ column, row, value }">
                     <Formatted v-if="column.key === 'deleted_at'" kind="datetime" :value="row.deleted_at" />
                     <template v-else>{{ value }}</template>
+                </template>
+                <template v-if="abilities.restore || abilities.forceDelete" #actions="{ row }">
+                    <Button
+                        v-if="abilities.restore"
+                        variant="quiet"
+                        size="compact"
+                        icon="rotate-ccw"
+                        :label="t('ui.trash.actions.restore')"
+                        data-action="restore"
+                        @click="(event: MouseEvent) => askRestore(row, event)"
+                    />
+                    <Button
+                        v-if="abilities.forceDelete"
+                        variant="quiet"
+                        size="compact"
+                        icon="trash-2"
+                        :label="t('ui.trash.actions.forceDelete')"
+                        data-action="forceDelete"
+                        @click="(event: MouseEvent) => askForceDelete(row, event)"
+                    />
                 </template>
                 <template #empty>
                     <EmptyState
@@ -136,5 +180,16 @@ function resetSearch(): void {
             </DataTable>
             <Pagination :page="items.current_page" :per-page="items.per_page" :total="items.total" @change="(page) => emit('page', page)" />
         </div>
+        <Dialog
+            v-model:open="open"
+            :variant="isRestore ? 'confirm' : 'irreversible'"
+            :title="t(`${dialogTexts}.title`)"
+            :description="t(`${dialogTexts}.description`, { title: target?.title ?? '' })"
+            :confirm-label="t(`${dialogTexts}.confirm`)"
+            :processing-label="t(`${dialogTexts}.processing`)"
+            :processing="processing"
+            :restore-focus="restoreFocus"
+            @confirm="confirm"
+        />
     </AdminPage>
 </template>

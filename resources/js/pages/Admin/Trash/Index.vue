@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
-import TrashTemplate, { type TrashPage } from '../../../components/templates/TrashTemplate.vue';
+import TrashTemplate, { type TrashAbilities, type TrashPage } from '../../../components/templates/TrashTemplate.vue';
 import { changeListQuery, readListQuery, toQueryParams, type ListQuery } from '../../../lib/url-state';
 import type { Locale } from '../../../types';
 
@@ -9,6 +9,7 @@ defineProps<{
     title: string;
     listUrl: string | null;
     items: TrashPage;
+    abilities: TrashAbilities;
     search: string;
     otherLocaleCounts: Partial<Record<Locale, number>>;
 }>();
@@ -65,6 +66,7 @@ function visit(changes: Partial<ListQuery>, replace: boolean): void {
         :title="title"
         :list-url="listUrl"
         :items="items"
+        :abilities="abilities"
         :search="search"
         :other-locale-counts="otherLocaleCounts"
         :loading="loading"
