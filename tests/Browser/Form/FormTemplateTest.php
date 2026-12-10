@@ -193,7 +193,7 @@ it('labels every kind of field, marks it required and links its error', function
 it('reads numbers with a comma, a point or spaces and checks format and limits', function () {
     $page = visit('/admin/test/fields-demo');
 
-    $page->assertSeeIn('#content', 'кг');
+    $page->assertScript("document.getElementById('field-weight').parentElement.textContent.includes('кг')", true);
 
     foreach (['12,5' => '12,5', '12.5' => '12,5', '1 000' => '1000'] as $typed => $shown) {
         $page->type('#field-weight', $typed)
@@ -223,7 +223,7 @@ it('shows numbers with the decimal point of English', function () {
         ->type('#field-weight', '12,5')
         ->keys('#field-weight', 'Tab')
         ->assertValue('#field-weight', '12.5')
-        ->assertSeeIn('#content', 'kg');
+        ->assertScript("document.getElementById('field-weight').parentElement.textContent.includes('kg')", true);
 });
 
 it('asks again after a save that stays on the same form', function () {

@@ -22,16 +22,20 @@ function listQueries(string $url): array
 }
 
 it('runs the same queries for a page of 5 and of 25 records', function (string $url) {
-    Country::factory()->withArea()->count(5)->create();
+    $create = fn (int $count) => Country::factory()->withArea()->count($count)
+        ->sequence(fn ($sequence) => ['name' => ['uk' => "Тестова країна {$sequence->index}"]])
+        ->create();
+
+    $create(5);
 
     $fewRecords = listQueries($url);
 
-    Country::factory()->withArea()->count(20)->create();
+    $create(20);
 
     expect(listQueries($url))->toBe($fewRecords);
 })->with([
     'the whole list' => '/admin/countries',
-    'search, filters and sorting' => '/admin/countries?search=xyz&filter[has_area]=1&sort=name&direction=desc',
+    'search, filters and sorting' => '/admin/countries?search=Тестова&filter[has_area]=1&sort=name&direction=desc',
 ]);
 
 it('passes the page of records with their actions', function () {

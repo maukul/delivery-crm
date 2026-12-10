@@ -22,7 +22,7 @@ use Tests\Fixtures\Models\Country;
  */
 class CountryController extends Controller
 {
-    public const int PER_PAGE = 10;
+    public const int PER_PAGE = 25;
 
     /**
      * Columns the list may be sorted by.

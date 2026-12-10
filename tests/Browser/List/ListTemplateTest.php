@@ -36,7 +36,7 @@ it('shows the code in the monospace type level', function () {
 });
 
 it('shows the title with its actions, the table and the pages', function () {
-    Country::factory()->count(12)->create();
+    Country::factory()->count(30)->create();
 
     $page = visit('/admin/countries');
 
@@ -44,7 +44,7 @@ it('shows the title with its actions, the table and the pages', function () {
         ->assertSeeIn('#content a[data-action="create"]', 'Створити')
         ->assertAttribute('#content a[data-action="create"]', 'href', url('/admin/countries/create'))
         ->assertAttribute('#content a[data-action="trash"]', 'href', url('/admin/countries/trash'))
-        ->assertCount(LIST_ROWS, 10)
+        ->assertCount(LIST_ROWS, 25)
         ->assertVisible('#content nav[aria-label] [data-control="next"]');
 
     BrowserAssertions::assertConsoleClean($page);
@@ -132,6 +132,18 @@ it('applies filters from the address, counts them without the search and resets 
     $page->assertSee('Фільтри не застосовано')
         ->assertValue('#filter-code', '')
         ->assertScript('window.location.search', '?search=%D0%A3%D0%BA%D1%80');
+});
+
+it('returns to the first page when the filters are reset', function () {
+    Country::factory()->withArea()->count(30)->create();
+
+    $page = visit('/admin/countries?filter[has_area]=1&page=2');
+
+    $page->assertCount(LIST_ROWS, 5)
+        ->press('Скинути');
+    BrowserAssertions::waitUntil($page, "window.location.search === ''");
+
+    $page->assertCount(LIST_ROWS, 25);
 });
 
 it('shows only the actions the staff member may take', function () {
