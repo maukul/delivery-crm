@@ -60,7 +60,6 @@ function trash(state: TrashState = {}) {
 
             const texts = localized(section);
             const names = localized(cities);
-            const locale = page.props.locale as Locale;
             const previous = page.props.breadcrumbs;
 
             watchEffect(() => {
@@ -72,8 +71,10 @@ function trash(state: TrashState = {}) {
             });
             onBeforeUnmount(() => (page.props.breadcrumbs = previous));
 
-            if (state.toasts) {
-                useFrameToasts(state.toasts(locale));
+            const toastsOf = state.toasts;
+
+            if (toastsOf) {
+                useFrameToasts(() => toastsOf(page.props.locale as Locale));
             }
 
             const count = state.count ?? 25;

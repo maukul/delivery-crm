@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, onMounted, type ComputedRef } from 'vue';
+import { computed, onBeforeUnmount, watch, type ComputedRef } from 'vue';
 import { toasts, type ToastMessage } from '../../resources/js/lib/toasts';
 import type { Locale } from '../../resources/js/types';
 import { page } from '../mocks/inertia';
@@ -34,10 +34,26 @@ export function openNarrowMenu({ canvasElement }: { canvasElement: HTMLElement }
 }
 
 /**
- * Show messages in the toast region of the admin frame and keep them on screen until the
- * story closes.
+ * Show messages in the toast region of the admin frame, in the language picked in the toolbar,
+ * and keep them on screen until the story closes: pointing at a message and away does not
+ * start its countdown.
  */
-export function useFrameToasts(messages: ToastMessage[]): void {
-    onMounted(() => messages.forEach((message) => toasts.pause(toasts.push(message), 'hover')));
-    onBeforeUnmount(() => toasts.clear());
+export function useFrameToasts(messages: () => ToastMessage[]): void {
+    const resume = toasts.resume;
+
+    toasts.resume = () => {};
+
+    watch(
+        messages,
+        (current) => {
+            toasts.clear();
+            current.forEach((message) => toasts.pause(toasts.push(message), 'hover'));
+        },
+        { immediate: true },
+    );
+
+    onBeforeUnmount(() => {
+        toasts.clear();
+        toasts.resume = resume;
+    });
 }
