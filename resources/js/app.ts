@@ -65,6 +65,28 @@ router.on('navigate', (event) => {
 
 // A form with unsaved changes asks before the page is left by a visit: a menu item, a link, «Cancel».
 // After «Close without saving» the guard forgets the form and the same visit runs again.
+/**
+ * Whether «Close without saving?» is open. Attempts to leave meanwhile are held off, so only the
+ * first one runs after the answer: a second «Back» does not go back twice.
+ */
+let askingToLeave = false;
+
+function leaveAfterConfirmation(leave: () => void): void {
+    if (askingToLeave) {
+        return;
+    }
+
+    askingToLeave = true;
+
+    void unsavedGuard.confirmLeave().then((discard) => {
+        askingToLeave = false;
+
+        if (discard) {
+            leave();
+        }
+    });
+}
+
 router.on('before', (event) => {
     const { visit } = event.detail;
 
@@ -74,20 +96,18 @@ router.on('before', (event) => {
 
     event.preventDefault();
 
-    void unsavedGuard.confirmLeave().then((discard) => {
-        if (discard) {
-            router.visit(visit.url, {
-                method: visit.method,
-                data: visit.data,
-                replace: visit.replace,
-                preserveScroll: visit.preserveScroll,
-                preserveState: visit.preserveState,
-                only: visit.only,
-                except: visit.except,
-                headers: visit.headers,
-            });
-        }
-    });
+    leaveAfterConfirmation(() =>
+        router.visit(visit.url, {
+            method: visit.method,
+            data: visit.data,
+            replace: visit.replace,
+            preserveScroll: visit.preserveScroll,
+            preserveState: visit.preserveState,
+            only: visit.only,
+            except: visit.except,
+            headers: visit.headers,
+        }),
+    );
 });
 
 // «Back» and «Forward» change the page without a visit. This listener runs before the one of the
@@ -111,11 +131,7 @@ window.addEventListener(
         event.stopImmediatePropagation();
         window.history.pushState(shownState, '', shownUrl);
 
-        void unsavedGuard.confirmLeave().then((discard) => {
-            if (discard) {
-                window.history.back();
-            }
-        });
+        leaveAfterConfirmation(() => window.history.back());
     },
     { capture: true },
 );

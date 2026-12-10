@@ -247,3 +247,23 @@ it('asks again after a save that stays on the same form', function () {
         ->click('#main-menu a[href="/admin/regions"]')
         ->assertSeeIn(DISCARD_DIALOG, 'Закрити без збереження?');
 });
+
+it('goes back once when Back is pressed again while the question is open', function () {
+    $country = editableCountry();
+
+    $page = visit('/admin');
+    $page->click('#main-menu a[href="/admin/countries"]');
+    waitForPath($page, '/admin/countries');
+    $page->click("#content tr[data-row-id=\"{$country->id}\"] [data-action=\"edit\"]");
+    waitForPath($page, "/admin/countries/{$country->id}/edit");
+    $page->type('#field-code', 'PL');
+
+    $page->script('history.back()');
+    $page->assertVisible(DISCARD_DIALOG);
+    $page->script('history.back()');
+    $page->wait(0.3)
+        ->click('[data-dialog-confirm]');
+    waitForPath($page, '/admin/countries');
+    $page->wait(0.5)
+        ->assertPathIs('/admin/countries');
+});
