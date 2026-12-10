@@ -61,9 +61,19 @@ it('sends one request when Save is pressed twice and shows it running', function
     $page = visit("/admin/countries/{$country->id}/edit");
     $page->script("window.__requestDelays = [{ path: '{$path}', ms: 1000 }]");
 
-    $page->script("document.querySelector('".SAVE."').click(); document.querySelector('".SAVE."').click()");
-    $page->assertAttribute(SAVE, 'aria-busy', 'true')
-        ->assertSeeIn(SAVE, 'Збереження…');
+    $save = SAVE;
+    $saveState = $page->script(<<<JS
+        (async () => {
+            const save = () => document.querySelector('{$save}');
+            save().click();
+            save().click();
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+            return { busy: save().getAttribute('aria-busy'), text: save().innerText.trim() };
+        })()
+        JS);
+
+    expect($saveState)->toBe(['busy' => 'true', 'text' => 'Збереження…']);
     waitForPath($page, '/admin/countries');
 
     expect($this->requestCount('PUT', $path))->toBe(1);
