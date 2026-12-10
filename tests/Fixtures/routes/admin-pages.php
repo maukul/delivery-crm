@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Tests\Fixtures\FixtureMenuServiceProvider;
 use Tests\Fixtures\Http\CountryController;
+use Tests\Fixtures\Http\FieldsDemoController;
 
 /*
  * Admin pages that exist only for tests. Their components live in
@@ -35,6 +36,8 @@ Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(fun
         'actionCount' => $count,
     ]))->whereIn('count', ['2', '3'])->name('page-actions');
 
+    Route::get('fields-demo', [FieldsDemoController::class, 'edit'])->name('fields-demo.edit');
+    Route::put('fields-demo', [FieldsDemoController::class, 'update'])->name('fields-demo.update');
     Route::get('wide-table', fn () => Inertia::render('WideTable', ['title' => 'Wide table']))->name('wide-table');
     Route::get('cities', fn () => Inertia::render('Probe', ['title' => 'Cities']))->name('cities');
     Route::get('streets', fn () => Inertia::render('Probe', ['title' => 'Streets']))->name('streets');

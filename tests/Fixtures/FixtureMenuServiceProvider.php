@@ -35,6 +35,10 @@ class FixtureMenuServiceProvider extends ServiceProvider
      */
     private const array TEXTS = [
         'uk' => [
+            'fields_demo.title' => 'Усі поля',
+            'fields_demo.groups.texts' => 'Тексти',
+            'fields_demo.fields.title' => 'Назва',
+            'fields_demo.fields.note' => 'Примітка',
             'countries.create' => 'Новий тестовий запис',
             'countries.groups.main' => 'Основне',
             'countries.fields.name' => 'Назва',
@@ -58,6 +62,10 @@ class FixtureMenuServiceProvider extends ServiceProvider
             'menu.long' => 'Пункт',
         ],
         'ru' => [
+            'fields_demo.title' => 'Все поля',
+            'fields_demo.groups.texts' => 'Тексты',
+            'fields_demo.fields.title' => 'Название',
+            'fields_demo.fields.note' => 'Примечание',
             'countries.create' => 'Новая тестовая запись',
             'countries.groups.main' => 'Основное',
             'countries.fields.name' => 'Название',
@@ -81,6 +89,10 @@ class FixtureMenuServiceProvider extends ServiceProvider
             'menu.long' => 'Пункт',
         ],
         'en' => [
+            'fields_demo.title' => 'All fields',
+            'fields_demo.groups.texts' => 'Texts',
+            'fields_demo.fields.title' => 'Title',
+            'fields_demo.fields.note' => 'Note',
             'countries.create' => 'New test record',
             'countries.groups.main' => 'Main',
             'countries.fields.name' => 'Name',
