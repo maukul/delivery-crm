@@ -45,7 +45,7 @@ it('lists records in the trash with titles and deletion dates, newest first', fu
         );
 
     $this->get($entity->url('trash').'?page=2')
-        ->assertInertia(fn (Assert $page) => $page->has('items.data', 0));
+        ->assertRedirect($entity->url('trash').'?page=1');
 })->with('trash entities');
 
 it('breaks ties in deletion time by id', function (TrashEntity $entity) {

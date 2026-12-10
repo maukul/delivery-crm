@@ -9,6 +9,7 @@ use App\Exceptions\TrashActionDenied;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TrashIndexRequest;
 use App\Models\Contracts\HasTrash;
+use App\Support\Admin\PageNumber;
 use App\Support\Admin\Toast;
 use App\Support\Translations\TranslationSearch;
 use Carbon\CarbonInterface;
@@ -36,9 +37,10 @@ class TrashController extends Controller
     private const TITLE_COLUMN = 'name';
 
     /**
-     * List the records in the trash, newest deletions first.
+     * List the records in the trash, newest deletions first. A page number
+     * out of range redirects to the nearest page.
      */
-    public function index(TrashIndexRequest $request): Response
+    public function index(TrashIndexRequest $request): Response|RedirectResponse
     {
         $search = $request->search();
         $query = $this->model($request)::queryInTrash();
@@ -48,12 +50,19 @@ class TrashController extends Controller
             ->orderByDesc($query->qualifyColumn('deleted_at'))
             ->orderByDesc($query->getModel()->getQualifiedKeyName())
             ->paginate(self::PER_PAGE)
-            ->withQueryString()
-            ->through(fn (Model&HasTrash $record): array => [
-                'id' => $record->getKey(),
-                'title' => $record->trashTitle(),
-                'deleted_at' => $this->timestamp($record->getAttribute('deleted_at')),
-            ]);
+            ->withQueryString();
+
+        $pageUrl = PageNumber::normalize($request, $items);
+
+        if ($pageUrl !== null) {
+            return redirect($pageUrl);
+        }
+
+        $items = $items->through(fn (Model&HasTrash $record): array => [
+            'id' => $record->getKey(),
+            'title' => $record->trashTitle(),
+            'deleted_at' => $this->timestamp($record->getAttribute('deleted_at')),
+        ]);
 
         return Inertia::render('Admin/Trash/Index', [
             'resource' => $request->route('trashResource'),
