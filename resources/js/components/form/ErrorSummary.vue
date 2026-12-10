@@ -32,8 +32,14 @@ async function goTo(error: FormError): Promise<void> {
     window.dispatchEvent(new CustomEvent<RevealFieldDetail>(REVEAL_FIELD_EVENT, { detail: { field: error.field } }));
 
     await nextTick();
+    // A tab panel that has just opened settles its field a frame later.
+    await nextFrame();
 
     document.getElementById(error.id)?.focus();
+}
+
+function nextFrame(): Promise<void> {
+    return new Promise((resolve) => requestAnimationFrame(() => resolve()));
 }
 
 defineExpose({
