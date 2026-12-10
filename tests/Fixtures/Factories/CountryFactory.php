@@ -37,4 +37,14 @@ class CountryFactory extends Factory
             'name' => ['uk' => $attributes['name']['uk']],
         ]);
     }
+
+    /**
+     * Give the country an area in square kilometres.
+     */
+    public function withArea(?float $area = null): static
+    {
+        return $this->state(fn (): array => [
+            'area' => $area ?? fake()->randomFloat(3, 1, 9_999_999),
+        ]);
+    }
 }

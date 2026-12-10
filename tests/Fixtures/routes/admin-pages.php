@@ -5,6 +5,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Tests\Fixtures\FixtureMenuServiceProvider;
+use Tests\Fixtures\Http\CountryController;
+use Tests\Fixtures\Models\Country;
 
 /*
  * Admin pages that exist only for tests. Their components live in
@@ -54,6 +56,10 @@ Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(fun
  * List pages of the fixture entities, linked from the fixture menu.
  */
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
-    Route::get('countries', fn () => Inertia::render('Probe', ['title' => 'Countries']))->name('countries.index');
-    Route::get('regions', fn () => Inertia::render('Probe', ['title' => 'Regions']))->name('regions.index');
+    Route::get('countries', [CountryController::class, 'index'])->name('countries.index');
+    Route::get('countries/create', fn () => Inertia::render('Probe', ['title' => 'New country']))->name('countries.create');
+    Route::get('countries/{country}/edit', fn (Country $country) => Inertia::render('Probe', ['title' => 'Edit country']))
+        ->whereNumber('country')
+        ->name('countries.edit');
+    Route::get('regions', fn () => Inertia::render('Probe', ['title' => __('fixtures.menu.regions')]))->name('regions.index');
 });

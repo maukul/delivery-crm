@@ -39,7 +39,7 @@ it('closes the menu over the content when a page opens from it', function () {
 
     $page->click(MENU_BUTTON)
         ->click('#main-menu a[href="/admin/countries"]')
-        ->assertSee('Countries')
+        ->assertSeeIn('#content h1', 'Тестові записи')
         ->assertMissing('#main-menu');
 });
 

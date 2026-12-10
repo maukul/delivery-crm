@@ -8,6 +8,7 @@ use App\Models\Concerns\UsesTimestampTz;
 use App\Models\Contracts\HasTrash;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
+use App\Support\Translations\Translations;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -17,12 +18,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Tests\Fixtures\Factories\CountryFactory;
 
 /**
- * A test-only parent entity with a searchable translated name and a code
- * that is unique among active records, with a change log that keeps the
- * secret note out.
+ * A test-only parent entity with a searchable translated name, a code that
+ * is unique among active records and an optional area, with a change log
+ * that keeps the secret note out.
+ *
+ * @property int $id
+ * @property string $code
+ * @property Translations $name
+ * @property ?string $area
  */
 #[Table('fixture_countries')]
-#[Fillable(['code', 'name', 'secret_note'])]
+#[Fillable(['code', 'name', 'area', 'secret_note'])]
 #[UseFactory(CountryFactory::class)]
 class Country extends Model implements HasTrash
 {
@@ -51,6 +57,7 @@ class Country extends Model implements HasTrash
     {
         return [
             'name' => AsTranslations::class,
+            'area' => 'decimal:3',
         ];
     }
 

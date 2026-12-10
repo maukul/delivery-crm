@@ -64,7 +64,7 @@ it('offers three themes and keeps a manual choice on other pages and visits', fu
     expect(pageColor($page))->toBe(tokenColor('page', 'light'));
 
     $page->click('#main-menu a[href="/admin/countries"]')
-        ->assertSee('Countries');
+        ->assertSeeIn('#content h1', 'Тестові записи');
 
     expect(pageColor($page))->toBe(tokenColor('page', 'light'));
 
