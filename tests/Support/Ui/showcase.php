@@ -55,7 +55,11 @@ return [
     'ui/Tabs.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'WithError', 'Disabled'],
     'ui/Toast.vue' => ['Success', 'Info', 'Warning', 'Error', 'LongText'],
     'ui/Tooltip.vue' => ['Name', 'Explanation'],
+    'screens/Dialogs' => ['MoveToTrash', 'ForceDelete', 'Discard', 'Narrow'],
     'screens/Errors' => ['Forbidden', 'NotFound', 'SessionExpired', 'ServerError', 'Maintenance', 'OtherCode', 'Narrow'],
     'screens/Home' => ['Wide', 'Narrow'],
     'screens/Shell' => ['Expanded', 'Collapsed', 'NarrowMenuOpen', 'NarrowMenuClosed'],
+    'screens/Toasts' => ['Success', 'Info', 'Warning', 'Error', 'Stack', 'Narrow'],
+    'screens/TranslationField' => ['Filled', 'WithErrors', 'Narrow'],
+    'screens/Trash' => ['WithData', 'Empty', 'NothingFound', 'ActionRefused', 'Narrow'],
 ];

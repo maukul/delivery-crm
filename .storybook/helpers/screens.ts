@@ -1,4 +1,5 @@
-import { computed, type ComputedRef } from 'vue';
+import { computed, onBeforeUnmount, onMounted, type ComputedRef } from 'vue';
+import { toasts, type ToastMessage } from '../../resources/js/lib/toasts';
 import type { Locale } from '../../resources/js/types';
 import { page } from '../mocks/inertia';
 
@@ -30,4 +31,13 @@ export function localized<T>(values: Record<Locale, T>): ComputedRef<T> {
  */
 export function openNarrowMenu({ canvasElement }: { canvasElement: HTMLElement }): void {
     canvasElement.ownerDocument.querySelector<HTMLElement>('[aria-controls="main-menu"]')?.click();
+}
+
+/**
+ * Show messages in the toast region of the admin frame and keep them on screen until the
+ * story closes.
+ */
+export function useFrameToasts(messages: ToastMessage[]): void {
+    onMounted(() => messages.forEach((message) => toasts.pause(toasts.push(message), 'hover')));
+    onBeforeUnmount(() => toasts.clear());
 }
