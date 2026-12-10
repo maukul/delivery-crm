@@ -105,7 +105,10 @@
         "selectPlaceholder": "Select…"
     },
     "form": {
-        "errorSummary": "The form has :count error|The form has :count errors"
+        "errorSummary": "The form has :count error|The form has :count errors",
+        "save": "Save",
+        "saving": "Saving…",
+        "sessionExpired": "The session has expired. Press “Save” again."
     },
     "translations": {
         "filled": "filled",

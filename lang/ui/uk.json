@@ -105,7 +105,10 @@
         "selectPlaceholder": "Виберіть…"
     },
     "form": {
-        "errorSummary": "У формі :count помилка|У формі :count помилки|У формі :count помилок"
+        "errorSummary": "У формі :count помилка|У формі :count помилки|У формі :count помилок",
+        "save": "Зберегти",
+        "saving": "Збереження…",
+        "sessionExpired": "Сесія застаріла. Натисніть «Зберегти» ще раз."
     },
     "translations": {
         "filled": "заповнено",

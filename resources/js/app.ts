@@ -4,6 +4,7 @@ import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import AdminLayout from './components/shell/AdminLayout.vue';
 import { translate } from './lib/i18n';
+import { navigationHistory } from './lib/navigation-history';
 import { toasts } from './lib/toasts';
 import type { Locale } from './types';
 
@@ -47,6 +48,19 @@ function currentLocale(): Locale {
 
     return locale === 'ru' || locale === 'en' ? locale : 'uk';
 }
+
+// «Cancel» on a form returns to the admin page the staff member came from. A visit that replaces the
+// history entry, such as a search while typing, stands in for the current page.
+let replacingEntry = false;
+
+router.on('start', (event) => {
+    replacingEntry = event.detail.visit.replace;
+});
+
+router.on('navigate', (event) => {
+    navigationHistory.record(event.detail.page.url, replacingEntry);
+    replacingEntry = false;
+});
 
 // Fallbacks for visits without their own handler. A form or a dialog shows its own message first.
 // An expired session keeps the page as it is: the next GET renews the protection, so trying again works.
