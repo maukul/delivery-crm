@@ -135,3 +135,24 @@ it('tells an empty trash from a search without matches', function () {
 
     BrowserAssertions::assertConsoleClean($page);
 });
+
+it('shows the answer to the newest search even when an older one comes later', function () {
+    trashCountries([['uk' => 'Київ'], ['uk' => 'Хутір Киї'], ['uk' => 'Львів']]);
+
+    $page = visit('/admin/countries/trash');
+    $page->script("window.__requestDelays = [{ param: 'search', value: 'киї', ms: 1500 }]");
+
+    $page->fill('[data-search-field]', 'киї');
+    BrowserAssertions::waitUntil($page, "document.querySelector('#content table[aria-busy=\"true\"]') !== null");
+
+    $page->fill('[data-search-field]', 'київ');
+    BrowserAssertions::waitUntil($page, rowCount(1));
+    $page->assertSeeIn(TRASH_ROWS, 'Київ')
+        ->wait(2)
+        ->assertCount(TRASH_ROWS, 1)
+        ->assertSeeIn(TRASH_ROWS, 'Київ')
+        ->assertMissing('#content table[aria-busy="true"]')
+        ->assertQueryStringHas('search', 'київ');
+
+    BrowserAssertions::assertConsoleClean($page);
+});

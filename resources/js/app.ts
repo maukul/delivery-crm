@@ -19,6 +19,11 @@ const fixturePages: PageModules =
         ? import.meta.glob<DefineComponent>('../../tests/Fixtures/js/pages/**/*.vue')
         : {};
 
+// Browser tests can hold back chosen requests; the regular build drops this.
+if (import.meta.env.VITE_FIXTURE_PAGES === 'true') {
+    void import('../../tests/Fixtures/js/testing/delay-interceptor');
+}
+
 // Toasts of the server arrive as flash data: with the first page and after every action.
 router.on('flash', (event) => {
     event.detail.flash.toasts?.forEach((toast) => toasts.push(toast));
