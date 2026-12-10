@@ -1,6 +1,8 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Fixtures\Models\Country;
 
 it('redirects a page number past the last page to the last page', function (TrashEntity $entity) {
     foreach (range(1, 51) as $ignored) {
@@ -57,3 +59,18 @@ it('redirects any page number of an empty trash to the first page', function (Tr
     $this->get($entity->url('trash').'?page=2')
         ->assertRedirect($entity->url('trash').'?page=1');
 })->with('trash entities');
+
+it('splits the trash into pages of the size the route sets', function () {
+    adminTestRoutes(fn () => Route::trash('small-countries', Country::class, 5));
+    Route::getRoutes()->refreshNameLookups();
+
+    foreach (range(1, 6) as $ignored) {
+        Country::factory()->create()->delete();
+    }
+
+    $this->get('/admin/small-countries/trash')
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('items.data', 5)
+            ->where('items.last_page', 2)
+        );
+});

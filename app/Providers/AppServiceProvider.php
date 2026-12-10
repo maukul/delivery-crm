@@ -29,8 +29,8 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Route::trash(string $resource, class-string $model) registers the
-     * trash of an entity inside the admin route group:
+     * Route::trash(string $resource, class-string $model, int $perPage = 25)
+     * registers the trash of an entity inside the admin route group:
      *
      * - GET    {resource}/trash              {resource}.trash.index
      * - PATCH  {resource}/trash/{id}/restore {resource}.trash.restore
@@ -43,11 +43,11 @@ class AppServiceProvider extends ServiceProvider
      */
     private function registerTrashRoutes(): void
     {
-        Route::macro('trash', function (string $resource, string $model): void {
+        Route::macro('trash', function (string $resource, string $model, int $perPage = 25): void {
             Route::controller(TrashController::class)
                 ->prefix($resource)
                 ->name("{$resource}.")
-                ->group(function () use ($resource, $model): void {
+                ->group(function () use ($resource, $model, $perPage): void {
                     $routes = [
                         Route::get('trash', 'index')->name('trash.index'),
                         Route::patch('trash/{id}/restore', 'restore')->name('trash.restore'),
@@ -58,7 +58,8 @@ class AppServiceProvider extends ServiceProvider
                     foreach ($routes as $route) {
                         $route->whereNumber('id')
                             ->defaults('trashModel', $model)
-                            ->defaults('trashResource', $resource);
+                            ->defaults('trashResource', $resource)
+                            ->defaults('trashPerPage', $perPage);
                     }
                 });
         });

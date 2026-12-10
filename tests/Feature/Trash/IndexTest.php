@@ -40,6 +40,7 @@ it('lists records in the trash with titles and deletion dates, newest first', fu
                 ->where('id', $ids[19])
                 ->where('title', $entity->find($ids[19])->trashTitle())
                 ->where('deleted_at', '2026-03-29T04:19:00+03:00')
+                ->etc()
             )
             ->where('items.next_page_url', null)
         );

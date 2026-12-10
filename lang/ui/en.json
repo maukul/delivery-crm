@@ -135,5 +135,9 @@
             "description": "The server could not handle the request.",
             "action": "Try again in a few minutes."
         }
+    },
+    "trash": {
+        "title": "Trash: :section",
+        "untitled": "Trash"
     }
 }
