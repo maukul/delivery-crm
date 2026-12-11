@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.10.0](https://github.com/maukul/delivery-crm/compare/v1.9.2...v1.10.0) (2026-12-11)
+
+
+### Features
+
+* add shared helpers for the delivery dictionaries ([2b3342e](https://github.com/maukul/delivery-crm/commit/2b3342e1925c0d20c073a400696719d329d4a951))
+* **db:** add hooks for extra trash guards ([c219b6c](https://github.com/maukul/delivery-crm/commit/c219b6ce856e64ee9103bcaa8e8f6b2dcb647224))
+* **db:** explain protected and inactive parent denials ([5717099](https://github.com/maukul/delivery-crm/commit/5717099ee9aa82d959000b80cc8adcfce79468e5))
+* **i18n:** add the kilograms per cubic metre unit ([1f860d0](https://github.com/maukul/delivery-crm/commit/1f860d07738d91bf252a2992e220b01386961aa1))
+* **ui:** parse list query parameters in one place ([9235676](https://github.com/maukul/delivery-crm/commit/923567645dd9d0fdc2e46bbf76ecffe84796fa4a))
+* **ui:** search lists by name or code ([9f683f6](https://github.com/maukul/delivery-crm/commit/9f683f60303c35ce2eb1cecf52eb15b4eb13e9dd))
+
+
+### Refactoring
+
+* **i18n:** expose the search like pattern ([3b04a37](https://github.com/maukul/delivery-crm/commit/3b04a377680009a2facebcf7da9ebb33050ff8fa))
+
 ## [1.9.2](https://github.com/maukul/delivery-crm/compare/v1.9.1...v1.9.2) (2026-12-11)
 
 
