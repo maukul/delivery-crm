@@ -2,6 +2,7 @@
 
 use App\Support\Admin\CodeSearch;
 use Tests\Fixtures\Models\Country;
+use Tests\Fixtures\Models\Region;
 
 beforeEach(function () {
     Country::factory()->create(['code' => 'UA', 'name' => ['uk' => 'Україна', 'en' => 'Ukraine']]);
@@ -44,4 +45,28 @@ it('keeps other conditions of the query', function () {
     $query = Country::query()->where('code', 'UA');
 
     expect(CodeSearch::apply($query, 'pl')->pluck('code')->all())->toBe([]);
+});
+
+it('matches longer codes at any position from three characters', function () {
+    app()->setLocale('uk');
+    $city = Region::factory()->create(['code' => 'express-city', 'name' => ['uk' => 'Київ', 'en' => 'Kyiv']]);
+    $kyiv = Region::factory()->create(['code' => 'standard', 'name' => ['uk' => 'Київщина', 'en' => 'Kyiv Oblast']]);
+    Region::factory()->create(['code' => 'freight', 'name' => ['uk' => 'Львів', 'en' => 'Lviv']]);
+
+    $found = fn (string $term): array => CodeSearch::apply(Region::query(), $term)->orderBy('id')->pluck('id')->all();
+
+    expect($found('City'))->toBe([$city->id])
+        ->and($found('xpress-c'))->toBe([$city->id])
+        ->and($found('київ'))->toBe([$city->id, $kyiv->id])
+        ->and($found('ндар'))->toBe([]);
+});
+
+it('joins matches by name and by code', function () {
+    app()->setLocale('uk');
+    $byCode = Region::factory()->create(['code' => 'kyi-01', 'name' => ['uk' => 'Одеса', 'en' => 'Odesa']]);
+    $byName = Region::factory()->create(['code' => 'zz-02', 'name' => ['uk' => 'Kyiv-місто', 'en' => 'Kyiv']]);
+    Region::factory()->create(['code' => 'zz-03', 'name' => ['uk' => 'Дніпро', 'en' => 'Dnipro']]);
+
+    expect(CodeSearch::apply(Region::query(), 'kyi')->orderBy('id')->pluck('id')->all())
+        ->toBe([$byCode->id, $byName->id]);
 });
