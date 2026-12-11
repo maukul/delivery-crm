@@ -4,6 +4,7 @@ namespace App\Models\Geo\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 /**
  * Reads a parent for a label even when the parent is in the trash, so a
@@ -30,7 +31,7 @@ trait ReadsTrashedParents
         }
 
         /** @var Model|null $parent */
-        $parent = $belongsTo->withTrashed()->first();
+        $parent = $belongsTo->withoutGlobalScope(SoftDeletingScope::class)->first();
         $this->setRelation($relation, $parent);
 
         return $parent;

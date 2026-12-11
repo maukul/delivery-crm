@@ -18,17 +18,21 @@ trait NormalizesGeoText
 {
     public static function bootNormalizesGeoText(): void
     {
-        static::saving(function (Model $model): void {
-            /** @var static $model */
-            foreach ($model->geoTextAttributes as $attribute) {
-                $value = $model->getAttribute($attribute);
-
-                if ($value instanceof Translations) {
-                    $model->setAttribute($attribute, array_map(GeoText::normalize(...), $value->toArray()));
-                } elseif (is_string($value)) {
-                    $model->setAttribute($attribute, GeoText::normalize($value));
-                }
-            }
+        static::saving(function (self $model): void {
+            $model->normalizeGeoText();
         });
+    }
+
+    protected function normalizeGeoText(): void
+    {
+        foreach ($this->geoTextAttributes as $attribute) {
+            $value = $this->getAttribute($attribute);
+
+            if ($value instanceof Translations) {
+                $this->setAttribute($attribute, array_map(GeoText::normalize(...), $value->toArray()));
+            } elseif (is_string($value)) {
+                $this->setAttribute($attribute, GeoText::normalize($value));
+            }
+        }
     }
 }
