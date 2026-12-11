@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.9.1](https://github.com/maukul/delivery-crm/compare/v1.9.0...v1.9.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **ui:** show the active page with breadcrumbs in the shell screen ([d5e73e6](https://github.com/maukul/delivery-crm/commit/d5e73e6d0a7f470875664a3634f9e06c1caf65e7))
+* **ui:** translate showcase toasts and tighten the showcase test ([f886657](https://github.com/maukul/delivery-crm/commit/f88665783375953177b3728d26bff8d67399e7c6))
+* **ui:** translate showcase toasts on a language switch ([31a8028](https://github.com/maukul/delivery-crm/commit/31a8028d7d99a8294050da7817b03eb9c8c5a057))
+
 ## [1.9.0](https://github.com/maukul/delivery-crm/compare/v1.8.0...v1.9.0) (2026-12-10)
 
 
