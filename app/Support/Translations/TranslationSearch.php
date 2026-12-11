@@ -22,15 +22,17 @@ final class TranslationSearch
 
     /**
      * Limit the query to records whose text in the locale contains the term.
+     * A term shorter than `$minLength` leaves the query as it is; lookups
+     * that suggest values as the user types pass a lower threshold.
      *
      * @template TModel of Model
      *
      * @param  Builder<TModel>  $query
      * @return Builder<TModel>
      */
-    public static function whereContains(Builder $query, string $column, string $term, ?string $locale = null): Builder
+    public static function whereContains(Builder $query, string $column, string $term, ?string $locale = null, int $minLength = self::MIN_TERM_LENGTH): Builder
     {
-        $pattern = self::pattern($term);
+        $pattern = self::pattern($term, $minLength);
 
         if ($pattern === null) {
             return $query;
@@ -120,11 +122,11 @@ final class TranslationSearch
     /**
      * The LIKE pattern for a term, or null when the term is too short.
      */
-    private static function pattern(string $term): ?string
+    private static function pattern(string $term, int $minLength = self::MIN_TERM_LENGTH): ?string
     {
         $term = trim($term, Translations::WHITESPACE);
 
-        if (mb_strlen($term) < self::MIN_TERM_LENGTH) {
+        if (mb_strlen($term) < $minLength) {
             return null;
         }
 
