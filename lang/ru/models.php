@@ -13,4 +13,8 @@ return [
     'settlement_postal_codes' => 'почтовые индексы',
     'streets' => 'улицы',
     'street_types' => 'типы улиц',
+    'currencies' => 'валюты',
+    'services' => 'услуги',
+    'delivery_types' => 'типы доставки',
+    'cargo_types' => 'типы груза',
 ];

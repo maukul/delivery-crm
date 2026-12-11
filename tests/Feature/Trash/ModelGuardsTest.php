@@ -5,20 +5,6 @@ use Tests\Fixtures\Models\Country;
 use Tests\Fixtures\Models\Region;
 use Tests\Fixtures\Models\Shipment;
 
-/**
- * Run the action and return the denial it raised.
- */
-function trashDenial(Closure $action): TrashActionDenied
-{
-    try {
-        $action();
-    } catch (TrashActionDenied $denial) {
-        return $denial;
-    }
-
-    throw new RuntimeException('The action was not denied.');
-}
-
 describe('moving to the trash', function () {
     it('is denied while the record has active children', function () {
         $country = Country::factory()->create();

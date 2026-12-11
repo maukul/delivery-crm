@@ -143,6 +143,7 @@ return [
     'required_without' => 'Поле :attribute є обов\'язковим для заповнення, коли :values не вказано.',
     'required_without_all' => 'Поле :attribute є обов\'язковим для заповнення, коли :values не вказано.',
     'same' => 'Поля :attribute та :other мають збігатися.',
+    'selectable' => 'Вибраний запис недоступний.',
     'size' => [
         'array' => 'Поле :attribute повинне містити :size елементів.',
         'file' => 'Файл у полі :attribute має бути розміром :size кілобайт.',

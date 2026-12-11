@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use App\Models\Contracts\Selectable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Lang;
 use RuntimeException;
@@ -115,7 +116,7 @@ final class TrashActionDenied extends RuntimeException
     private static function recordDetails(Model $record): array
     {
         $title = match (true) {
-            method_exists($record, 'optionLabel') => $record->optionLabel(),
+            $record instanceof Selectable => $record->optionLabel(),
             method_exists($record, 'trashTitle') => $record->trashTitle(),
             default => (string) $record->getKey(),
         };
