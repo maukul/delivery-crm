@@ -40,6 +40,7 @@ function trailToActive(sections: MenuSection[]): Breadcrumb[] {
 
 /**
  * A page of the active menu item in the frame, with the longest menu names and product name.
+ * The page address is the item's, as in the app, so the trail ends with the item once.
  */
 function shell(collapsed = false) {
     return () => ({
@@ -48,19 +49,23 @@ function shell(collapsed = false) {
             useLongShellTexts();
 
             if (collapsed) {
-                const previous = sidebarCollapsed.value;
+                const wasCollapsed = sidebarCollapsed.value;
 
                 setSidebarCollapsed(true);
-                onBeforeUnmount(() => setSidebarCollapsed(previous));
+                onBeforeUnmount(() => setSidebarCollapsed(wasCollapsed));
             }
 
             const trail = computed(() => trailToActive(page.props.menu as MenuSection[]));
-            const previousBreadcrumbs = page.props.breadcrumbs;
+            const previous = { breadcrumbs: page.props.breadcrumbs, url: page.url };
 
             watchEffect(() => {
                 page.props.breadcrumbs = trail.value;
+                page.url = trail.value.at(-1)?.url ?? previous.url;
             });
-            onBeforeUnmount(() => (page.props.breadcrumbs = previousBreadcrumbs));
+            onBeforeUnmount(() => {
+                page.props.breadcrumbs = previous.breadcrumbs;
+                page.url = previous.url;
+            });
 
             return { title: computed(() => trail.value.at(-1)?.label ?? '') };
         },
