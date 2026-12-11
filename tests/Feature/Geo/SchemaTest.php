@@ -140,3 +140,29 @@ it('keeps one primary postal code per settlement and checks the format', functio
         ->toThrow(QueryException::class, 'settlement_postal_codes_code_format_check')
         ->and(insertGeoRow('settlement_postal_codes', ['settlement_id' => $settlement, 'code' => '07401', 'is_primary' => false, 'position' => 2]))->toBeInt();
 });
+
+it('keeps street type names and short names unique without case', function () {
+    insertGeoRow('street_types', ['name' => geoName('вулиця'), 'short_name' => geoName('вул.')]);
+
+    expect(fn () => insertGeoRow('street_types', ['name' => geoName('Вулиця'), 'short_name' => geoName('в.')]))
+        ->toThrow(UniqueConstraintViolationException::class)
+        ->and(fn () => insertGeoRow('street_types', ['name' => geoName('вуличка'), 'short_name' => geoName('Вул.')]))
+        ->toThrow(UniqueConstraintViolationException::class);
+});
+
+it('keeps streets unique in a settlement with and without a type', function () {
+    $geo = geoHierarchy();
+    $brovary = insertGeoRow('settlements', ['name' => geoName('Бровари'), 'country_id' => $geo['ukraine']]);
+    $kyiv = insertGeoRow('settlements', ['name' => geoName('Київ'), 'country_id' => $geo['ukraine']]);
+    $street = insertGeoRow('street_types', ['name' => geoName('вулиця'), 'short_name' => geoName('вул.')]);
+    $avenue = insertGeoRow('street_types', ['name' => geoName('проспект'), 'short_name' => geoName('просп.')]);
+    insertGeoRow('streets', ['settlement_id' => $brovary, 'street_type_id' => $street, 'name' => geoName('Шевченка')]);
+    insertGeoRow('streets', ['settlement_id' => $brovary, 'name' => geoName('Майдан')]);
+
+    expect(fn () => insertGeoRow('streets', ['settlement_id' => $brovary, 'street_type_id' => $street, 'name' => geoName('шевченка')]))
+        ->toThrow(UniqueConstraintViolationException::class)
+        ->and(fn () => insertGeoRow('streets', ['settlement_id' => $brovary, 'name' => geoName('Майдан')]))
+        ->toThrow(UniqueConstraintViolationException::class)
+        ->and(insertGeoRow('streets', ['settlement_id' => $brovary, 'street_type_id' => $avenue, 'name' => geoName('Шевченка')]))->toBeInt()
+        ->and(insertGeoRow('streets', ['settlement_id' => $kyiv, 'street_type_id' => $street, 'name' => geoName('Шевченка')]))->toBeInt();
+});
