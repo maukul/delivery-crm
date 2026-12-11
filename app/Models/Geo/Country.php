@@ -74,4 +74,12 @@ class Country extends Model implements HasTrash
     {
         return $this->hasMany(Settlement::class);
     }
+
+    /**
+     * «Україна (UA)».
+     */
+    public function label(?string $locale = null): string
+    {
+        return sprintf('%s (%s)', $this->name->get($locale), $this->code);
+    }
 }

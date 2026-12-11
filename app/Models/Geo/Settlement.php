@@ -7,6 +7,7 @@ use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
 use App\Models\Contracts\HasTrash;
 use App\Models\Geo\Concerns\NormalizesGeoText;
+use App\Models\Geo\Concerns\ReadsTrashedParents;
 use App\Support\Geo\CountryLock;
 use App\Support\Geo\SettlementDuplicates;
 use App\Support\Translations\AsTranslations;
@@ -41,7 +42,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Settlement extends Model implements HasTrash
 {
     /** @use HasFactory<SettlementFactory> */
-    use HasFactory, LogsChanges, NormalizesGeoText, Translatable, Trashable, UsesTimestampTz;
+    use HasFactory, LogsChanges, NormalizesGeoText, ReadsTrashedParents, Translatable, Trashable, UsesTimestampTz;
 
     /**
      * @var list<string>
@@ -62,6 +63,8 @@ class Settlement extends Model implements HasTrash
      * @var list<string>
      */
     protected array $geoTextAttributes = ['name'];
+
+    protected string $trashTitleUsing = 'label';
 
     /**
      * @var list<string>
@@ -172,5 +175,29 @@ class Settlement extends Model implements HasTrash
         }
 
         $activity->attribute_changes = $changes;
+    }
+
+    /**
+     * The short kind, the name and where it is: «м. Бровари (Київська)»,
+     * «с. Гора (Бориспільський, Київська)», «Київ (Україна)».
+     */
+    public function label(?string $locale = null): string
+    {
+        /** @var District|null $district */
+        $district = $this->parentWithTrashed('district');
+        /** @var Region|null $region */
+        $region = $this->parentWithTrashed('region');
+        /** @var Country|null $country */
+        $country = $this->parentWithTrashed('country');
+
+        $place = match (true) {
+            $district !== null => [$district->name->get($locale), $region?->name->get($locale)],
+            $region !== null => [$region->name->get($locale)],
+            default => [$country?->name->get($locale)],
+        };
+        $name = trim(($this->kind_short?->get($locale) ?? '').' '.$this->name->get($locale));
+        $place = implode(', ', array_filter($place, fn (?string $part): bool => $part !== null && $part !== ''));
+
+        return $place === '' ? $name : "{$name} ({$place})";
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
 use App\Models\Contracts\HasTrash;
 use App\Models\Geo\Concerns\NormalizesGeoText;
+use App\Models\Geo\Concerns\ReadsTrashedParents;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
 use App\Support\Translations\Translations;
@@ -34,7 +35,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Street extends Model implements HasTrash
 {
     /** @use HasFactory<StreetFactory> */
-    use HasFactory, LogsChanges, NormalizesGeoText, Translatable, Trashable, UsesTimestampTz;
+    use HasFactory, LogsChanges, NormalizesGeoText, ReadsTrashedParents, Translatable, Trashable, UsesTimestampTz;
 
     /**
      * @var list<string>
@@ -45,6 +46,8 @@ class Street extends Model implements HasTrash
      * @var list<string>
      */
     protected array $geoTextAttributes = ['name'];
+
+    protected string $trashTitleUsing = 'label';
 
     /**
      * @var list<string>
@@ -93,5 +96,17 @@ class Street extends Model implements HasTrash
             ->first();
 
         return $duplicate === null ? null : ['fields' => ['street_type_id', 'name'], 'record' => $duplicate];
+    }
+
+    /**
+     * The short type and the name: «вул. Хрещатик», or «Майдан» without a
+     * type.
+     */
+    public function label(?string $locale = null): string
+    {
+        /** @var StreetType|null $type */
+        $type = $this->parentWithTrashed('streetType');
+
+        return trim(($type?->short_name->get($locale) ?? '').' '.$this->name->get($locale));
     }
 }

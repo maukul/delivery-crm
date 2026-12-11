@@ -102,4 +102,12 @@ class StreetType extends Model implements HasTrash
 
         return $duplicate === null ? null : ['fields' => [$field], 'record' => $duplicate];
     }
+
+    /**
+     * «вулиця (вул.)».
+     */
+    public function label(?string $locale = null): string
+    {
+        return sprintf('%s (%s)', $this->name->get($locale), $this->short_name->get($locale));
+    }
 }

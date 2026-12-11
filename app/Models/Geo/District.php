@@ -7,6 +7,7 @@ use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
 use App\Models\Contracts\HasTrash;
 use App\Models\Geo\Concerns\NormalizesGeoText;
+use App\Models\Geo\Concerns\ReadsTrashedParents;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
 use App\Support\Translations\Translations;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class District extends Model implements HasTrash
 {
     /** @use HasFactory<DistrictFactory> */
-    use HasFactory, LogsChanges, NormalizesGeoText, Translatable, Trashable, UsesTimestampTz;
+    use HasFactory, LogsChanges, NormalizesGeoText, ReadsTrashedParents, Translatable, Trashable, UsesTimestampTz;
 
     /**
      * @var list<string>
@@ -95,5 +96,16 @@ class District extends Model implements HasTrash
             ->first();
 
         return $duplicate === null ? null : ['fields' => ['name'], 'record' => $duplicate];
+    }
+
+    /**
+     * «Броварський (Київська)».
+     */
+    public function label(?string $locale = null): string
+    {
+        /** @var Region|null $region */
+        $region = $this->parentWithTrashed('region');
+
+        return $region === null ? $this->name->get($locale) : sprintf('%s (%s)', $this->name->get($locale), $region->name->get($locale));
     }
 }

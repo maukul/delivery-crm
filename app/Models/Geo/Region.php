@@ -104,4 +104,12 @@ class Region extends Model implements HasTrash
 
         return $duplicate === null ? null : ['fields' => ['name'], 'record' => $duplicate];
     }
+
+    /**
+     * The name of the region.
+     */
+    public function label(?string $locale = null): string
+    {
+        return $this->name->get($locale);
+    }
 }
