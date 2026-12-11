@@ -148,8 +148,10 @@ class Service extends Model implements HasTrash, Selectable
 
     protected function extraRestoreGuards(): void
     {
-        if (! $this->currency->is_active) {
-            throw TrashActionDenied::parentInactive($this->currency);
+        $currency = $this->currency()->firstOrFail();
+
+        if (! $currency->is_active) {
+            throw TrashActionDenied::parentInactive($currency);
         }
     }
 }
