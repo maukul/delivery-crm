@@ -5,4 +5,12 @@
  * task adds its own tables.
  */
 return [
+    'countries' => 'countries',
+    'regions' => 'regions',
+    'districts' => 'districts',
+    'settlements' => 'settlements',
+    'settlement_aliases' => 'alternative names',
+    'settlement_postal_codes' => 'postal codes',
+    'streets' => 'streets',
+    'street_types' => 'street types',
 ];
