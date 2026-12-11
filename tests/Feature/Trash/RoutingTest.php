@@ -1,6 +1,8 @@
 <?php
 
+use App\Support\Admin\PermissionChecker;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\Admin\FakePermissions;
 
 it('changes nothing on a GET to a state-changing address', function (TrashEntity $entity, string $path) {
     $record = $entity->createTrashed();
@@ -42,3 +44,19 @@ it('names the trash routes after the resource', function (TrashEntity $entity) {
         ->and(route("admin.{$entity->resource}.trash.force-delete", $id, false))->toBe($entity->url("trash/{$id}"))
         ->and(route("admin.{$entity->resource}.destroy", $id, false))->toBe($entity->url((string) $id));
 })->with('trash entities');
+
+it('forbids a trash action without its permission and changes nothing', function (TrashEntity $entity, string $method, string $path, string $ability, bool $trashed) {
+    $record = $trashed ? $entity->createTrashed() : $entity->create();
+    $granted = array_values(array_diff($entity->model::trashAbilities($entity->resource), [$entity->model::trashAbilities($entity->resource)[$ability]]));
+    $this->app->instance(PermissionChecker::class, new FakePermissions($granted));
+
+    $this->call($method, $entity->url(str_replace('{id}', (string) $record->getKey(), $path)))
+        ->assertForbidden();
+
+    expect($entity->find($record->getKey())?->trashed())->toBe($trashed);
+})->with('trash entities')->with([
+    'trash list' => ['GET', 'trash', 'trash', true],
+    'move to trash' => ['DELETE', '{id}', 'delete', false],
+    'restore' => ['PATCH', 'trash/{id}/restore', 'restore', true],
+    'force delete' => ['DELETE', 'trash/{id}', 'force-delete', true],
+]);

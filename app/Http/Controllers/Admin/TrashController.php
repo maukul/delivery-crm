@@ -30,10 +30,11 @@ use LogicException;
 
 /**
  * The trash of any entity registered with Route::trash(). The route carries
- * the model class as `trashModel`, the resource name as `trashResource`, the
- * page size as `trashPerPage` and a numeric `id`; they are read by name
- * because Laravel passes scalar route parameters to controller methods by
- * position.
+ * the model class as `trashModel`, the prefix of its permission names as
+ * `trashResource`, the page size as `trashPerPage` and a numeric `id`; they
+ * are read by name because Laravel passes scalar route parameters to
+ * controller methods by position. The admin.can middleware of each route
+ * has already checked the permission.
  */
 class TrashController extends Controller
 {
