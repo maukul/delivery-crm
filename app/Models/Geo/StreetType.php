@@ -45,6 +45,11 @@ class StreetType extends Model implements HasTrash
     protected array $geoTextAttributes = ['name', 'short_name'];
 
     /**
+     * @var list<string>
+     */
+    protected array $trashUniqueChecks = ['duplicateNameOnRestore', 'duplicateShortNameOnRestore'];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -61,5 +66,40 @@ class StreetType extends Model implements HasTrash
     public function streets(): HasMany
     {
         return $this->hasMany(Street::class);
+    }
+
+    /**
+     * An active street type with the same name, which blocks restoring.
+     *
+     * @return array{fields: list<string>, record: self}|null
+     */
+    public function duplicateNameOnRestore(): ?array
+    {
+        return $this->activeWithSame('name');
+    }
+
+    /**
+     * An active street type with the same short name, which blocks
+     * restoring.
+     *
+     * @return array{fields: list<string>, record: self}|null
+     */
+    public function duplicateShortNameOnRestore(): ?array
+    {
+        return $this->activeWithSame('short_name');
+    }
+
+    /**
+     * @param  'name'|'short_name'  $field
+     * @return array{fields: list<string>, record: self}|null
+     */
+    private function activeWithSame(string $field): ?array
+    {
+        $duplicate = static::query()
+            ->whereKeyNot($this->getKey())
+            ->whereRaw("lower({$field}->>'uk') = lower(?)", [$this->{$field}->get('uk')])
+            ->first();
+
+        return $duplicate === null ? null : ['fields' => [$field], 'record' => $duplicate];
     }
 }

@@ -7,6 +7,8 @@ use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
 use App\Models\Contracts\HasTrash;
 use App\Models\Geo\Concerns\NormalizesGeoText;
+use App\Support\Geo\CountryLock;
+use App\Support\Geo\SettlementDuplicates;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
 use App\Support\Translations\Translations;
@@ -59,6 +61,11 @@ class Settlement extends Model implements HasTrash
      * @var list<string>
      */
     protected array $geoTextAttributes = ['name'];
+
+    /**
+     * @var list<string>
+     */
+    protected array $trashUniqueChecks = ['duplicateOnRestore'];
 
     /**
      * @return array<string, string>
@@ -118,5 +125,20 @@ class Settlement extends Model implements HasTrash
     public function streets(): HasMany
     {
         return $this->hasMany(Street::class);
+    }
+
+    /**
+     * An active settlement this one would duplicate (FR-003-33), which
+     * blocks restoring it. The country stays locked until the restore
+     * commits.
+     *
+     * @return array{fields: list<string>, record: Settlement}|null
+     */
+    public function duplicateOnRestore(): ?array
+    {
+        CountryLock::forCountries($this->country_id);
+        $duplicate = SettlementDuplicates::find($this->country_id, $this->region_id, $this->district_id, $this->name->get('uk'), $this->id);
+
+        return $duplicate === null ? null : ['fields' => ['name'], 'record' => $duplicate];
     }
 }

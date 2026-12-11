@@ -50,6 +50,11 @@ class District extends Model implements HasTrash
     protected array $geoTextAttributes = ['name'];
 
     /**
+     * @var list<string>
+     */
+    protected array $trashUniqueChecks = ['duplicateOnRestore'];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -73,5 +78,22 @@ class District extends Model implements HasTrash
     public function settlements(): HasMany
     {
         return $this->hasMany(Settlement::class);
+    }
+
+    /**
+     * An active record with the same name in the same parent, which blocks
+     * restoring this one.
+     *
+     * @return array{fields: list<string>, record: self}|null
+     */
+    public function duplicateOnRestore(): ?array
+    {
+        $duplicate = static::query()
+            ->whereKeyNot($this->getKey())
+            ->where('region_id', $this->region_id)
+            ->whereRaw("lower(name->>'uk') = lower(?)", [$this->name->get('uk')])
+            ->first();
+
+        return $duplicate === null ? null : ['fields' => ['name'], 'record' => $duplicate];
     }
 }

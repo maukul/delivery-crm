@@ -12,11 +12,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Tests\Fixtures\Factories\ShipmentFactory;
 
 /**
- * A test-only record that refers to a country and optionally a region but
- * is not soft deleted itself.
+ * A test-only record that refers to a country and optionally a region or a
+ * settlement but is not soft deleted itself.
  */
 #[Table('fixture_shipments')]
-#[Fillable(['fixture_country_id', 'fixture_region_id'])]
+#[Fillable(['fixture_country_id', 'fixture_region_id', 'settlement_id'])]
 #[UseFactory(ShipmentFactory::class)]
 class Shipment extends Model
 {
