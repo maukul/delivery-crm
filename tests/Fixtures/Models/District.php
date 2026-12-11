@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Tests\Fixtures\Factories\DistrictFactory;
 
 /**
@@ -32,6 +33,11 @@ class District extends Model implements HasTrash
     protected array $trashParents = ['region'];
 
     /**
+     * @var list<string>
+     */
+    protected array $trashParts = ['notes'];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -47,5 +53,13 @@ class District extends Model implements HasTrash
     public function region(): BelongsTo
     {
         return $this->belongsTo(Region::class, 'fixture_region_id');
+    }
+
+    /**
+     * @return HasMany<DistrictNote, $this>
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(DistrictNote::class, 'fixture_district_id');
     }
 }

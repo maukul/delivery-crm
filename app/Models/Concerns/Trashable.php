@@ -23,7 +23,11 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
  * - `protected array $trashParents` — BelongsTo relations whose trashed
  *   record blocks restoring the model;
  * - `protected array $uniqueWhileActive` — columns, or lists of columns
- *   for composite keys, that must stay unique among active records.
+ *   for composite keys, that must stay unique among active records;
+ * - `protected array $trashParts` — HasMany relations to records that are
+ *   part of the model, such as its alternative names: they go to the trash
+ *   and back with it, do not count as references and are deleted with it
+ *   for good.
  *
  * The guards run in model events, so direct calls cannot bypass them. A
  * model using the trait implements HasTrash.
@@ -40,7 +44,14 @@ trait Trashable
     {
         static::deleting(function (Model $model): void {
             /** @var static $model */
-            $model->isForceDeleting() ? $model->guardForceDelete() : $model->guardMoveToTrash();
+            if (! $model->isForceDeleting()) {
+                $model->guardMoveToTrash();
+
+                return;
+            }
+
+            $model->guardForceDelete();
+            $model->deleteTrashParts();
         });
 
         static::restoring(function (Model $model): void {
@@ -149,7 +160,7 @@ trait Trashable
      */
     protected function guardForceDelete(): void
     {
-        $counts = app(ReferenceInspector::class)->references($this);
+        $counts = array_diff_key(app(ReferenceInspector::class)->references($this), array_flip($this->trashPartTables()));
 
         foreach ($this->extraReferences() as $type => $count) {
             if ($count > 0) {
@@ -160,6 +171,34 @@ trait Trashable
         if ($counts !== []) {
             throw TrashActionDenied::hasReferences($counts);
         }
+    }
+
+    /**
+     * Delete the parts of the model before the model itself, inside the
+     * transaction of the force delete.
+     */
+    protected function deleteTrashParts(): void
+    {
+        foreach ($this->trashConfiguration('trashParts') as $name) {
+            /** @var HasMany<Model, $this> $relation */
+            $relation = $this->{$name}();
+            $relation->delete();
+        }
+    }
+
+    /**
+     * Tables of the parts of the model.
+     *
+     * @return list<string>
+     */
+    private function trashPartTables(): array
+    {
+        return array_map(function (string $name): string {
+            /** @var HasMany<Model, $this> $relation */
+            $relation = $this->{$name}();
+
+            return $relation->getRelated()->getTable();
+        }, $this->trashConfiguration('trashParts'));
     }
 
     /**
