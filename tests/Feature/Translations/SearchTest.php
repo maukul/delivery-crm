@@ -129,3 +129,12 @@ it('filters by a shorter term when the caller lowers the threshold', function (s
     'one letter with threshold 2' => ['к', 2, 4],
     'two letters with the default threshold' => ['ки', TranslationSearch::MIN_TERM_LENGTH, 4],
 ]);
+
+it('builds the like pattern of a search term', function (string $term, ?string $pattern) {
+    expect(TranslationSearch::likePattern($term))->toBe($pattern);
+})->with([
+    'too short' => ['ки', null],
+    'short after trimming' => ["  ки\t", null],
+    'lower case, any position' => ['  Київ ', '%київ%'],
+    'wildcards escaped' => ['50%_\\', '%50\\%\\_\\\\%'],
+]);
