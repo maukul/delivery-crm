@@ -129,5 +129,5 @@ it('keeps its state through the trash', function (bool $active) {
 it('names the table in trash messages', function () {
     app()->setLocale('uk');
 
-    expect(__('models.currencies'))->toBe('Валюти');
+    expect(__('models.currencies'))->toBe('валюти');
 });

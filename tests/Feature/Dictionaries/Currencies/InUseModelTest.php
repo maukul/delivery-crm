@@ -13,7 +13,7 @@ it('stays out of the trash while active services use it', function () {
     $denial = trashDenial(fn () => $currency->delete());
 
     expect($denial->reason)->toBe(TrashActionDenied::HAS_ACTIVE_CHILDREN)
-        ->and($denial->translatedMessage())->toContain('Послуги — 1')
+        ->and($denial->translatedMessage())->toContain('послуги — 1')
         ->and($currency->fresh()->trashed())->toBeFalse();
 });
 

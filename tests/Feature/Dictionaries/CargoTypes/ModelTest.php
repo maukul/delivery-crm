@@ -32,5 +32,5 @@ it('offers active types by name in the interface language', function () {
 it('names the table in trash messages', function () {
     app()->setLocale('uk');
 
-    expect(__('models.cargo_types'))->toBe('Типи вантажу');
+    expect(__('models.cargo_types'))->toBe('типи вантажу');
 });

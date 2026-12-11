@@ -13,8 +13,8 @@ return [
     'settlement_postal_codes' => 'postal codes',
     'streets' => 'streets',
     'street_types' => 'street types',
-    'currencies' => 'Currencies',
-    'services' => 'Services',
-    'delivery_types' => 'Delivery types',
-    'cargo_types' => 'Cargo types',
+    'currencies' => 'currencies',
+    'services' => 'services',
+    'delivery_types' => 'delivery types',
+    'cargo_types' => 'cargo types',
 ];

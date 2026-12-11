@@ -13,8 +13,8 @@ return [
     'settlement_postal_codes' => 'поштові індекси',
     'streets' => 'вулиці',
     'street_types' => 'типи вулиць',
-    'currencies' => 'Валюти',
-    'services' => 'Послуги',
-    'delivery_types' => 'Типи доставки',
-    'cargo_types' => 'Типи вантажу',
+    'currencies' => 'валюти',
+    'services' => 'послуги',
+    'delivery_types' => 'типи доставки',
+    'cargo_types' => 'типи вантажу',
 ];

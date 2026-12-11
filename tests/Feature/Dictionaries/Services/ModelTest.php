@@ -149,7 +149,7 @@ it('names the scopes and the table in the interface language', function (string 
         ->and(ServiceScope::International->label())->toBe($international)
         ->and(__('models.services'))->toBe($table);
 })->with([
-    'uk' => ['uk', 'Внутрішня', 'Міжнародна', 'Послуги'],
-    'ru' => ['ru', 'Внутренняя', 'Международная', 'Услуги'],
-    'en' => ['en', 'Domestic', 'International', 'Services'],
+    'uk' => ['uk', 'Внутрішня', 'Міжнародна', 'послуги'],
+    'ru' => ['ru', 'Внутренняя', 'Международная', 'услуги'],
+    'en' => ['en', 'Domestic', 'International', 'services'],
 ]);

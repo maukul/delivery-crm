@@ -56,5 +56,5 @@ it('offers active types in code order', function () {
 it('names the table in trash messages', function () {
     app()->setLocale('uk');
 
-    expect(__('models.delivery_types'))->toBe('Типи доставки');
+    expect(__('models.delivery_types'))->toBe('типи доставки');
 });
