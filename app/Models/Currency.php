@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\CurrencyInUse;
 use App\Exceptions\TrashActionDenied;
 use App\Models\Concerns\LogsChanges;
 use App\Models\Concerns\Trashable;
@@ -18,8 +19,10 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use LogicException;
 
 /**
@@ -34,6 +37,7 @@ use LogicException;
  * @property string $rate
  * @property bool $is_active
  * @property CarbonImmutable $rate_changed_at
+ * @property-read Collection<int, Service> $services
  */
 #[Table('currencies')]
 #[Fillable(['code', 'name', 'rate', 'is_active'])]
@@ -52,6 +56,11 @@ class Currency extends Model implements HasTrash, Selectable
      * @var list<string>
      */
     protected array $uniqueWhileActive = ['code'];
+
+    /**
+     * @var list<string>
+     */
+    protected array $trashChildren = ['services'];
 
     /**
      * @var array<string, mixed>
@@ -86,6 +95,16 @@ class Currency extends Model implements HasTrash, Selectable
         });
     }
 
+    /**
+     * Services whose prices are in this currency.
+     *
+     * @return HasMany<Service, $this>
+     */
+    public function services(): HasMany
+    {
+        return $this->hasMany(Service::class);
+    }
+
     public function isBase(): bool
     {
         return $this->code === self::BASE;
@@ -116,7 +135,8 @@ class Currency extends Model implements HasTrash, Selectable
     }
 
     /**
-     * The code never changes; the base currency keeps its rate and state.
+     * The code never changes; the base currency keeps its rate and state;
+     * a currency of active services stays active.
      */
     protected function guardUpdate(): void
     {
@@ -126,6 +146,14 @@ class Currency extends Model implements HasTrash, Selectable
 
         if ($this->getOriginal('code') === self::BASE && ($this->isDirty('rate') || ! $this->is_active)) {
             throw new LogicException('The base currency keeps the rate of one and stays active.');
+        }
+
+        if ($this->isDirty('is_active') && ! $this->is_active) {
+            $services = $this->services()->count();
+
+            if ($services > 0) {
+                throw new CurrencyInUse($services);
+            }
         }
     }
 
