@@ -14,4 +14,5 @@ return [
     'streets' => 'streets',
     'street_types' => 'street types',
     'currencies' => 'Currencies',
+    'services' => 'Services',
 ];

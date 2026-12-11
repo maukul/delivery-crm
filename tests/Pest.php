@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\TrashActionDenied;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -68,4 +69,18 @@ function inertiaVisitHeaders(): array
         'X-Requested-With' => 'XMLHttpRequest',
         'X-Inertia-Version' => (string) app(HandleInertiaRequests::class)->version(Request::create('/admin')),
     ];
+}
+
+/**
+ * Run the action and return the denial it raised.
+ */
+function trashDenial(Closure $action): TrashActionDenied
+{
+    try {
+        $action();
+    } catch (TrashActionDenied $denial) {
+        return $denial;
+    }
+
+    throw new RuntimeException('The action was not denied.');
 }

@@ -14,4 +14,5 @@ return [
     'streets' => 'улицы',
     'street_types' => 'типы улиц',
     'currencies' => 'Валюты',
+    'services' => 'Услуги',
 ];
