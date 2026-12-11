@@ -25,10 +25,11 @@ use Tests\Fixtures\Factories\CountryFactory;
  * @property int $id
  * @property string $code
  * @property Translations $name
+ * @property ?Translations $nickname
  * @property ?string $area
  */
 #[Table('fixture_countries')]
-#[Fillable(['code', 'name', 'area', 'secret_note'])]
+#[Fillable(['code', 'name', 'nickname', 'area', 'secret_note'])]
 #[UseFactory(CountryFactory::class)]
 class Country extends Model implements HasTrash
 {
@@ -57,6 +58,7 @@ class Country extends Model implements HasTrash
     {
         return [
             'name' => AsTranslations::class,
+            'nickname' => AsTranslations::class,
             'area' => 'decimal:3',
         ];
     }

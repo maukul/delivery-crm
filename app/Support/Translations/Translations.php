@@ -70,19 +70,22 @@ final readonly class Translations implements Arrayable, Jsonable, JsonSerializab
     }
 
     /**
-     * Form Request rules for a translations field.
+     * Form Request rules for a translations field. A nullable field may be
+     * left empty, but once any translation is filled the required locales
+     * must be filled too.
      *
      * @param  list<string>  $required
      * @return array<string, list<mixed>>
      */
-    public static function rules(string $attribute, array $required = [self::FALLBACK_LOCALE], int $max = 255): array
+    public static function rules(string $attribute, array $required = [self::FALLBACK_LOCALE], int $max = 255, bool $nullable = false): array
     {
         $required = [self::FALLBACK_LOCALE, ...$required];
-        $rules = [$attribute => ['required', 'array', new KnownLocales]];
+        $rules = [$attribute => [$nullable ? 'nullable' : 'required', 'array', new KnownLocales]];
+        $requiredRule = $nullable ? "required_with:{$attribute}" : 'required';
 
         foreach (self::locales() as $locale) {
             $rules["{$attribute}.{$locale}"] = [
-                in_array($locale, $required, true) ? 'required' : 'nullable',
+                in_array($locale, $required, true) ? $requiredRule : 'nullable',
                 'string',
                 "max:{$max}",
             ];

@@ -10,7 +10,8 @@ use Tests\Fixtures\Models\Country;
 
 /**
  * Saves a fixture country with a translated name where only uk is required,
- * and, when sent, a code unique among active countries and an area.
+ * and, when sent, a code unique among active countries, an area and an
+ * optional translated nickname whose apostrophes become typographic.
  */
 class CountryRequest extends FormRequest
 {
@@ -19,7 +20,12 @@ class CountryRequest extends FormRequest
     /**
      * @var list<string>
      */
-    protected array $translationFields = ['name'];
+    protected array $translationFields = ['name', 'nickname'];
+
+    /**
+     * @var list<string>
+     */
+    protected array $nullableTranslationFields = ['nickname'];
 
     /**
      * @return array<string, mixed>
@@ -30,6 +36,7 @@ class CountryRequest extends FormRequest
 
         return [
             ...Translations::rules('name'),
+            ...Translations::rules('nickname', nullable: true),
             'code' => [
                 'sometimes',
                 'required',
@@ -41,5 +48,10 @@ class CountryRequest extends FormRequest
             ],
             'area' => ['sometimes', 'nullable', 'numeric', 'between:0,99999999'],
         ];
+    }
+
+    protected function normalizeText(string $text): string
+    {
+        return str_replace("'", '’', $text);
     }
 }
