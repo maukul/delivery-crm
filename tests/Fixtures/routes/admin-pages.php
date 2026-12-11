@@ -15,6 +15,8 @@ use Tests\Fixtures\Http\FieldsDemoController;
 Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(function () {
     Route::get('probe', fn () => Inertia::render('Probe', ['title' => 'Probe page']))->name('probe');
     Route::get('403', fn () => abort(403))->name('403');
+    Route::get('guarded', fn () => response()->noContent(200))->middleware('admin.can:test.guarded')->name('guarded');
+    Route::post('guarded', fn () => response()->noContent())->middleware('admin.can:test.guarded')->name('guarded.store');
     Route::get('410', fn () => abort(410))->name('410');
     Route::get('500', fn () => throw new RuntimeException('secret-detail'))->name('500');
     Route::get('503', fn () => abort(503))->name('503');
