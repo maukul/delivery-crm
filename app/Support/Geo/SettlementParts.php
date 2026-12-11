@@ -22,7 +22,7 @@ final class SettlementParts
      */
     public static function aliases(array $input, Translations $name): array
     {
-        $taken = array_map(fn (string $text): string => mb_strtolower($text), array_values($name->toArray()));
+        $taken = array_map(fn (string $text): string => mb_strtolower(GeoText::normalize($text)), array_values($name->toArray()));
         $aliases = [];
 
         foreach ($input as $alias) {

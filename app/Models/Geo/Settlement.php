@@ -12,6 +12,7 @@ use App\Support\Geo\SettlementDuplicates;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
 use App\Support\Translations\Translations;
+use Spatie\Activitylog\Models\Activity;
 use Database\Factories\Geo\SettlementFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -66,6 +67,14 @@ class Settlement extends Model implements HasTrash
      * @var list<string>
      */
     protected array $trashUniqueChecks = ['duplicateOnRestore'];
+
+    /**
+     * Changes of alternative names and postal codes that the next log entry
+     * of this save carries along with the fields, as `old` and `attributes`.
+     *
+     * @var array{old?: array<string, mixed>, attributes?: array<string, mixed>}
+     */
+    public array $pendingPartChanges = [];
 
     /**
      * @return array<string, string>
@@ -140,5 +149,28 @@ class Settlement extends Model implements HasTrash
         $duplicate = SettlementDuplicates::find($this->country_id, $this->region_id, $this->district_id, $this->name->get('uk'), $this->id);
 
         return $duplicate === null ? null : ['fields' => ['name'], 'record' => $duplicate];
+    }
+
+    /**
+     * Add the pending changes of the parts to the entry the change log is
+     * about to write for this save.
+     */
+    public function beforeActivityLogged(Activity $activity, string $eventName): void
+    {
+        if ($this->pendingPartChanges === [] || ! in_array($eventName, ['created', 'updated'], true)) {
+            return;
+        }
+
+        $changes = collect($activity->attribute_changes ?? []);
+
+        foreach ($this->pendingPartChanges as $side => $values) {
+            if ($eventName === 'created' && $side === 'old') {
+                continue;
+            }
+
+            $changes->put($side, [...(array) $changes->get($side, []), ...$values]);
+        }
+
+        $activity->attribute_changes = $changes;
     }
 }
