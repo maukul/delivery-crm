@@ -19,6 +19,10 @@ final class TrashActionDenied extends RuntimeException
 
     public const HAS_REFERENCES = 'has_references';
 
+    public const PROTECTED_RECORD = 'protected_record';
+
+    public const PARENT_INACTIVE = 'parent_inactive';
+
     /**
      * @param  array<string, mixed>  $details
      */
@@ -62,6 +66,22 @@ final class TrashActionDenied extends RuntimeException
     }
 
     /**
+     * A record the system needs, such as the base currency, cannot go to the trash.
+     */
+    public static function protectedRecord(Model $record): self
+    {
+        return new self(self::PROTECTED_RECORD, self::recordDetails($record));
+    }
+
+    /**
+     * A record cannot be restored while a record it depends on is inactive.
+     */
+    public static function parentInactive(Model $parent): self
+    {
+        return new self(self::PARENT_INACTIVE, self::recordDetails($parent));
+    }
+
+    /**
      * The reason in the interface language, with the details filled in.
      */
     public function translatedMessage(): string
@@ -80,8 +100,27 @@ final class TrashActionDenied extends RuntimeException
             self::HAS_REFERENCES => __('trash.denied.has_references', [
                 'references' => self::countsList($this->details['counts']),
             ]),
+            self::PROTECTED_RECORD => __('trash.denied.protected_record', ['title' => $this->details['title']]),
+            self::PARENT_INACTIVE => __('trash.denied.parent_inactive', ['parent' => $this->details['title']]),
             default => $this->getMessage(),
         };
+    }
+
+    /**
+     * The type, id and name of a record: its option label when it has one,
+     * otherwise its trash title.
+     *
+     * @return array{type: string, id: mixed, title: string}
+     */
+    private static function recordDetails(Model $record): array
+    {
+        $title = match (true) {
+            method_exists($record, 'optionLabel') => $record->optionLabel(),
+            method_exists($record, 'trashTitle') => $record->trashTitle(),
+            default => (string) $record->getKey(),
+        };
+
+        return ['type' => $record->getTable(), 'id' => $record->getKey(), 'title' => $title];
     }
 
     /**
