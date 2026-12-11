@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.2](https://github.com/maukul/delivery-crm/compare/v1.9.1...v1.9.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ui:** show the shell screen breadcrumbs once ([4202821](https://github.com/maukul/delivery-crm/commit/4202821221dc1676a0c314852e1338939e0d1048))
+
 ## [1.9.1](https://github.com/maukul/delivery-crm/compare/v1.9.0...v1.9.1) (2026-12-10)
 
 
