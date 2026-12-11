@@ -15,4 +15,5 @@ return [
     'street_types' => 'типи вулиць',
     'currencies' => 'Валюти',
     'services' => 'Послуги',
+    'delivery_types' => 'Типи доставки',
 ];
