@@ -13,4 +13,5 @@ return [
     'settlement_postal_codes' => 'postal codes',
     'streets' => 'streets',
     'street_types' => 'street types',
+    'currencies' => 'Currencies',
 ];
