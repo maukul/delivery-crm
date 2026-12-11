@@ -93,7 +93,7 @@ final class SaveSettlement
 
         if ($duplicate !== null) {
             throw ValidationException::withMessages([
-                'name.uk' => __('geo.settlement.duplicate', ['name' => $duplicate->name->get()]),
+                'name.uk' => __('geo.settlement.duplicate', ['name' => $duplicate->label()]),
             ]);
         }
     }
