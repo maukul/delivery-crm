@@ -13,13 +13,14 @@ class CurrencyFactory extends Factory
     protected $model = Currency::class;
 
     /**
+     * Codes start with X, so they never clash with real codes that tests
+     * and seed data name, such as USD or EUR.
+     *
      * @return array<string, mixed>
      */
     public function definition(): array
     {
-        do {
-            $code = fake()->unique()->currencyCode();
-        } while ($code === Currency::BASE);
+        $code = fake()->unique()->regexify('X[A-Z]{2}');
 
         return [
             'code' => $code,

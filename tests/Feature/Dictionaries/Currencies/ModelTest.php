@@ -22,6 +22,7 @@ it('rejects a malformed code or rate in the database', function (array $values) 
     expect(fn () => DB::table('currencies')->insert($row))->toThrow(QueryException::class);
 })->with([
     'two letters' => [['code' => 'US']],
+    'four letters' => [['code' => 'USDT']],
     'lower case' => [['code' => 'usd']],
     'a digit' => [['code' => 'U5D']],
     'zero rate' => [['rate' => 0]],
