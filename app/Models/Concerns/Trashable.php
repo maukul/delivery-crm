@@ -35,6 +35,10 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
  * - `protected string $trashTitleUsing` — name of a model method that gives
  *   the title shown in the trash instead of the `name` attribute.
  *
+ * Rules of its own go into `extraMoveToTrashGuards()` and
+ * `extraRestoreGuards()`; a model overrides these hooks, not the guards,
+ * because a method of the model hides the trait method it would call.
+ *
  * The guards run in model events, so direct calls cannot bypass them. A
  * model using the trait implements HasTrash.
  *
@@ -117,6 +121,22 @@ trait Trashable
     }
 
     /**
+     * Rules of the model itself that block moving it to the trash; they run
+     * after the shared checks.
+     *
+     * @throws TrashActionDenied
+     */
+    protected function extraMoveToTrashGuards(): void {}
+
+    /**
+     * Rules of the model itself that block restoring it; they run after the
+     * shared checks.
+     *
+     * @throws TrashActionDenied
+     */
+    protected function extraRestoreGuards(): void {}
+
+    /**
      * @throws TrashActionDenied
      */
     protected function guardMoveToTrash(): void
@@ -136,6 +156,8 @@ trait Trashable
         if ($counts !== []) {
             throw TrashActionDenied::hasActiveChildren($counts);
         }
+
+        $this->extraMoveToTrashGuards();
     }
 
     /**
@@ -172,6 +194,8 @@ trait Trashable
                 throw TrashActionDenied::uniqueConflict($duplicate['fields'], $duplicate['record']);
             }
         }
+
+        $this->extraRestoreGuards();
     }
 
     /**

@@ -31,7 +31,8 @@
         "g": "g",
         "cm": "cm",
         "m": "m",
-        "m3": "m³"
+        "m3": "m³",
+        "kg/m3": "kg/m³"
     },
     "tabs": {
         "hasErrors": "has errors"

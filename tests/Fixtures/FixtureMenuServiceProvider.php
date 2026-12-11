@@ -19,12 +19,13 @@ class FixtureMenuServiceProvider extends ServiceProvider
 
     /**
      * Icons left over after the product and fixture entries, one per long menu item.
+     * The product menu keeps its own icons, so none of them may appear here.
      *
      * @var list<string>
      */
     private const array LONG_MENU_ICONS = [
-        'package', 'truck', 'box', 'boxes', 'warehouse', 'users', 'user', 'building',
-        'building-2', 'briefcase', 'calculator', 'receipt', 'wallet', 'credit-card', 'banknote', 'coins',
+        'info', 'list-filter', 'box', 'circle-dashed', 'warehouse', 'users', 'user', 'building',
+        'building-2', 'briefcase', 'calculator', 'receipt', 'wallet', 'credit-card', 'banknote', 'ellipsis',
         'percent', 'file-text', 'files', 'folder', 'clipboard-list', 'calendar', 'clock', 'mail',
         'phone', 'map-pin', 'route', 'plane', 'ship', 'train-front', 'bike', 'car',
         'scale', 'ruler', 'tag', 'tags', 'barcode', 'qr-code', 'printer', 'settings',

@@ -17,7 +17,7 @@ const MINUS = '\u2212';
 /**
  * Units of weight, size and volume, named in the interface texts under `ui.units`.
  */
-export type Unit = 'kg' | 'g' | 'cm' | 'm' | 'm3';
+export type Unit = 'kg' | 'g' | 'cm' | 'm' | 'm3' | 'kg/m3';
 
 export type NumberOptions = {
     maxFractionDigits?: number;

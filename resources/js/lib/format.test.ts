@@ -117,6 +117,9 @@ describe('formatMeasure', () => {
         ['en', 0.125, 'm3', '0.125_m³'],
         ['uk', 1500, 'kg', '1_500_кг'],
         ['uk', 0, 'kg', '0_кг'],
+        ['uk', 250, 'kg/m3', '250_кг/м³'],
+        ['ru', 166.67, 'kg/m3', '166,67_кг/м³'],
+        ['en', '250.00', 'kg/m3', '250_kg/m³'],
     ] as const)('shows %s %j %s as %s', (locale, value, unit, expected) => {
         expect(formatMeasure(value, unit, locale)).toBe(shown(expected));
     });

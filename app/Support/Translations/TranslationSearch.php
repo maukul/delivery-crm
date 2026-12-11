@@ -32,7 +32,7 @@ final class TranslationSearch
      */
     public static function whereContains(Builder $query, string $column, string $term, ?string $locale = null, int $minLength = self::MIN_TERM_LENGTH): Builder
     {
-        $pattern = self::pattern($term, $minLength);
+        $pattern = self::likePattern($term, $minLength);
 
         if ($pattern === null) {
             return $query;
@@ -74,7 +74,7 @@ final class TranslationSearch
      */
     public static function otherLocaleCounts(Builder $base, string $column, string $term, ?string $locale = null): array
     {
-        if (self::pattern($term) === null) {
+        if (self::likePattern($term) === null) {
             return [];
         }
 
@@ -92,7 +92,7 @@ final class TranslationSearch
      */
     public static function otherLocaleCountsQuery(Builder $base, string $column, string $term, ?string $locale = null): QueryBuilder
     {
-        $pattern = self::pattern($term) ?? '';
+        $pattern = self::likePattern($term) ?? '';
         $current = self::locale($locale);
         $column = $base->qualifyColumn($column);
         $locales = self::locales();
@@ -120,9 +120,10 @@ final class TranslationSearch
     }
 
     /**
-     * The LIKE pattern for a term, or null when the term is too short.
+     * The LIKE pattern for a term in lower case, matching at any position,
+     * or null when the term is too short.
      */
-    private static function pattern(string $term, int $minLength = self::MIN_TERM_LENGTH): ?string
+    public static function likePattern(string $term, int $minLength = self::MIN_TERM_LENGTH): ?string
     {
         $term = trim($term, Translations::WHITESPACE);
 

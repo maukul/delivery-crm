@@ -4,6 +4,7 @@ namespace Tests\Fixtures\Http;
 
 use App\Http\Controllers\Controller;
 use App\Support\Admin\Abilities;
+use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
@@ -33,17 +34,15 @@ class CountryController extends Controller
 
     public function index(Request $request, PermissionChecker $can): Response|RedirectResponse
     {
-        $search = is_string($request->query('search')) ? $request->query('search') : '';
-        $filter = $this->filter($request);
-        [$sort, $direction] = $this->sort($request);
-
-        $filtered = $this->applyFilter(Country::query(), $filter);
+        $list = ListQuery::fromRequest($request, self::SORTABLE, ['code' => null, 'has_area' => ['1', '0']]);
+        $search = $list->search;
+        $filtered = $this->applyFilter(Country::query(), $list->filter);
         $query = TranslationSearch::whereContains($filtered->clone(), 'name', $search);
 
-        if ($sort === 'name') {
-            TranslationSearch::orderBy($query, 'name', $direction);
-        } elseif ($sort === 'area') {
-            $query->orderByRaw('area '.$direction.' nulls last')->orderBy('id', $direction);
+        if ($list->sort === 'name') {
+            TranslationSearch::orderBy($query, 'name', $list->direction);
+        } elseif ($list->sort === 'area') {
+            $query->orderByRaw('area '.$list->direction.' nulls last')->orderBy('id', $list->direction);
         } else {
             $query->orderBy('id');
         }
@@ -131,26 +130,8 @@ class CountryController extends Controller
     }
 
     /**
-     * The filters in the address; values the list does not know are ignored.
-     *
-     * @return array{code: ?string, has_area: ?string}
-     */
-    private function filter(Request $request): array
-    {
-        $filter = $request->query('filter');
-        $filter = is_array($filter) ? $filter : [];
-        $code = is_string($filter['code'] ?? null) ? trim($filter['code']) : '';
-        $hasArea = $filter['has_area'] ?? null;
-
-        return [
-            'code' => $code === '' ? null : $code,
-            'has_area' => in_array($hasArea, ['1', '0'], true) ? $hasArea : null,
-        ];
-    }
-
-    /**
      * @param  Builder<Country>  $query
-     * @param  array{code: ?string, has_area: ?string}  $filter
+     * @param  array<string, ?string>  $filter
      * @return Builder<Country>
      */
     private function applyFilter(Builder $query, array $filter): Builder
@@ -159,18 +140,5 @@ class CountryController extends Controller
             ->when($filter['code'] !== null, fn (Builder $query) => $query->whereRaw('upper(code) = ?', [mb_strtoupper((string) $filter['code'])]))
             ->when($filter['has_area'] === '1', fn (Builder $query) => $query->whereNotNull('area'))
             ->when($filter['has_area'] === '0', fn (Builder $query) => $query->whereNull('area'));
-    }
-
-    /**
-     * The sorted column and direction; an unknown column means the default order.
-     *
-     * @return array{0: ?string, 1: 'asc'|'desc'}
-     */
-    private function sort(Request $request): array
-    {
-        $sort = $request->query('sort');
-        $direction = $request->query('direction') === 'desc' ? 'desc' : 'asc';
-
-        return [in_array($sort, self::SORTABLE, true) ? $sort : null, $direction];
     }
 }

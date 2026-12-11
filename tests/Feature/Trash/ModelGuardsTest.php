@@ -99,6 +99,65 @@ describe('restoring', function () {
     });
 });
 
+describe('extra guards of a model', function () {
+    /**
+     * A fixture country whose own rules deny both trash actions.
+     */
+    function guardedCountry(int $id): Country
+    {
+        return (new class extends Country
+        {
+            protected $table = 'fixture_countries';
+
+            protected function extraMoveToTrashGuards(): void
+            {
+                throw new TrashActionDenied('custom_move');
+            }
+
+            protected function extraRestoreGuards(): void
+            {
+                throw new TrashActionDenied('custom_restore');
+            }
+        })->newQuery()->withTrashed()->findOrFail($id);
+    }
+
+    it('run after the shared checks when moving to the trash', function () {
+        $country = Country::factory()->create();
+        Region::factory()->for($country)->create();
+
+        expect(trashDenial(fn () => guardedCountry($country->id)->delete())->reason)
+            ->toBe(TrashActionDenied::HAS_ACTIVE_CHILDREN);
+
+        $country->regions()->each(fn (Region $region) => $region->delete());
+
+        expect(trashDenial(fn () => guardedCountry($country->id)->delete())->reason)->toBe('custom_move')
+            ->and($country->fresh()->trashed())->toBeFalse();
+    });
+
+    it('run after the shared checks when restoring', function () {
+        $trashed = Country::factory()->create(['code' => 'UA']);
+        $trashed->delete();
+        $active = Country::factory()->create(['code' => 'UA']);
+
+        expect(trashDenial(fn () => guardedCountry($trashed->id)->restore())->reason)
+            ->toBe(TrashActionDenied::UNIQUE_CONFLICT);
+
+        $active->delete();
+
+        expect(trashDenial(fn () => guardedCountry($trashed->id)->restore())->reason)->toBe('custom_restore')
+            ->and($trashed->fresh()->trashed())->toBeTrue();
+    });
+
+    it('do nothing unless a model defines them', function () {
+        $country = Country::factory()->create();
+
+        $country->delete();
+        $country->restore();
+
+        expect($country->fresh()->trashed())->toBeFalse();
+    });
+});
+
 describe('deleting for good', function () {
     it('is denied while other records refer to the record', function () {
         $country = Country::factory()->create();
