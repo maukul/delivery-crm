@@ -27,7 +27,13 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
  * - `protected array $trashParts` — HasMany relations to records that are
  *   part of the model, such as its alternative names: they go to the trash
  *   and back with it, do not count as references and are deleted with it
- *   for good.
+ *   for good;
+ * - `protected array $trashUniqueChecks` — names of model methods for
+ *   uniqueness a column list cannot express, such as a name compared
+ *   without case: each returns `['fields' => [...], 'record' => $active]`
+ *   for an active duplicate, or null, and a duplicate blocks restoring;
+ * - `protected string $trashTitleUsing` — name of a model method that gives
+ *   the title shown in the trash instead of the `name` attribute.
  *
  * The guards run in model events, so direct calls cannot bypass them. A
  * model using the trait implements HasTrash.
@@ -86,11 +92,15 @@ trait Trashable
     }
 
     /**
-     * The name shown in the trash: the `name` attribute in the interface
-     * locale.
+     * The name shown in the trash: what the `trashTitleUsing` method
+     * returns, otherwise the `name` attribute in the interface locale.
      */
     public function trashTitle(): string
     {
+        if (property_exists($this, 'trashTitleUsing')) {
+            return (string) $this->{$this->trashTitleUsing}();
+        }
+
         $name = $this->getAttribute('name');
 
         return $name instanceof Translations ? $name->get() : (string) $name;
@@ -151,6 +161,15 @@ trait Trashable
 
             if ($existing !== null) {
                 throw TrashActionDenied::uniqueConflict($columns, $existing);
+            }
+        }
+
+        foreach ($this->trashConfiguration('trashUniqueChecks') as $check) {
+            /** @var array{fields: list<string>, record: Model}|null $duplicate */
+            $duplicate = $this->{$check}();
+
+            if ($duplicate !== null) {
+                throw TrashActionDenied::uniqueConflict($duplicate['fields'], $duplicate['record']);
             }
         }
     }

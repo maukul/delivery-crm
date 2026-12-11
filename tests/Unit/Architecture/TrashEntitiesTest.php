@@ -13,7 +13,7 @@ use Tests\Fixtures\Models\Region;
 /**
  * Properties a model may declare to configure the trash.
  */
-const TRASH_SETTINGS = ['trashChildren', 'trashParents', 'uniqueWhileActive', 'trashParts'];
+const TRASH_SETTINGS = ['trashChildren', 'trashParents', 'uniqueWhileActive', 'trashParts', 'trashUniqueChecks', 'trashTitleUsing'];
 
 it('configures the trash of an entity with properties only', function (string $model) {
     $trait = new ReflectionClass(Trashable::class);

@@ -7,6 +7,7 @@ use App\Models\Concerns\UsesTimestampTz;
 use App\Models\Contracts\HasTrash;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
+use App\Support\Translations\Translations;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -18,6 +19,10 @@ use Tests\Fixtures\Factories\DistrictFactory;
 
 /**
  * A test-only child of a region.
+ *
+ * @property int $id
+ * @property int $fixture_region_id
+ * @property Translations $name
  */
 #[Table('fixture_districts')]
 #[Fillable(['fixture_region_id', 'name'])]
@@ -36,6 +41,13 @@ class District extends Model implements HasTrash
      * @var list<string>
      */
     protected array $trashParts = ['notes'];
+
+    /**
+     * @var list<string>
+     */
+    protected array $trashUniqueChecks = ['sameNameInRegion'];
+
+    protected string $trashTitleUsing = 'label';
 
     /**
      * @return array<string, string>
@@ -61,5 +73,32 @@ class District extends Model implements HasTrash
     public function notes(): HasMany
     {
         return $this->hasMany(DistrictNote::class, 'fixture_district_id');
+    }
+
+    /**
+     * The name with the region, as the trash shows it.
+     */
+    public function label(): string
+    {
+        $region = $this->region()->withTrashed()->first();
+
+        return sprintf('%s (%s)', $this->name->get(), $region?->name->get());
+    }
+
+    /**
+     * An active district of the region with the same Ukrainian name in any
+     * case.
+     *
+     * @return array{fields: list<string>, record: District}|null
+     */
+    public function sameNameInRegion(): ?array
+    {
+        $duplicate = static::query()
+            ->whereKeyNot($this->getKey())
+            ->where('fixture_region_id', $this->fixture_region_id)
+            ->whereRaw("lower(name->>'uk') = lower(?)", [$this->name->get('uk')])
+            ->first();
+
+        return $duplicate === null ? null : ['fields' => ['name'], 'record' => $duplicate];
     }
 }
