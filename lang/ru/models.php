@@ -16,4 +16,5 @@ return [
     'currencies' => 'Валюты',
     'services' => 'Услуги',
     'delivery_types' => 'Типы доставки',
+    'cargo_types' => 'Типы груза',
 ];

@@ -16,4 +16,5 @@ return [
     'currencies' => 'Currencies',
     'services' => 'Services',
     'delivery_types' => 'Delivery types',
+    'cargo_types' => 'Cargo types',
 ];

@@ -94,4 +94,4 @@ it('indexes the names of the dictionaries for every locale', function (string $t
     foreach (config('app.locales') as $locale) {
         expect($indexes)->toContain("{$table}_name_{$locale}_sort", "{$table}_name_{$locale}_trgm");
     }
-})->with(['currencies', 'services', 'delivery_types']);
+})->with(['currencies', 'services', 'delivery_types', 'cargo_types']);
