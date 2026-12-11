@@ -8,4 +8,9 @@ return [
     'settlement' => [
         'duplicate' => 'The settlement «:name» already exists here.',
     ],
+    'transfer' => [
+        'confirm' => 'Moving the record also moves: :items. Move them?',
+        'done' => 'Moved along with the record: :items.',
+        'conflict' => 'After the move these settlements would duplicate existing ones: :pairs.',
+    ],
 ];
