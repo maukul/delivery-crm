@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Reads a parent for a label even when the parent is in the trash, so a
  * saved value keeps its full label. A list avoids a query per row by eager
- * loading the relation with withTrashed().
+ * loading the relation with withTrashed(). A parent read here stays
+ * cached as the relation, so `$settlement->region` then returns it even
+ * from the trash.
  *
  * @mixin Model
  */

@@ -122,6 +122,12 @@ it('restores a record only when no active record duplicates it', function (Closu
 
         return [$street, Street::factory()->create(['settlement_id' => $street->settlement_id, 'street_type_id' => $street->street_type_id, 'name' => ['uk' => 'шевченка']])];
     }, ['street_type_id', 'name']],
+    'street without a type with the same name' => [function () {
+        $street = Street::factory()->withoutType()->create(['name' => ['uk' => 'Майдан']]);
+        $street->delete();
+
+        return [$street, Street::factory()->withoutType()->create(['settlement_id' => $street->settlement_id, 'name' => ['uk' => 'майдан']])];
+    }, ['street_type_id', 'name']],
     'street type with the same name' => [function () {
         $type = StreetType::factory()->create(['name' => ['uk' => 'вулиця'], 'short_name' => ['uk' => 'вул.']]);
         $type->delete();

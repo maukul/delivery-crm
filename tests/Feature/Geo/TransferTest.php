@@ -155,3 +155,19 @@ it('rejects a region changed without its children at commit', function () {
         DB::statement('SET CONSTRAINTS ALL DEFERRED');
     }
 });
+
+it('moves a settlement in the trash that has an active namesake at the destination', function () {
+    $example = transferExample();
+    Settlement::factory()->inRegion($example['chernihiv'])->create(['name' => ['uk' => 'Гора']]);
+    Settlement::factory()->inDistrict($example['brovary'])->create(['name' => ['uk' => 'Гора']])->delete();
+
+    transferRecord($example['brovary'], ['region_id' => $example['chernihiv']->id], 41, 'region_id');
+
+    expect($example['brovary']->fresh()->region_id)->toBe($example['chernihiv']->id);
+});
+
+it('sees no move when the parent id comes as a string', function () {
+    $example = transferExample();
+
+    expect(app(TransferChildren::class)->preview($example['brovary'], ['region_id' => (string) $example['kyiv']->id]))->toBe([]);
+});

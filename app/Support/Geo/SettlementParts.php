@@ -46,7 +46,7 @@ final class SettlementParts
      * primary is a newly marked code, otherwise a marked code, otherwise the
      * former primary when it stays, otherwise the first code.
      *
-     * @param  list<array{code: string|null, primary?: bool|null}>  $input
+     * @param  list<array{code: string|null, primary?: bool|string|int|null}>  $input
      * @param  iterable<SettlementPostalCode>  $current
      * @return list<array{code: string, primary: bool, position: int}>
      */
@@ -75,7 +75,7 @@ final class SettlementParts
 
             $codes[$code] = [$saved[$code] ?? PHP_INT_MAX, $index];
 
-            if (($item['primary'] ?? false) === true) {
+            if (filter_var($item['primary'] ?? false, FILTER_VALIDATE_BOOL)) {
                 $marked[] = $code;
             }
         }

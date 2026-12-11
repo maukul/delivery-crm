@@ -77,3 +77,7 @@ it('keeps saved postal codes before new ones and makes the first remaining one p
             ['code' => '07409', 'primary' => false, 'position' => 3],
         ]);
 });
+
+it('takes a primary mark sent by a form as text', function () {
+    expect(primaryPostalCode(SettlementParts::postalCodes([['code' => '07400'], ['code' => '07401', 'primary' => '1']], [])))->toBe('07401');
+});

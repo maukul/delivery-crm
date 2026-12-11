@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
 
 /**
@@ -141,14 +142,18 @@ class Settlement extends Model implements HasTrash
 
     /**
      * An active settlement this one would duplicate (FR-003-33), which
-     * blocks restoring it. The country stays locked until the restore
-     * commits.
+     * blocks restoring it. Inside a transaction, such as RestoreFromTrash,
+     * the country stays locked until the restore commits; a bare restore()
+     * outside one checks without a lock.
      *
      * @return array{fields: list<string>, record: Settlement}|null
      */
     public function duplicateOnRestore(): ?array
     {
-        CountryLock::forCountries($this->country_id);
+        if (DB::transactionLevel() > 0) {
+            CountryLock::forCountries($this->country_id);
+        }
+
         $duplicate = SettlementDuplicates::find($this->country_id, $this->region_id, $this->district_id, $this->name->get('uk'), $this->id);
 
         return $duplicate === null ? null : ['fields' => ['name'], 'record' => $duplicate];

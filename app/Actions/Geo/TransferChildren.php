@@ -65,9 +65,12 @@ final class TransferChildren
         }
 
         $conflicts = [];
+        $region = $this->newRegion($record, $newParent);
 
-        $this->movingSettlements($record)->each(function (Settlement $settlement) use ($record, $newParent, &$conflicts): void {
-            $place = $this->newPlace($record, $newParent, $settlement);
+        // Uniqueness holds among active records only, so settlements in the
+        // trash move without a check.
+        $this->movingSettlements($record)->withoutTrashed()->each(function (Settlement $settlement) use ($record, $newParent, $region, &$conflicts): void {
+            $place = $this->newPlace($record, $newParent, $settlement, $region);
             $duplicate = SettlementDuplicates::find($place['country_id'], $place['region_id'], $settlement->district_id, $settlement->name->get('uk'), $settlement->id);
 
             if ($duplicate !== null) {
@@ -125,10 +128,12 @@ final class TransferChildren
             return;
         }
 
-        $this->movingSettlements($record)->chunkById(self::CHUNK, function (Collection $settlements) use ($record, $newParent): void {
+        $region = $this->newRegion($record, $newParent);
+
+        $this->movingSettlements($record)->chunkById(self::CHUNK, function (Collection $settlements) use ($record, $newParent, $region): void {
             foreach ($settlements as $settlement) {
                 /** @var Settlement $settlement */
-                $place = $this->newPlace($record, $newParent, $settlement);
+                $place = $this->newPlace($record, $newParent, $settlement, $region);
                 $settlement->update(['country_id' => $place['country_id'], 'region_id' => $place['region_id']]);
             }
         });
@@ -161,7 +166,10 @@ final class TransferChildren
         }
 
         foreach ($newParent as $column => $value) {
-            if ($record->getOriginal($column) !== $value) {
+            $original = $record->getOriginal($column);
+
+            // Ids from a request may come as strings.
+            if (($original === null) !== ($value === null) || (string) $original !== (string) $value) {
                 return true;
             }
         }
@@ -178,18 +186,26 @@ final class TransferChildren
     }
 
     /**
+     * The new region of a moved district, read once per move.
+     *
+     * @param  array<string, int|null>  $newParent
+     */
+    private function newRegion(Model $record, array $newParent): ?Region
+    {
+        return $record instanceof District ? Region::query()->withTrashed()->findOrFail($newParent['region_id']) : null;
+    }
+
+    /**
      * Where a child settlement ends up.
      *
      * @param  array<string, int|null>  $newParent
      * @return array{country_id: int, region_id: int|null}
      */
-    private function newPlace(Model $record, array $newParent, Settlement $settlement): array
+    private function newPlace(Model $record, array $newParent, Settlement $settlement, ?Region $region): array
     {
-        if ($record instanceof Region) {
+        if ($record instanceof Region || $region === null) {
             return ['country_id' => (int) $newParent['country_id'], 'region_id' => $settlement->region_id];
         }
-
-        $region = Region::query()->withTrashed()->findOrFail($newParent['region_id']);
 
         return ['country_id' => $region->country_id, 'region_id' => $region->id];
     }

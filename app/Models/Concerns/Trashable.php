@@ -193,8 +193,9 @@ trait Trashable
     }
 
     /**
-     * Delete the parts of the model before the model itself, inside the
-     * transaction of the force delete.
+     * Delete the parts of the model before the model itself. ForceDeleteFromTrash
+     * runs this in its transaction; a bare forceDelete() should run in one too,
+     * or a failed delete of the model leaves it without its parts.
      */
     protected function deleteTrashParts(): void
     {
