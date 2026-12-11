@@ -6,9 +6,11 @@ use App\Models\Geo\Country;
 use App\Models\Geo\District;
 use App\Models\Geo\Region;
 use App\Models\Geo\Settlement;
+use App\Models\Geo\Street;
 use App\Models\User;
 use App\Support\Geo\CountryLock;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -56,7 +58,7 @@ function transferRecord(Model $record, array $newParent, ?int $confirmed, string
 it('previews what moves along with a region, a district and a settlement', function () {
     $example = transferExample();
     $settlement = Settlement::factory()->inRegion($example['kyiv'])->create();
-    App\Models\Geo\Street::factory()->count(2)->for($settlement)->create();
+    Street::factory()->count(2)->for($settlement)->create();
     $poland = Country::factory()->create();
     $transfer = app(TransferChildren::class);
 
@@ -148,7 +150,7 @@ it('rejects a region changed without its children at commit', function () {
     });
 
     try {
-        expect($move)->toThrow(Illuminate\Database\QueryException::class, '23503');
+        expect($move)->toThrow(QueryException::class, '23503');
     } finally {
         DB::statement('SET CONSTRAINTS ALL DEFERRED');
     }

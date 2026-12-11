@@ -82,7 +82,7 @@ it('keeps an expression unique among active records with an extra condition', fu
     $attributes = ['fixture_region_id' => $district->fixture_region_id, 'name' => ['uk' => 'БРОВАРСЬКИЙ', 'ru' => 'Б', 'en' => 'B']];
 
     expect(indexDefinitions('fixture_districts')['fixture_districts_fixture_region_id_name_uk_active_unique'])
-        ->toContain("WHERE ((deleted_at IS NULL) AND (fixture_region_id IS NOT NULL))")
+        ->toContain('WHERE ((deleted_at IS NULL) AND (fixture_region_id IS NOT NULL))')
         ->and(fn () => DB::transaction(fn () => District::factory()->create($attributes)))->toThrow(UniqueConstraintViolationException::class);
 
     $district->delete();

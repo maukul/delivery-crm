@@ -13,7 +13,6 @@ use App\Support\Geo\SettlementDuplicates;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
 use App\Support\Translations\Translations;
-use Spatie\Activitylog\Models\Activity;
 use Database\Factories\Geo\SettlementFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -22,6 +21,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Activitylog\Models\Activity;
 
 /**
  * A city, town or village of a country, optionally in a region and a

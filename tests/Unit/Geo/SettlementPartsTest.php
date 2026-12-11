@@ -35,7 +35,7 @@ it('keeps alternative names as in the example', function () {
 it('trims alternative names and unifies apostrophes before comparing them', function () {
     $name = Translations::from(['uk' => 'Прип’ять']);
 
-    expect(SettlementParts::aliases(["  Прип'ять ", 'Припять', "Припʼять-2", "Прип'ять-2"], $name))
+    expect(SettlementParts::aliases(["  Прип'ять ", 'Припять', 'Припʼять-2', "Прип'ять-2"], $name))
         ->toBe(['Припять', 'Прип’ять-2']);
 });
 

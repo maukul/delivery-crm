@@ -4,11 +4,12 @@ use App\Actions\Geo\SaveSettlement;
 use App\Models\Activity;
 use App\Models\Geo\Country;
 use App\Models\Geo\Settlement;
+use Illuminate\Support\Collection;
 
 /**
- * @return Illuminate\Support\Collection<int, Activity>
+ * @return Collection<int, Activity>
  */
-function settlementLog(Settlement $settlement): Illuminate\Support\Collection
+function settlementLog(Settlement $settlement): Collection
 {
     return Activity::query()
         ->where('subject_type', $settlement->getMorphClass())
