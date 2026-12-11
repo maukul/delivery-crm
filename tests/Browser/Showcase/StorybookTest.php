@@ -51,3 +51,15 @@ it('shows a story in the light theme and in Ukrainian by default', function () {
 
     expect(storyDocument($page))->toBe(['theme' => 'light', 'lang' => 'uk']);
 });
+
+it('ends the shell screen breadcrumbs with the active menu item once', function () {
+    $page = visit(storyUrl('screens-shell--expanded', 'locale:en'))
+        ->assertSee('Cities and urban-type settlements');
+
+    // The full trail; a collapsed copy for narrow widths follows it.
+    $trail = $page->script(<<<'JS'
+        [...document.querySelectorAll('nav[aria-label="Breadcrumbs"] ol:first-of-type > li')].map((item) => item.firstElementChild.textContent.trim()).filter((text) => text !== '')
+        JS);
+
+    expect($trail)->toBe(['Home', 'Delivery and customs clearance dictionaries', 'Settlements and delivery addresses', 'Cities and urban-type settlements']);
+});

@@ -35,8 +35,12 @@ export function openNarrowMenu({ canvasElement }: { canvasElement: HTMLElement }
 
 /**
  * Show messages in the toast region of the admin frame, in the language picked in the toolbar,
- * and keep them on screen until the story closes: pointing at a message and away does not
- * start its countdown.
+ * and keep them on screen until the story closes.
+ *
+ * The frame always shows the shared queue, so while the story is open its `resume` does
+ * nothing: neither pointing away from a message nor moving focus out of it starts the
+ * countdown. Only one such story may be open at a time, which holds while screens have no
+ * docs pages.
  */
 export function useFrameToasts(messages: () => ToastMessage[]): void {
     const resume = toasts.resume;
