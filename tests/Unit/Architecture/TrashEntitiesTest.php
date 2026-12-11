@@ -6,6 +6,7 @@ use App\Actions\Trash\RestoreFromTrash;
 use App\Http\Controllers\Admin\TrashController;
 use App\Models\Concerns\Trashable;
 use App\Models\Contracts\HasTrash;
+use App\Models\Geo;
 use Tests\Fixtures\Models\Country;
 use Tests\Fixtures\Models\District;
 use Tests\Fixtures\Models\Region;
@@ -13,7 +14,7 @@ use Tests\Fixtures\Models\Region;
 /**
  * Properties a model may declare to configure the trash.
  */
-const TRASH_SETTINGS = ['trashChildren', 'trashParents', 'uniqueWhileActive'];
+const TRASH_SETTINGS = ['trashChildren', 'trashParents', 'uniqueWhileActive', 'trashParts', 'trashUniqueChecks', 'trashTitleUsing'];
 
 it('configures the trash of an entity with properties only', function (string $model) {
     $trait = new ReflectionClass(Trashable::class);
@@ -33,7 +34,17 @@ it('configures the trash of an entity with properties only', function (string $m
         ->filter(fn (string $name) => str_starts_with($name, 'trash'));
 
     expect($trashProperties->diff(TRASH_SETTINGS)->all())->toBe([]);
-})->with([Country::class, Region::class, District::class]);
+})->with([
+    Country::class,
+    Region::class,
+    District::class,
+    Geo\Country::class,
+    Geo\Region::class,
+    Geo\District::class,
+    Geo\Settlement::class,
+    Geo\StreetType::class,
+    Geo\Street::class,
+]);
 
 arch('the trash controller and actions know no concrete model')
     ->expect([TrashController::class, MoveToTrash::class, RestoreFromTrash::class, ForceDeleteFromTrash::class])

@@ -7,6 +7,7 @@ use App\Models\Concerns\UsesTimestampTz;
 use App\Models\Contracts\HasTrash;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
+use App\Support\Translations\Translations;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -23,6 +24,7 @@ use Tests\Fixtures\Factories\RegionFactory;
  * @property int $id
  * @property int $fixture_country_id
  * @property string $code
+ * @property Translations $name
  */
 #[Table('fixture_regions')]
 #[Fillable(['fixture_country_id', 'code', 'name'])]

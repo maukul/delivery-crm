@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAdminAvailable;
+use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetAdminLocale;
 use App\Support\Admin\AdminErrorPage;
@@ -23,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Error pages read the language before a session exists, so the cookie is not encrypted.
         $middleware->encryptCookies(except: [SetAdminLocale::COOKIE]);
+
+        $middleware->alias(['admin.can' => EnsurePermission::class]);
 
         $middleware->group('admin', [
             EnsureAdminAvailable::class,

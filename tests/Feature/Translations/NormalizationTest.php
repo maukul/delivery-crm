@@ -34,3 +34,14 @@ it('trims translations before saving', function (string $input) {
     'spaces' => '  Київ ',
     'vertical tab and form feed' => "\vКиїв\f",
 ]);
+
+it('lets the request clean each text before trimming', function () {
+    $this->postJson(route('test.translations.countries.store'), [
+        'name' => ['uk' => " Прип'ять "],
+        'nickname' => ['uk' => "Прип'ять", 'en' => "Pryp'iat"],
+    ])->assertCreated();
+
+    expect(Country::sole())
+        ->name->toArray()->toBe(['uk' => 'Прип’ять'])
+        ->nickname->toArray()->toBe(['uk' => 'Прип’ять', 'en' => 'Pryp’iat']);
+});

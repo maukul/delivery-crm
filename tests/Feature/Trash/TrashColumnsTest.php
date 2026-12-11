@@ -1,9 +1,12 @@
 <?php
 
 use App\Support\Database\TrashColumns;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\Fixtures\Models\Country;
+use Tests\Fixtures\Models\District;
 use Tests\Fixtures\Models\Region;
 
 /**
@@ -71,4 +74,49 @@ it('rejects identifiers that are not plain names', function (Closure $call) {
     'table' => fn () => TrashColumns::constrain('fixture_countries; drop table x'),
     'column' => fn () => TrashColumns::uniqueWhileActive('fixture_countries', ['code) or (true']),
     'no columns' => fn () => TrashColumns::uniqueWhileActive('fixture_countries', []),
+]);
+
+it('keeps an expression unique among active records with an extra condition', function () {
+    TrashColumns::uniqueExpressionWhileActive('fixture_districts', ['fixture_region_id', "lower(name->>'uk')"], 'fixture_region_id IS NOT NULL');
+    $district = District::factory()->create(['name' => ['uk' => 'Броварський', 'ru' => 'Броварской', 'en' => 'Brovary']]);
+    $attributes = ['fixture_region_id' => $district->fixture_region_id, 'name' => ['uk' => 'БРОВАРСЬКИЙ', 'ru' => 'Б', 'en' => 'B']];
+
+    expect(indexDefinitions('fixture_districts')['fixture_districts_fixture_region_id_name_uk_active_unique'])
+        ->toContain('WHERE ((deleted_at IS NULL) AND (fixture_region_id IS NOT NULL))')
+        ->and(fn () => DB::transaction(fn () => District::factory()->create($attributes)))->toThrow(UniqueConstraintViolationException::class);
+
+    $district->delete();
+
+    expect(District::factory()->create($attributes)->exists)->toBeTrue();
+});
+
+it('treats empty values as equal when asked to', function (bool $nullsNotDistinct, int $expected) {
+    Schema::create('fixture_pairs', function (Blueprint $table) {
+        $table->id();
+        $table->integer('first');
+        $table->integer('second')->nullable();
+        TrashColumns::add($table);
+    });
+    TrashColumns::uniqueExpressionWhileActive('fixture_pairs', ['first', 'second'], nullsNotDistinct: $nullsNotDistinct);
+
+    DB::table('fixture_pairs')->insert(['first' => 1]);
+
+    try {
+        DB::transaction(fn () => DB::table('fixture_pairs')->insert(['first' => 1]));
+    } catch (UniqueConstraintViolationException) {
+    }
+
+    expect(DB::table('fixture_pairs')->count())->toBe($expected);
+})->with([
+    'nulls not distinct' => [true, 1],
+    'nulls distinct' => [false, 2],
+]);
+
+it('rejects expressions and conditions outside the allowed patterns', function (Closure $call) {
+    expect($call)->toThrow(InvalidArgumentException::class);
+})->with([
+    'no expressions' => fn () => TrashColumns::uniqueExpressionWhileActive('fixture_districts', []),
+    'function' => fn () => TrashColumns::uniqueExpressionWhileActive('fixture_districts', ['upper(name)']),
+    'injection' => fn () => TrashColumns::uniqueExpressionWhileActive('fixture_districts', ["lower(name->>'uk')); drop table x; --"]),
+    'condition' => fn () => TrashColumns::uniqueExpressionWhileActive('fixture_districts', ['name'], 'true OR 1 = 1'),
 ]);

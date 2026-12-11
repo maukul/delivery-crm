@@ -3,10 +3,11 @@
 use App\Support\Admin\Menu\MenuRegistry;
 use App\Support\Admin\PermissionChecker;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Fixtures\Models\District;
 use Tests\Support\Admin\FakePermissions;
 
 it('passes only the trash actions the staff member may take', function (TrashEntity $entity) {
-    $this->app->instance(PermissionChecker::class, new FakePermissions(["{$entity->resource}.restore"]));
+    $this->app->instance(PermissionChecker::class, new FakePermissions(["{$entity->resource}.trash", "{$entity->resource}.restore"]));
     $entity->createTrashed();
 
     $this->get($entity->url('trash'))
@@ -42,4 +43,23 @@ it('names the trash without a section when the menu has no list of it', function
 
     $this->get('/admin/regions/trash')
         ->assertInertia(fn (Assert $page) => $page->where('title', 'Кошик'));
+});
+
+it('asks for permissions under the prefix the routes name', function () {
+    $this->app->instance(PermissionChecker::class, new FakePermissions([
+        'fixture.districts.trash',
+        'fixture.districts.force-delete',
+    ]));
+    District::factory()->create()->delete();
+
+    $this->get('/admin/districts/trash')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('resource', 'fixture.districts')
+            ->where('abilities', ['restore' => false, 'forceDelete' => true])
+        );
+
+    $this->app->instance(PermissionChecker::class, new FakePermissions(['districts.trash']));
+
+    $this->get('/admin/districts/trash')->assertForbidden();
 });

@@ -39,3 +39,22 @@ it('requires every locale the field marks as required', function () {
         ->assertJsonValidationErrors(['name.en'])
         ->assertJsonMissingValidationErrors(['name.uk']);
 });
+
+it('accepts an optional translations field left empty', function (mixed $nickname) {
+    $this->postJson(route('test.translations.countries.store'), ['name' => ['uk' => 'Київ'], 'nickname' => $nickname])
+        ->assertCreated();
+
+    expect(Country::sole()->nickname)->toBeNull();
+})->with([
+    'null' => [null],
+    'no translations' => [[]],
+    'only empty translations' => [['uk' => ' ', 'en' => '']],
+]);
+
+it('requires uk once an optional translations field is filled', function () {
+    $this->postJson(route('test.translations.countries.store'), ['name' => ['uk' => 'Київ'], 'nickname' => ['ru' => 'Мать городов']])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['nickname.uk']);
+
+    expect(Country::count())->toBe(0);
+});

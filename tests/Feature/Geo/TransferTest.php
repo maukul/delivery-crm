@@ -1,0 +1,173 @@
+<?php
+
+use App\Actions\Geo\TransferChildren;
+use App\Models\Activity;
+use App\Models\Geo\Country;
+use App\Models\Geo\District;
+use App\Models\Geo\Region;
+use App\Models\Geo\Settlement;
+use App\Models\Geo\Street;
+use App\Models\User;
+use App\Support\Geo\CountryLock;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+beforeEach(fn () => app()->setLocale('uk'));
+
+/**
+ * The transfer example: Brovary district of Kyiv region with 40
+ * settlements, 3 of them in the trash, and Chernihiv region next to it.
+ *
+ * @return array{ukraine: Country, kyiv: Region, chernihiv: Region, brovary: District}
+ */
+function transferExample(): array
+{
+    $ukraine = Country::factory()->create(['code' => 'UA', 'name' => ['uk' => 'Україна']]);
+    $kyiv = Region::factory()->for($ukraine)->create(['name' => ['uk' => 'Київська']]);
+    $chernihiv = Region::factory()->for($ukraine)->create(['name' => ['uk' => 'Чернігівська']]);
+    $brovary = District::factory()->for($kyiv)->create(['name' => ['uk' => 'Броварський']]);
+    Settlement::factory()->count(40)->inDistrict($brovary)->create();
+    Settlement::query()->where('district_id', $brovary->id)->limit(3)->get()->each->delete();
+
+    return compact('ukraine', 'kyiv', 'chernihiv', 'brovary');
+}
+
+/**
+ * Move the record the way the controllers do: one transaction, countries
+ * locked, confirm, save, apply.
+ *
+ * @param  array<string, int|null>  $newParent
+ * @return array<string, int>
+ */
+function transferRecord(Model $record, array $newParent, ?int $confirmed, string $field): array
+{
+    return DB::transaction(function () use ($record, $newParent, $confirmed, $field): array {
+        $countries = array_filter([$record->getAttribute('country_id'), $newParent['country_id'] ?? null]);
+        CountryLock::forCountries(...array_map('intval', $countries));
+        $transfer = app(TransferChildren::class);
+        $moved = $transfer->confirm($record, $newParent, $confirmed, $field);
+        $record->update($newParent);
+        $transfer->apply($record, $newParent);
+
+        return $moved;
+    });
+}
+
+it('previews what moves along with a region, a district and a settlement', function () {
+    $example = transferExample();
+    $settlement = Settlement::factory()->inRegion($example['kyiv'])->create();
+    Street::factory()->count(2)->for($settlement)->create();
+    $poland = Country::factory()->create();
+    $transfer = app(TransferChildren::class);
+
+    expect($transfer->preview($example['kyiv'], ['country_id' => $poland->id]))->toBe(['districts' => 1, 'settlements' => 41])
+        ->and($transfer->preview($example['brovary'], ['region_id' => $example['chernihiv']->id]))->toBe(['settlements' => 40])
+        ->and($transfer->preview($settlement, ['country_id' => $settlement->country_id, 'region_id' => $example['chernihiv']->id, 'district_id' => null]))->toBe(['streets' => 2])
+        ->and($transfer->preview($example['brovary'], ['region_id' => $example['kyiv']->id]))->toBe([]);
+});
+
+it('changes nothing until the move is confirmed with the current count', function (?int $confirmed) {
+    $example = transferExample();
+
+    try {
+        transferRecord($example['brovary'], ['region_id' => $example['chernihiv']->id], $confirmed, 'region_id');
+        $this->fail('The move went through without confirmation.');
+    } catch (ValidationException $exception) {
+        expect($exception->errors()['transfer'][0])->toBe('Разом із записом буде перенесено: населені пункти — 40. Перенести?');
+    }
+
+    expect($example['brovary']->fresh()->region_id)->toBe($example['kyiv']->id)
+        ->and(Settlement::withTrashed()->where('region_id', $example['chernihiv']->id)->count())->toBe(0);
+})->with(['not confirmed' => [null], 'confirmed another count' => [39]]);
+
+it('moves all settlements of a district, the trash included, once confirmed', function () {
+    $example = transferExample();
+
+    $moved = transferRecord($example['brovary'], ['region_id' => $example['chernihiv']->id], 40, 'region_id');
+
+    expect($moved)->toBe(['settlements' => 40])
+        ->and(TransferChildren::describe($moved))->toBe('населені пункти — 40')
+        ->and(Settlement::withTrashed()->where('district_id', $example['brovary']->id)->pluck('region_id')->unique()->all())->toBe([$example['chernihiv']->id])
+        ->and(Settlement::withTrashed()->where('district_id', $example['brovary']->id)->pluck('country_id')->unique()->all())->toBe([$example['ukraine']->id]);
+});
+
+it('moves a region to another country with its districts and settlements', function () {
+    $example = transferExample();
+    $poland = Country::factory()->create(['code' => 'PL', 'name' => ['uk' => 'Польща']]);
+    $own = Settlement::factory()->inRegion($example['kyiv'])->create();
+
+    transferRecord($example['kyiv'], ['country_id' => $poland->id], 42, 'country_id');
+
+    expect($example['brovary']->fresh()->region_id)->toBe($example['kyiv']->id)
+        ->and($own->fresh()->country_id)->toBe($poland->id)
+        ->and(Settlement::withTrashed()->where('region_id', $example['kyiv']->id)->pluck('country_id')->unique()->all())->toBe([$poland->id]);
+});
+
+it('rejects a move that would duplicate a settlement and names both', function () {
+    $example = transferExample();
+    Settlement::factory()->inRegion($example['chernihiv'])->create(['name' => ['uk' => 'Гора']]);
+    Settlement::factory()->inDistrict($example['brovary'])->create(['name' => ['uk' => 'Гора']]);
+
+    try {
+        transferRecord($example['brovary'], ['region_id' => $example['chernihiv']->id], 41, 'region_id');
+        $this->fail('The conflicting move went through.');
+    } catch (ValidationException $exception) {
+        expect($exception->errors()['region_id'][0])->toContain('Гора (Броварський, Київська) — Гора (Чернігівська)');
+    }
+
+    expect($example['brovary']->fresh()->region_id)->toBe($example['kyiv']->id)
+        ->and(Settlement::withTrashed()->where('region_id', $example['chernihiv']->id)->count())->toBe(1);
+});
+
+it('logs the new region of every moved settlement with the author', function () {
+    $example = transferExample();
+    $author = User::factory()->create();
+    $this->actingAs($author);
+    $settlement = Settlement::query()->where('district_id', $example['brovary']->id)->firstOrFail();
+
+    transferRecord($example['brovary'], ['region_id' => $example['chernihiv']->id], 40, 'region_id');
+
+    $entry = Activity::query()
+        ->where('subject_type', $settlement->getMorphClass())
+        ->where('subject_id', $settlement->id)
+        ->where('event', 'updated')
+        ->sole();
+
+    expect($entry->causer_id)->toBe($author->id)
+        ->and($entry->attribute_changes->get('old'))->toBe(['region_id' => $example['kyiv']->id])
+        ->and($entry->attribute_changes->get('attributes'))->toBe(['region_id' => $example['chernihiv']->id]);
+});
+
+it('rejects a region changed without its children at commit', function () {
+    $example = transferExample();
+    $poland = Country::factory()->create();
+
+    $move = fn () => DB::transaction(function () use ($example, $poland): void {
+        DB::table('regions')->where('id', $example['kyiv']->id)->update(['country_id' => $poland->id]);
+        DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
+    });
+
+    try {
+        expect($move)->toThrow(QueryException::class, '23503');
+    } finally {
+        DB::statement('SET CONSTRAINTS ALL DEFERRED');
+    }
+});
+
+it('moves a settlement in the trash that has an active namesake at the destination', function () {
+    $example = transferExample();
+    Settlement::factory()->inRegion($example['chernihiv'])->create(['name' => ['uk' => 'Гора']]);
+    Settlement::factory()->inDistrict($example['brovary'])->create(['name' => ['uk' => 'Гора']])->delete();
+
+    transferRecord($example['brovary'], ['region_id' => $example['chernihiv']->id], 41, 'region_id');
+
+    expect($example['brovary']->fresh()->region_id)->toBe($example['chernihiv']->id);
+});
+
+it('sees no move when the parent id comes as a string', function () {
+    $example = transferExample();
+
+    expect(app(TransferChildren::class)->preview($example['brovary'], ['region_id' => (string) $example['kyiv']->id]))->toBe([]);
+});

@@ -116,3 +116,16 @@ it('counts other locales regardless of the page of the base query', function () 
 
     expect(TranslationSearch::otherLocaleCounts($base, 'name', 'кир'))->toBe(['uk' => 3, 'ru' => 1]);
 });
+
+it('filters by a shorter term when the caller lowers the threshold', function (string $term, int $minLength, int $expected) {
+    seedSearchExamples();
+    Country::factory()->create(['name' => ['uk' => 'Львів']]);
+
+    $query = TranslationSearch::whereContains(Country::query(), 'name', $term, 'uk', minLength: $minLength);
+
+    expect($query->count())->toBe($expected);
+})->with([
+    'two letters with threshold 2' => ['ки', 2, 3],
+    'one letter with threshold 2' => ['к', 2, 4],
+    'two letters with the default threshold' => ['ки', TranslationSearch::MIN_TERM_LENGTH, 4],
+]);
