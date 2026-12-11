@@ -6,12 +6,14 @@ use App\Models\Concerns\LogsChanges;
 use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
 use App\Models\Contracts\HasTrash;
+use App\Models\Contracts\Selectable;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
 use App\Support\Translations\Translations;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,7 +33,7 @@ use Tests\Fixtures\Factories\CountryFactory;
 #[Table('fixture_countries')]
 #[Fillable(['code', 'name', 'nickname', 'area', 'secret_note'])]
 #[UseFactory(CountryFactory::class)]
-class Country extends Model implements HasTrash
+class Country extends Model implements HasTrash, Selectable
 {
     /** @use HasFactory<CountryFactory> */
     use HasFactory, LogsChanges, Translatable, Trashable, UsesTimestampTz;
@@ -77,5 +79,18 @@ class Country extends Model implements HasTrash
     public function shipments(): HasMany
     {
         return $this->hasMany(Shipment::class, 'fixture_country_id');
+    }
+
+    /**
+     * @return Builder<static>
+     */
+    public static function selectableQuery(): Builder
+    {
+        return static::query();
+    }
+
+    public function optionLabel(): string
+    {
+        return $this->trashTitle();
     }
 }
