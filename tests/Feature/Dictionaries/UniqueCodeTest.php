@@ -24,10 +24,11 @@ it('takes the code of a record in the trash and refuses to restore that record t
     $this->delete("/admin/{$dictionary->resource}/{$first}");
 
     $this->post("/admin/{$dictionary->resource}", $dictionary->form())->assertSessionHasNoErrors();
+    $active = $dictionary->model::query()->sole()->getKey();
 
     $this->flushSession();
     $response = $this->patch("/admin/{$dictionary->resource}/trash/{$first}/restore");
 
-    assertToast($response, 'error', 'не можна відновити', 'код');
+    assertToast($response, 'error', 'не можна відновити', "активний запис #{$active}", 'код');
     expect($dictionary->model::onlyTrashed()->whereKey($first)->exists())->toBeTrue();
 })->with('dictionaries with a code');
