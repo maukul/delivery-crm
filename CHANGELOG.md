@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.12.0](https://github.com/maukul/delivery-crm/compare/v1.11.0...v1.12.0) (2026-12-13)
+
+
+### Features
+
+* **dictionaries:** add cargo type pages ([93bc12f](https://github.com/maukul/delivery-crm/commit/93bc12fac8f6357b4d8a131de34d27e0616ddc34))
+* **dictionaries:** add screens of the delivery dictionaries ([32c0545](https://github.com/maukul/delivery-crm/commit/32c0545a1669b472acf512ac995eff80d0dbe236))
+* **dictionaries:** list and edit cargo types ([b842604](https://github.com/maukul/delivery-crm/commit/b8426041f840b01dbba40ca861faf1364d32f4b3))
+
+
+### Refactoring
+
+* **dictionaries:** keep the default factor on the service model ([ee7e75b](https://github.com/maukul/delivery-crm/commit/ee7e75b5aeb923b636bdf5e1990ce4745e994e0b))
+
 ## [1.11.0](https://github.com/maukul/delivery-crm/compare/v1.10.0...v1.11.0) (2026-12-13)
 
 
