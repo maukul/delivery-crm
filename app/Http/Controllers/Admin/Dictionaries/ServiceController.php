@@ -29,11 +29,6 @@ class ServiceController extends Controller
     public const int PER_PAGE = 25;
 
     /**
-     * The volumetric factor a new service starts with, in kilograms per cubic metre.
-     */
-    public const int DEFAULT_VOLUMETRIC_FACTOR = 250;
-
-    /**
      * Columns the list may be sorted by.
      *
      * @var list<string>
@@ -111,7 +106,7 @@ class ServiceController extends Controller
                 'code' => '',
                 'scope' => null,
                 'currency_id' => null,
-                'volumetric_factor' => self::DEFAULT_VOLUMETRIC_FACTOR,
+                'volumetric_factor' => Service::DEFAULT_VOLUMETRIC_FACTOR,
                 'show_in_widget' => false,
                 'position' => Service::nextPosition(),
             ],

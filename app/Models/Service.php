@@ -62,6 +62,11 @@ class Service extends Model implements HasTrash, Selectable
     public const int POSITION_STEP = 10;
 
     /**
+     * The volumetric factor a new service starts with, in kilograms per cubic metre.
+     */
+    public const int DEFAULT_VOLUMETRIC_FACTOR = 250;
+
+    /**
      * @var list<string>
      */
     protected array $uniqueWhileActive = ['code'];
