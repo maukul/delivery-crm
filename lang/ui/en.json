@@ -274,6 +274,10 @@
             },
             "empty": "Add the delivery terms that waybills name."
         },
+        "cargo_types": {
+            "title": "Cargo types",
+            "create": "New cargo type"
+        },
         "currencies": {
             "title": "Currencies",
             "create": "New currency",
