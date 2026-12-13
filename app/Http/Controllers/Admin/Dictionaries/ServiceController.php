@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin\Dictionaries;
 use App\Enums\ServiceScope;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Dictionaries\ServiceRequest;
-use App\Models\Currency;
 use App\Models\Service;
 use App\Support\Admin\Abilities;
 use App\Support\Admin\CodeSearch;
@@ -13,6 +12,7 @@ use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
+use App\Support\Dictionaries\DictionaryOptions;
 use App\Support\Translations\TranslationSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -39,7 +39,7 @@ class ServiceController extends Controller
     {
         Gate::authorize('viewAny', Service::class);
 
-        $currencies = $this->currencyFilterOptions();
+        $currencies = DictionaryOptions::currencyFilter();
         $list = ListQuery::fromRequest($request, self::SORTABLE, [
             'scope' => array_column(ServiceScope::cases(), 'value'),
             'currency' => array_map(fn (array $option): string => (string) $option['value'], $currencies),
@@ -186,22 +186,8 @@ class ServiceController extends Controller
     {
         return [
             'scopes' => self::scopeOptions(),
-            'currencies' => Currency::selectableQuery()->ordered()->get()
-                ->map(fn (Currency $currency): array => ['value' => $currency->id, 'label' => $currency->optionLabel()])
-                ->all(),
+            'currencies' => DictionaryOptions::currencies(),
         ];
-    }
-
-    /**
-     * Every currency outside the trash, the inactive ones too, since services may still use them.
-     *
-     * @return list<array{value: int, label: string}>
-     */
-    private function currencyFilterOptions(): array
-    {
-        return Currency::query()->ordered()->get()
-            ->map(fn (Currency $currency): array => ['value' => $currency->id, 'label' => $currency->code])
-            ->all();
     }
 
     /**
