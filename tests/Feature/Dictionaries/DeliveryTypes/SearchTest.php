@@ -9,7 +9,7 @@ it('finds a delivery type by its code or its name', function (string $term, arra
 
     $this->get('/admin/delivery-types?search='.urlencode($term))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/DeliveryTypes/Index', false)
+            ->component('Admin/Dictionaries/DeliveryTypes/Index')
             ->where('items.data', fn ($items) => collect($items)->pluck('code')->all() === $codes));
 })->with([
     'part of the code' => ['cod', ['COD']],

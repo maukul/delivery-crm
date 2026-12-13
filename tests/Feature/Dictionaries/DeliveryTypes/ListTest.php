@@ -12,7 +12,7 @@ it('lists delivery types by code with the code and the name', function () {
     $this->get('/admin/delivery-types')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/DeliveryTypes/Index', false)
+            ->component('Admin/Dictionaries/DeliveryTypes/Index')
             ->where('title', 'Типи доставки')
             ->where('items.data.0', [
                 'id' => $cod->id,
@@ -30,7 +30,7 @@ it('sorts delivery types by name or by code descending', function (string $query
 
     $this->get("/admin/delivery-types?{$query}")
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/DeliveryTypes/Index', false)
+            ->component('Admin/Dictionaries/DeliveryTypes/Index')
             ->where('items.data', fn ($items) => collect($items)->pluck('code')->all() === $codes));
 })->with([
     'name' => ['sort=name', ['PL', 'COD']],
@@ -42,13 +42,13 @@ it('opens the forms with the code locked only when editing', function () {
 
     $this->get('/admin/delivery-types/create')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/DeliveryTypes/Create', false)
+            ->component('Admin/Dictionaries/DeliveryTypes/Create')
             ->where('deliveryType', ['name' => [], 'code' => ''])
             ->where('codeLocked', false));
 
     $this->get("/admin/delivery-types/{$type->id}/edit")
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/DeliveryTypes/Edit', false)
+            ->component('Admin/Dictionaries/DeliveryTypes/Edit')
             ->where('title', 'Редагування: Накладений платіж')
             ->where('deliveryType', ['name' => ['uk' => 'Накладений платіж'], 'code' => 'COD'])
             ->where('codeLocked', true));

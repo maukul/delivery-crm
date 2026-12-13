@@ -260,7 +260,19 @@
         },
         "delivery_types": {
             "title": "Delivery types",
-            "create": "New delivery type"
+            "create": "New delivery type",
+            "columns": {
+                "code": "Code",
+                "name": "Name"
+            },
+            "fields": {
+                "name": "Name",
+                "code": "Code"
+            },
+            "hints": {
+                "code": "2 to 10 capital Latin letters and digits, starting with a letter, such as COD."
+            },
+            "empty": "Add the delivery terms that waybills name."
         },
         "currencies": {
             "title": "Currencies",
