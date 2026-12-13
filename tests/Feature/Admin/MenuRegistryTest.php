@@ -170,7 +170,7 @@ it('passes an item declared only in a service provider to the menu of its sectio
         ->assertInertia(fn (Assert $page) => $page
             ->where('menu.1.key', 'dictionaries')
             ->where('menu.1.label', 'Dictionaries')
-            ->where('menu.1.entries.0', [
+            ->where('menu.1.entries', fn ($entries) => collect($entries)->firstWhere('key', 'countries') == [
                 'type' => 'item',
                 'key' => 'countries',
                 'label' => 'Test records',

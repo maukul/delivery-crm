@@ -22,6 +22,9 @@ class AdminMenuServiceProvider extends ServiceProvider
             $menu->section('main', 'ui.menu.sections.main')
                 ->item('home', 'ui.home.title', 'house', 'admin.home');
 
+            $menu->section('dictionaries', 'ui.menu.sections.dictionaries')
+                ->item('currencies', 'ui.dictionaries.currencies.title', 'coins', 'admin.currencies.index', 'currencies.view');
+
             return $menu;
         });
 

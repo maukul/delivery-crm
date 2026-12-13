@@ -120,7 +120,8 @@
     },
     "menu": {
         "sections": {
-            "main": "Main"
+            "main": "Main",
+            "dictionaries": "Dictionaries"
         }
     },
     "theme": {
@@ -224,6 +225,8 @@
             }
         },
         "currencies": {
+            "title": "Currencies",
+            "create": "New currency",
             "base_rate": "The rate of the base currency is always 1.",
             "base_active": "The base currency is always active.",
             "in_use": "The currency is used by :count active service.|The currency is used by :count active services."
