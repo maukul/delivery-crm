@@ -87,3 +87,11 @@ it('counts other locales through the trigram indexes', function () {
         expect($plan)->toContain("fixture_countries_name_{$locale}_trgm");
     }
 });
+
+it('indexes the names of the dictionaries for every locale', function (string $table) {
+    $indexes = collect(DB::select('select indexname from pg_indexes where tablename = ?', [$table]))->pluck('indexname');
+
+    foreach (config('app.locales') as $locale) {
+        expect($indexes)->toContain("{$table}_name_{$locale}_sort", "{$table}_name_{$locale}_trgm");
+    }
+})->with(['currencies', 'services', 'delivery_types', 'cargo_types']);

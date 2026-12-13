@@ -143,6 +143,7 @@ return [
     'required_without' => 'Поле :attribute обязательно для заполнения, когда :values не указано.',
     'required_without_all' => 'Поле :attribute обязательно для заполнения, когда ни одно из :values не указано.',
     'same' => 'Значения полей :attribute и :other должны совпадать.',
+    'selectable' => 'Выбранная запись недоступна.',
     'size' => [
         'array' => 'Количество элементов в поле :attribute должно быть равным :size.',
         'file' => 'Размер файла, указанный в поле :attribute, должен быть равен :size Кб.',

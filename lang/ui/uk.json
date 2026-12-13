@@ -215,5 +215,13 @@
             "confirm": "Закрити без збереження",
             "cancel": "Продовжити редагування"
         }
+    },
+    "dictionaries": {
+        "services": {
+            "scope": {
+                "domestic": "Внутрішня",
+                "international": "Міжнародна"
+            }
+        }
     }
 }

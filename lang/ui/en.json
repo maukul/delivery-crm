@@ -215,5 +215,13 @@
             "confirm": "Close without saving",
             "cancel": "Keep editing"
         }
+    },
+    "dictionaries": {
+        "services": {
+            "scope": {
+                "domestic": "Domestic",
+                "international": "International"
+            }
+        }
     }
 }
