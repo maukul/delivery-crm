@@ -86,14 +86,14 @@ it('lets the keyboard walk the menu and open a group', function () {
 
     $order = [focusedText($page)];
 
-    foreach (range(1, 3) as $step) {
+    foreach (range(1, 7) as $step) {
         $page->keys(':focus', 'Tab');
         $order[] = focusedText($page);
 
         expect($page->script('document.activeElement.matches(":focus-visible")'))->toBeTrue();
     }
 
-    expect($order)->toBe(['Головна', 'Тестові записи', 'Регіони', 'Місця']);
+    expect($order)->toBe(['Головна', 'Послуги', 'Типи доставки', 'Типи вантажу', 'Валюти', 'Тестові записи', 'Регіони', 'Місця']);
 
     $page->assertAttribute(MENU.' button:has-text("Місця")', 'aria-expanded', 'false')
         ->keys(':focus', 'Enter')
