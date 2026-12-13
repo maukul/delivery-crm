@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/maukul/delivery-crm/compare/v1.10.0...v1.11.0) (2026-12-13)
+
+
+### Features
+
+* **dictionaries:** add the delivery dictionary models ([5741fce](https://github.com/maukul/delivery-crm/commit/5741fcef7534475ac6e595f857030b949bd454ed))
+
 ## [1.10.0](https://github.com/maukul/delivery-crm/compare/v1.9.2...v1.10.0) (2026-12-11)
 
 
