@@ -11,7 +11,7 @@ it('sorts cargo types by the shown name in the alphabet of the language', functi
     $this->withSession(['locale' => $locale])
         ->get("/admin/cargo-types?{$query}")
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/CargoTypes/Index', false)
+            ->component('Admin/Dictionaries/CargoTypes/Index')
             ->where('items.data', fn ($items) => collect($items)->pluck('name')->all() === $names));
 })->with([
     'Ukrainian' => ['uk', 'sort=name', ['Габарит', 'Ґума', 'Ящик']],

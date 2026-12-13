@@ -12,7 +12,7 @@ it('lists cargo types by name', function () {
     $this->get('/admin/cargo-types')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/CargoTypes/Index', false)
+            ->component('Admin/Dictionaries/CargoTypes/Index')
             ->where('title', 'Типи вантажу')
             ->where('items.data.0', [
                 'id' => $cargo->id,
@@ -28,12 +28,12 @@ it('shows 25 cargo types on a page', function () {
 
     $this->get('/admin/cargo-types')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/CargoTypes/Index', false)
+            ->component('Admin/Dictionaries/CargoTypes/Index')
             ->has('items.data', 25));
 
     $this->get('/admin/cargo-types?page=2')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/CargoTypes/Index', false)
+            ->component('Admin/Dictionaries/CargoTypes/Index')
             ->has('items.data', 5));
 });
 
@@ -43,14 +43,14 @@ it('finds a cargo type by part of its name', function () {
 
     $this->get('/admin/cargo-types?search=доку')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/CargoTypes/Index', false)
+            ->component('Admin/Dictionaries/CargoTypes/Index')
             ->where('items.data', fn ($items) => collect($items)->pluck('name')->all() === ['Документи']));
 });
 
 it('opens the forms with the name only and saves them with a toast', function () {
     $this->get('/admin/cargo-types/create')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/CargoTypes/Create', false)
+            ->component('Admin/Dictionaries/CargoTypes/Create')
             ->where('cargoType', ['name' => []]));
 
     $response = $this->post('/admin/cargo-types', ['name' => ['uk' => ' Документи ', 'en' => 'Documents']])
@@ -61,7 +61,7 @@ it('opens the forms with the name only and saves them with a toast', function ()
 
     $this->get("/admin/cargo-types/{$type->id}/edit")
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/CargoTypes/Edit', false)
+            ->component('Admin/Dictionaries/CargoTypes/Edit')
             ->where('cargoType', ['name' => ['uk' => 'Документи', 'en' => 'Documents']]));
 
     $this->put("/admin/cargo-types/{$type->id}", ['name' => ['uk' => 'Документи й листи']])

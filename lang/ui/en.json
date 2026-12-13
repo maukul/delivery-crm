@@ -276,7 +276,14 @@
         },
         "cargo_types": {
             "title": "Cargo types",
-            "create": "New cargo type"
+            "create": "New cargo type",
+            "columns": {
+                "name": "Name"
+            },
+            "fields": {
+                "name": "Name"
+            },
+            "empty": "Add the cargo categories that manifests use."
         },
         "currencies": {
             "title": "Currencies",
