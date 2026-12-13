@@ -258,6 +258,10 @@
             },
             "empty": "Add the services the company sells."
         },
+        "delivery_types": {
+            "title": "Delivery types",
+            "create": "New delivery type"
+        },
         "currencies": {
             "title": "Currencies",
             "create": "New currency",
