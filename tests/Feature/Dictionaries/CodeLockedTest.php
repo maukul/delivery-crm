@@ -9,4 +9,4 @@ it('keeps the code of a saved record', function (string $model, string $resource
 
     expect($record->refresh()->code)->toBe($code)
         ->and(fn () => $record->update(['code' => $otherCode]))->toThrow(LogicException::class);
-})->with('dictionaries with a code');
+})->with('locked codes');

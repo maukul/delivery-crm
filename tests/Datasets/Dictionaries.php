@@ -15,13 +15,11 @@ final readonly class DictionaryCase
     /**
      * @param  class-string<Model>  $model
      * @param  Closure(): array<string, mixed>  $payload  a valid form of a new record; creates the records it refers to
-     * @param  ?string  $otherCode  a valid code other than the one of the payload, for dictionaries with a code
      */
     public function __construct(
         public string $resource,
         public string $model,
         public Closure $payload,
-        public ?string $otherCode = null,
     ) {}
 
     /**
@@ -44,32 +42,42 @@ final readonly class DictionaryCase
     }
 }
 
-dataset('dictionaries', [
-    'services' => fn () => new DictionaryCase('services', Service::class, fn () => [
-        'name' => ['uk' => 'Експрес 12:00'],
-        'code' => 'express-12',
-        'scope' => 'domestic',
-        'currency_id' => Currency::query()->where('code', 'USD')->value('id') ?? Currency::factory()->create(['code' => 'USD'])->id,
-        'volumetric_factor' => '250',
-        'show_in_widget' => false,
-        'position' => 10,
-    ], otherCode: 'express-18'),
-    'delivery types' => fn () => new DictionaryCase('delivery-types', DeliveryType::class, fn () => [
-        'name' => ['uk' => 'Накладений платіж'],
-        'code' => 'COD',
-    ], otherCode: 'PL'),
-    'cargo types' => fn () => new DictionaryCase('cargo-types', CargoType::class, fn () => [
-        'name' => ['uk' => 'Документи'],
-    ]),
-    'currencies' => fn () => new DictionaryCase('currencies', Currency::class, fn () => [
-        'name' => ['uk' => 'Євро'],
-        'code' => 'EUR',
-        'rate' => '44.5',
-        'is_active' => true,
-    ], otherCode: 'GBP'),
-]);
+/**
+ * @return array<string, Closure(): DictionaryCase>
+ */
+function dictionaryCases(): array
+{
+    return [
+        'services' => fn () => new DictionaryCase('services', Service::class, fn () => [
+            'name' => ['uk' => 'Експрес 12:00'],
+            'code' => 'express-12',
+            'scope' => 'domestic',
+            'currency_id' => Currency::query()->where('code', 'USD')->value('id') ?? Currency::factory()->create(['code' => 'USD'])->id,
+            'volumetric_factor' => '250',
+            'show_in_widget' => false,
+            'position' => 10,
+        ]),
+        'delivery types' => fn () => new DictionaryCase('delivery-types', DeliveryType::class, fn () => [
+            'name' => ['uk' => 'Накладений платіж'],
+            'code' => 'COD',
+        ]),
+        'cargo types' => fn () => new DictionaryCase('cargo-types', CargoType::class, fn () => [
+            'name' => ['uk' => 'Документи'],
+        ]),
+        'currencies' => fn () => new DictionaryCase('currencies', Currency::class, fn () => [
+            'name' => ['uk' => 'Євро'],
+            'code' => 'EUR',
+            'rate' => '44.5',
+            'is_active' => true,
+        ]),
+    ];
+}
 
-dataset('dictionaries with a code', [
+dataset('dictionaries', dictionaryCases());
+
+dataset('dictionaries with a code', array_diff_key(dictionaryCases(), ['cargo types' => true]));
+
+dataset('locked codes', [
     'services' => fn () => [Service::class, 'services', 'standard', 'standard-new'],
     'delivery types' => fn () => [DeliveryType::class, 'delivery-types', 'COD', 'PL'],
     'currencies' => fn () => [Currency::class, 'currencies', 'USD', 'EUR'],
