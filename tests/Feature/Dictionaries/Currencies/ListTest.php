@@ -21,7 +21,7 @@ it('lists currencies by code with their rates without trailing zeros', function 
     $this->get('/admin/currencies')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Currencies/Index', false)
+            ->component('Admin/Dictionaries/Currencies/Index')
             ->where('title', 'Валюти')
             ->where('items.data.0.code', 'EUR')
             ->where('items.data.0.name', 'Євро')
@@ -46,7 +46,7 @@ it('shows the names in the interface language', function () {
     $this->withSession(['locale' => 'en'])
         ->get('/admin/currencies')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Currencies/Index', false)
+            ->component('Admin/Dictionaries/Currencies/Index')
             ->where('items.data.0.name', 'Euro')
             ->where('items.data.1.name', 'Hryvnia'));
 });
@@ -56,7 +56,7 @@ it('filters currencies by the active flag', function (string $value, array $code
 
     $this->get("/admin/currencies?filter[active]={$value}")
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Currencies/Index', false)
+            ->component('Admin/Dictionaries/Currencies/Index')
             ->where('items.data', fn ($items) => collect($items)->pluck('code')->all() === $codes));
 })->with([
     'inactive' => ['0', ['USD']],
@@ -69,7 +69,7 @@ it('sorts currencies by code or name', function (string $query, array $codes) {
 
     $this->get("/admin/currencies?{$query}")
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Currencies/Index', false)
+            ->component('Admin/Dictionaries/Currencies/Index')
             ->where('items.data', fn ($items) => collect($items)->pluck('code')->all() === $codes));
 })->with([
     'code descending' => ['sort=code&direction=desc', ['USD', 'UAH', 'EUR']],
@@ -81,7 +81,7 @@ it('hides the actions the staff member may not take', function () {
 
     $this->get('/admin/currencies')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Currencies/Index', false)
+            ->component('Admin/Dictionaries/Currencies/Index')
             ->where('abilities', ['create' => false, 'update' => true, 'delete' => false, 'trash' => false]));
 });
 

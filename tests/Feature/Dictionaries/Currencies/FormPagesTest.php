@@ -10,7 +10,7 @@ it('opens an empty active currency for creation', function () {
     $this->get('/admin/currencies/create')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Currencies/Create', false)
+            ->component('Admin/Dictionaries/Currencies/Create')
             ->where('title', 'Нова валюта')
             ->where('action', route('admin.currencies.store'))
             ->where('listUrl', route('admin.currencies.index'))
@@ -25,7 +25,7 @@ it('opens a currency for editing with its code locked and no symbol or format', 
     $this->get("/admin/currencies/{$currency->id}/edit")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Currencies/Edit', false)
+            ->component('Admin/Dictionaries/Currencies/Edit')
             ->where('title', 'Редагування: Долар США')
             ->where('action', route('admin.currencies.update', $currency))
             ->where('currency', ['name' => ['uk' => 'Долар США', 'en' => 'US Dollar'], 'code' => 'USD', 'rate' => '41.2', 'is_active' => true])
@@ -40,7 +40,7 @@ it('shows the base currency with the rate of one that cannot change', function (
 
     $this->get("/admin/currencies/{$base->id}/edit")
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Currencies/Edit', false)
+            ->component('Admin/Dictionaries/Currencies/Edit')
             ->where('currency.rate', '1')
             ->where('isBase', true));
 });

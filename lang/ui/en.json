@@ -4,7 +4,9 @@
         "cancel": "Cancel",
         "required": "required",
         "loading": "Loading…",
-        "more": "More"
+        "more": "More",
+        "yes": "Yes",
+        "no": "No"
     },
     "shell": {
         "version": "Version :version",
@@ -229,10 +231,42 @@
             "create": "New currency",
             "base_rate": "The rate of the base currency is always 1.",
             "base_active": "The base currency is always active.",
-            "in_use": "The currency is used by :count active service.|The currency is used by :count active services."
+            "in_use": "The currency is used by :count active service.|The currency is used by :count active services.",
+            "columns": {
+                "code": "Code",
+                "name": "Name",
+                "rate": "Rate",
+                "rateChangedAt": "Rate changed",
+                "isActive": "Active"
+            },
+            "fields": {
+                "name": "Name",
+                "code": "Code",
+                "rate": "Rate",
+                "is_active": "Active"
+            },
+            "hints": {
+                "code": "Three Latin letters of ISO 4217, such as USD.",
+                "rate": "How many hryvnias one unit of the currency costs, up to 6 decimals.",
+                "is_active": "An inactive currency cannot be chosen in new records."
+            },
+            "filters": {
+                "active": "Active"
+            },
+            "statuses": {
+                "active": "Active",
+                "inactive": "Inactive"
+            },
+            "empty": "Add the currencies that prices and amounts are counted in."
         },
         "validation": {
             "code_locked": "The code cannot be changed after creation."
+        },
+        "groups": {
+            "main": "Main"
+        },
+        "hints": {
+            "code_locked": "The code does not change after creation."
         }
     }
 }

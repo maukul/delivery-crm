@@ -9,7 +9,7 @@ it('finds a currency by its code or its name', function (string $term, array $co
 
     $this->get('/admin/currencies?search='.urlencode($term))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Currencies/Index', false)
+            ->component('Admin/Dictionaries/Currencies/Index')
             ->where('search', $term)
             ->where('items.data', fn ($items) => collect($items)->pluck('code')->all() === $codes));
 })->with([
