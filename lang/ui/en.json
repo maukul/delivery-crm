@@ -222,6 +222,14 @@
                 "domestic": "Domestic",
                 "international": "International"
             }
+        },
+        "currencies": {
+            "base_rate": "The rate of the base currency is always 1.",
+            "base_active": "The base currency is always active.",
+            "in_use": "The currency is used by :count active service.|The currency is used by :count active services."
+        },
+        "validation": {
+            "code_locked": "The code cannot be changed after creation."
         }
     }
 }
