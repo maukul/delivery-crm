@@ -4,7 +4,9 @@
         "cancel": "Cancel",
         "required": "required",
         "loading": "Loading…",
-        "more": "More"
+        "more": "More",
+        "yes": "Yes",
+        "no": "No"
     },
     "shell": {
         "version": "Version :version",
@@ -120,7 +122,8 @@
     },
     "menu": {
         "sections": {
-            "main": "Main"
+            "main": "Main",
+            "dictionaries": "Dictionaries"
         }
     },
     "theme": {
@@ -218,10 +221,111 @@
     },
     "dictionaries": {
         "services": {
+            "title": "Services",
+            "create": "New service",
             "scope": {
                 "domestic": "Domestic",
                 "international": "International"
-            }
+            },
+            "columns": {
+                "name": "Name",
+                "code": "Code",
+                "scope": "Scope",
+                "currency": "Currency",
+                "volumetricFactor": "Factor",
+                "showInWidget": "In widget",
+                "position": "Position"
+            },
+            "fields": {
+                "name": "Name",
+                "code": "Code",
+                "scope": "Scope",
+                "currency": "Currency",
+                "volumetric_factor": "Volumetric factor",
+                "show_in_widget": "Show in the widget",
+                "position": "Position"
+            },
+            "hints": {
+                "code": "Small Latin letters, digits and hyphens, such as express-city.",
+                "volumetric_factor": "Kilograms per 1 m³: above 0 and at most 10,000, up to 2 decimals.",
+                "position": "Order in lists, from 0 to 9999: a smaller number comes first.",
+                "show_in_widget": "The service shows in the public calculator."
+            },
+            "filters": {
+                "scope": "Scope",
+                "currency": "Currency",
+                "widget": "In widget"
+            },
+            "empty": "Add the services the company sells."
+        },
+        "delivery_types": {
+            "title": "Delivery types",
+            "create": "New delivery type",
+            "columns": {
+                "code": "Code",
+                "name": "Name"
+            },
+            "fields": {
+                "name": "Name",
+                "code": "Code"
+            },
+            "hints": {
+                "code": "2 to 10 capital Latin letters and digits, starting with a letter, such as COD."
+            },
+            "empty": "Add the delivery terms that waybills name."
+        },
+        "cargo_types": {
+            "title": "Cargo types",
+            "create": "New cargo type",
+            "columns": {
+                "name": "Name"
+            },
+            "fields": {
+                "name": "Name"
+            },
+            "empty": "Add the cargo categories that manifests use."
+        },
+        "currencies": {
+            "title": "Currencies",
+            "create": "New currency",
+            "base_rate": "The rate of the base currency is always 1.",
+            "base_active": "The base currency is always active.",
+            "in_use": "The currency is used by :count active service.|The currency is used by :count active services.",
+            "columns": {
+                "code": "Code",
+                "name": "Name",
+                "rate": "Rate",
+                "rateChangedAt": "Rate changed",
+                "isActive": "Active"
+            },
+            "fields": {
+                "name": "Name",
+                "code": "Code",
+                "rate": "Rate",
+                "is_active": "Active"
+            },
+            "hints": {
+                "code": "Three Latin letters of ISO 4217, such as USD.",
+                "rate": "How many hryvnias one unit of the currency costs, up to 6 decimals.",
+                "is_active": "An inactive currency cannot be chosen in new records."
+            },
+            "filters": {
+                "active": "Active"
+            },
+            "statuses": {
+                "active": "Active",
+                "inactive": "Inactive"
+            },
+            "empty": "Add the currencies that prices and amounts are counted in."
+        },
+        "validation": {
+            "code_locked": "The code cannot be changed after creation."
+        },
+        "groups": {
+            "main": "Main"
+        },
+        "hints": {
+            "code_locked": "The code does not change after creation."
         }
     }
 }

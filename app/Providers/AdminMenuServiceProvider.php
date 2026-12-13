@@ -22,6 +22,12 @@ class AdminMenuServiceProvider extends ServiceProvider
             $menu->section('main', 'ui.menu.sections.main')
                 ->item('home', 'ui.home.title', 'house', 'admin.home');
 
+            $menu->section('dictionaries', 'ui.menu.sections.dictionaries')
+                ->item('services', 'ui.dictionaries.services.title', 'package', 'admin.services.index', 'services.view')
+                ->item('delivery-types', 'ui.dictionaries.delivery_types.title', 'truck', 'admin.delivery-types.index', 'delivery-types.view')
+                ->item('cargo-types', 'ui.dictionaries.cargo_types.title', 'boxes', 'admin.cargo-types.index', 'cargo-types.view')
+                ->item('currencies', 'ui.dictionaries.currencies.title', 'coins', 'admin.currencies.index', 'currencies.view');
+
             return $menu;
         });
 
