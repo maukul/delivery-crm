@@ -221,6 +221,8 @@
     },
     "dictionaries": {
         "services": {
+            "title": "Services",
+            "create": "New service",
             "scope": {
                 "domestic": "Domestic",
                 "international": "International"

@@ -221,6 +221,8 @@
     },
     "dictionaries": {
         "services": {
+            "title": "Услуги",
+            "create": "Новая услуга",
             "scope": {
                 "domestic": "Внутренняя",
                 "international": "Международная"
