@@ -10,7 +10,7 @@ it('finds a service by part of its name or its code', function (string $term, ar
 
     $this->get('/admin/services?search='.urlencode($term))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Services/Index', false)
+            ->component('Admin/Dictionaries/Services/Index')
             ->where('items.data', fn ($items) => collect($items)->pluck('code')->all() === $codes));
 })->with([
     'part of the name' => ['експ', ['express-12']],

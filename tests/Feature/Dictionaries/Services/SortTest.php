@@ -10,7 +10,7 @@ it('sorts services by code, name or position', function (string $query, array $c
 
     $this->get("/admin/services?{$query}")
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Services/Index', false)
+            ->component('Admin/Dictionaries/Services/Index')
             ->where('items.data', fn ($items) => collect($items)->pluck('code')->all() === $codes));
 })->with([
     'code' => ['sort=code', ['aviation-express', 'freight', 'standard']],

@@ -12,7 +12,7 @@ it('opens a new service with the factor of 250, out of the widget and with no sc
     $this->get('/admin/services/create')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Services/Create', false)
+            ->component('Admin/Dictionaries/Services/Create')
             ->where('title', 'Нова послуга')
             ->where('action', route('admin.services.store'))
             ->where('service', [

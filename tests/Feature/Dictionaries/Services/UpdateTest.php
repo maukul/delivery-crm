@@ -10,7 +10,7 @@ it('opens a service for editing with its code locked', function () {
     $this->get("/admin/services/{$service->id}/edit")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Services/Edit', false)
+            ->component('Admin/Dictionaries/Services/Edit')
             ->where('title', 'Редагування: Стандарт')
             ->where('service.code', 'standard')
             ->where('service.scope', 'domestic')
@@ -37,7 +37,7 @@ it('changes the currency and the factor of a service', function () {
 
     $this->get('/admin/services')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Services/Index', false)
+            ->component('Admin/Dictionaries/Services/Index')
             ->where('items.data.0.currencyCode', 'USD')
             ->where('items.data.0.volumetricFactor', 200));
 });

@@ -9,7 +9,7 @@ it('orders services of the same position by name', function () {
 
     $this->get('/admin/services')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Services/Index', false)
+            ->component('Admin/Dictionaries/Services/Index')
             ->where('items.data.0.name', 'Авіа Експрес')
             ->where('items.data.1.name', 'Стандарт'));
 });
@@ -21,7 +21,7 @@ it('offers the next position after the last active service', function (array $po
 
     $this->get('/admin/services/create')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Services/Create', false)
+            ->component('Admin/Dictionaries/Services/Create')
             ->where('service.position', $next));
 })->with([
     'no services' => [[], 10],
@@ -35,6 +35,6 @@ it('does not count services in the trash for the next position', function () {
 
     $this->get('/admin/services/create')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Services/Create', false)
+            ->component('Admin/Dictionaries/Services/Create')
             ->where('service.position', 20));
 });

@@ -26,7 +26,7 @@ it('offers every currency outside the trash in the currency filter', function ()
 
     $this->get('/admin/services')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Services/Index', false)
+            ->component('Admin/Dictionaries/Services/Index')
             ->where('filters.currencies', fn ($options) => collect($options)->pluck('label')->all() === ['EUR', 'USD'])
             ->where('filters.scopes', [
                 ['value' => 'domestic', 'label' => 'Внутрішня'],

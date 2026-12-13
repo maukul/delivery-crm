@@ -13,7 +13,7 @@ it('lists services by position with every column', function () {
     $this->get('/admin/services')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Services/Index', false)
+            ->component('Admin/Dictionaries/Services/Index')
             ->where('title', 'Послуги')
             ->where('items.data.0', [
                 'id' => $standard->id,
@@ -32,7 +32,7 @@ it('lists services by position with every column', function () {
     $this->withSession(['locale' => 'en'])
         ->get('/admin/services')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Services/Index', false)
+            ->component('Admin/Dictionaries/Services/Index')
             ->where('items.data.0.name', 'Standard')
             ->where('items.data.1.name', 'Air Express'));
 });
@@ -43,6 +43,6 @@ it('shows the name in the interface language with the Ukrainian one as fallback'
     $this->withSession(['locale' => 'ru'])
         ->get('/admin/services')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Dictionaries/Services/Index', false)
+            ->component('Admin/Dictionaries/Services/Index')
             ->where('items.data.0.name', 'Стандарт'));
 });
