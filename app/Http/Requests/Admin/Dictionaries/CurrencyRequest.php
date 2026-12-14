@@ -56,7 +56,7 @@ class CurrencyRequest extends FormRequest
     public function rules(): array
     {
         $currency = $this->currency();
-        $isBase = $currency?->isBase() ?? false;
+        $isBase = $currency?->isBase() ?? $this->input('code') === Currency::BASE;
 
         return [
             ...Translations::rules('name'),

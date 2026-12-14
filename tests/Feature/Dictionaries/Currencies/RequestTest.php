@@ -132,6 +132,21 @@ it('keeps the base currency active', function () {
         ->assertJsonValidationErrors(['is_active' => 'Базова валюта завжди активна.']);
 });
 
+it('applies the rules of the base currency when the hryvnia is created', function () {
+    $this->post('/admin/currencies', currencyPayload(['code' => ' uah ', 'name' => ['uk' => 'Гривня'], 'rate' => '41', 'is_active' => false]))
+        ->assertSessionHasErrors([
+            'rate' => 'Курс базової валюти завжди 1.',
+            'is_active' => 'Базова валюта завжди активна.',
+        ]);
+
+    expect(Currency::query()->count())->toBe(0);
+
+    $this->post('/admin/currencies', currencyPayload(['code' => 'UAH', 'name' => ['uk' => 'Гривня'], 'rate' => '1']))
+        ->assertSessionHasNoErrors();
+
+    expect(Currency::query()->sole()->isBase())->toBeTrue();
+});
+
 it('refuses to turn off a currency that active services use', function () {
     $currency = Currency::factory()->create(['code' => 'EUR']);
     Service::factory()->for($currency)->create();
