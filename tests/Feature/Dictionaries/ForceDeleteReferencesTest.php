@@ -24,6 +24,12 @@ it('keeps a record in the trash while other records refer to it', function (stri
 
         return $currency;
     }, 'послуги — 1'],
+    'a service of a part in the trash' => ['services', function (): Model {
+        $service = Service::factory()->create();
+        DB::table('fixture_service_parts')->insert(['service_id' => $service->id, 'deleted_at' => now()]);
+
+        return $service;
+    }, 'fixture_service_parts — 1'],
     'a delivery type' => ['delivery-types', function (): Model {
         $type = DeliveryType::factory()->create();
         DB::table('fixture_dictionary_refs')->insert(['delivery_type_id' => $type->id]);
