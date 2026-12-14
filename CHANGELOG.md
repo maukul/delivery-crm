@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.13.0](https://github.com/maukul/delivery-crm/compare/v1.12.0...v1.13.0) (2026-12-14)
+
+
+### Features
+
+* **dictionaries:** add initial dictionary data ([320dc06](https://github.com/maukul/delivery-crm/commit/320dc06ab5a762f0c6867ecb3abf5244b53c33e1))
+* **dictionaries:** offer dictionary options and initial data ([d8e7027](https://github.com/maukul/delivery-crm/commit/d8e7027f8b8e34a34dc34235e7b1c62122322e2f))
+* **dictionaries:** offer dictionary options to other sections ([0913802](https://github.com/maukul/delivery-crm/commit/09138022f4b41daca3ea2245f41776f700c9eb9c))
+
 ## [1.12.0](https://github.com/maukul/delivery-crm/compare/v1.11.0...v1.12.0) (2026-12-13)
 
 
