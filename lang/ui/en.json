@@ -327,5 +327,14 @@
         "hints": {
             "code_locked": "The code does not change after creation."
         }
+    },
+    "lookup": {
+        "placeholder": "Start typing a name",
+        "typeMore": "Type at least :count characters",
+        "empty": "Nothing found. Change the query.",
+        "error": "Could not load the list.",
+        "retry": "Retry",
+        "clear": "Clear",
+        "trashed": "In the trash"
     }
 }

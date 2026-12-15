@@ -6,6 +6,7 @@ use App\Models\Concerns\LogsChanges;
 use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
 use App\Models\Contracts\HasTrash;
+use App\Models\Contracts\Labelled;
 use App\Models\Geo\Concerns\NormalizesGeoText;
 use App\Support\Translations\AsTranslations;
 use App\Support\Translations\Translatable;
@@ -29,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Table('countries')]
 #[Fillable(['code', 'name'])]
 #[UseFactory(CountryFactory::class)]
-class Country extends Model implements HasTrash
+class Country extends Model implements HasTrash, Labelled
 {
     /** @use HasFactory<CountryFactory> */
     use HasFactory, LogsChanges, NormalizesGeoText, Translatable, Trashable, UsesTimestampTz;

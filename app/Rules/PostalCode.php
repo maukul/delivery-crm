@@ -32,6 +32,17 @@ class PostalCode implements ValidationRule
         return mb_strtoupper(trim($code));
     }
 
+    /**
+     * Whether a normalized code has the format of the country, or of any
+     * country when the country is not known.
+     */
+    public static function matches(string $code, ?string $countryCode): bool
+    {
+        $format = $countryCode === self::UKRAINE ? self::UKRAINIAN_FORMAT : self::GENERAL_FORMAT;
+
+        return preg_match($format, $code) === 1;
+    }
+
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value)) {
@@ -40,16 +51,8 @@ class PostalCode implements ValidationRule
             return;
         }
 
-        if ($this->countryCode === self::UKRAINE) {
-            if (preg_match(self::UKRAINIAN_FORMAT, $value) !== 1) {
-                $fail('geo.postal_code.ukraine')->translate();
-            }
-
-            return;
-        }
-
-        if (preg_match(self::GENERAL_FORMAT, $value) !== 1) {
-            $fail('geo.postal_code.general')->translate();
+        if (! self::matches($value, $this->countryCode)) {
+            $fail($this->countryCode === self::UKRAINE ? 'geo.postal_code.ukraine' : 'geo.postal_code.general')->translate();
         }
     }
 }
