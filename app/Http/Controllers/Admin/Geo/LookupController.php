@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Support\Geo\Lookup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Suggestions and labels from the geography reference books for the choice
@@ -33,5 +34,17 @@ class LookupController extends Controller
         }
 
         return response()->json(Lookup::search($kind, (string) $request->string('q'), $constraints, $request->integer('page', 1)));
+    }
+
+    /**
+     * The label of a chosen value, marked when the record is in the trash.
+     */
+    public function show(string $kind, int $id): JsonResponse
+    {
+        $value = Lookup::show($kind, $id);
+
+        abort_if($value === null, Response::HTTP_NOT_FOUND);
+
+        return response()->json($value);
     }
 }

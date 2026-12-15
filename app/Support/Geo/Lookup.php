@@ -84,6 +84,31 @@ final class Lookup
     }
 
     /**
+     * The label of a chosen value, even when the record is in the trash, or
+     * null when there is no such record.
+     *
+     * @return array{id: int, label: string, trashed: bool}|null
+     */
+    public static function show(string $kind, int $id): ?array
+    {
+        $record = match ($kind) {
+            'countries' => Country::withTrashed()->find($id),
+            'regions' => Region::withTrashed()->find($id),
+            'districts' => District::withTrashed()->find($id),
+            'settlements' => Settlement::withTrashed()->find($id),
+            'streets' => Street::withTrashed()->find($id),
+            'street-types' => StreetType::withTrashed()->find($id),
+            default => throw self::unknown($kind),
+        };
+
+        if ($record === null) {
+            return null;
+        }
+
+        return ['id' => $record->id, 'label' => $record->label(), 'trashed' => $record->trashed()];
+    }
+
+    /**
      * An empty page.
      *
      * @return array{items: list<array{id: int, label: string}>, hasMore: bool}

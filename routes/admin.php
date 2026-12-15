@@ -40,5 +40,6 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
 
     Route::prefix('geo/lookup')->name('geo.lookup.')->controller(LookupController::class)->group(function () {
         Route::get('{kind}', 'search')->name('search')->whereIn('kind', Lookup::KINDS);
+        Route::get('{kind}/{id}', 'show')->name('show')->whereIn('kind', Lookup::KINDS)->whereNumber('id');
     });
 });
