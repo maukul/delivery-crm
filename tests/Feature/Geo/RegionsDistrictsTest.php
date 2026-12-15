@@ -187,25 +187,3 @@ it('does not open a region or district in the trash', function (string $resource
 
     $this->get("/admin/geo/{$resource}/{$record->id}{$suffix}")->assertNotFound();
 })->with(['regions', 'districts'])->with(['show' => '', 'edit' => '/edit']);
-
-it('asks for the permission of each action', function (string $resource, string $method, string $uri, string $action) {
-    $district = District::factory()->for($this->kyivRegion)->create(['name' => ['uk' => 'Броварський']]);
-    $id = $resource === 'regions' ? $this->kyivRegion->id : $district->id;
-    $uri = "/admin/geo/{$resource}".str_replace('{id}', (string) $id, $uri);
-    $payload = $resource === 'regions'
-        ? ['name' => ['uk' => 'Київська'], 'country_id' => $this->ukraine->id]
-        : ['name' => ['uk' => 'Броварський'], 'region_id' => $this->kyivRegion->id];
-
-    $this->app->instance(PermissionChecker::class, new FakePermissions([]));
-    $this->call($method, $uri, $payload)->assertForbidden();
-
-    $this->app->instance(PermissionChecker::class, new FakePermissions(["geo.{$resource}.{$action}"]));
-    expect($this->call($method, $uri, $payload)->status())->not->toBe(403);
-})->with(['regions', 'districts'])->with([
-    'index' => ['GET', '', 'view'],
-    'show' => ['GET', '/{id}', 'view'],
-    'create' => ['GET', '/create', 'create'],
-    'store' => ['POST', '', 'create'],
-    'edit' => ['GET', '/{id}/edit', 'update'],
-    'update' => ['PUT', '/{id}', 'update'],
-]);

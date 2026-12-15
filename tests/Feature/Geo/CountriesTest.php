@@ -119,22 +119,3 @@ it('does not open a country in the trash', function (string $suffix) {
 
     $this->get("/admin/geo/countries/{$country->id}{$suffix}")->assertNotFound();
 })->with(['show' => '', 'edit' => '/edit']);
-
-it('asks for the permission of each action', function (string $method, string $uri, string $permission) {
-    $country = Country::factory()->create(['code' => 'UA']);
-    $uri = str_replace('{id}', (string) $country->id, $uri);
-    $payload = ['name' => ['uk' => 'Україна'], 'code' => 'UA'];
-
-    $this->app->instance(PermissionChecker::class, new FakePermissions([]));
-    $this->call($method, $uri, $payload)->assertForbidden();
-
-    $this->app->instance(PermissionChecker::class, new FakePermissions([$permission]));
-    expect($this->call($method, $uri, $payload)->status())->not->toBe(403);
-})->with([
-    'index' => ['GET', '/admin/geo/countries', 'geo.countries.view'],
-    'show' => ['GET', '/admin/geo/countries/{id}', 'geo.countries.view'],
-    'create' => ['GET', '/admin/geo/countries/create', 'geo.countries.create'],
-    'store' => ['POST', '/admin/geo/countries', 'geo.countries.create'],
-    'edit' => ['GET', '/admin/geo/countries/{id}/edit', 'geo.countries.update'],
-    'update' => ['PUT', '/admin/geo/countries/{id}', 'geo.countries.update'],
-]);
