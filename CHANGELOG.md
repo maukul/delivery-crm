@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.13.1](https://github.com/maukul/delivery-crm/compare/v1.13.0...v1.13.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **dictionaries:** apply base currency rules when creating UAH ([1df3936](https://github.com/maukul/delivery-crm/commit/1df3936fd922616a37df63fcaa1ccf2b3b7d0f30))
+* **dictionaries:** guard base currency on create and cover service force delete ([9e7c2d1](https://github.com/maukul/delivery-crm/commit/9e7c2d16eb326729383d06276285e49bc98ae471))
+
 ## [1.13.0](https://github.com/maukul/delivery-crm/compare/v1.12.0...v1.13.0) (2026-12-14)
 
 
