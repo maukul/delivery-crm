@@ -187,12 +187,31 @@ export function createLookup(options: LookupOptions) {
 
 /**
  * Clear the value when any of its parents changes, so a district never stays chosen in another region.
+ * A value set together with its parents, as when filters come back from the address, stays.
  */
 export function clearOnConstraintChange(constraints: () => LookupConstraints, value: Ref<LookupValue | null>): void {
-    watch(
-        () => JSON.stringify(constraints()),
-        () => {
+    watch([() => JSON.stringify(constraints()), value], ([key, current], [previousKey, previous]) => {
+        if (key !== previousKey && current === previous) {
             value.value = null;
-        },
-    );
+        }
+    });
+}
+
+/**
+ * The value of a lookup filter from the address, labelled by the server; null when the address has
+ * none or the server did not label that very record.
+ */
+export function restoreLookupFilter(addressValue: string | undefined, labelled: LookupValue | null): LookupValue | null {
+    if (addressValue === undefined || addressValue === '' || labelled === null) {
+        return null;
+    }
+
+    return String(labelled.id) === addressValue ? labelled : null;
+}
+
+/**
+ * The value of a lookup filter for the address.
+ */
+export function lookupFilterParam(value: LookupValue | null): string {
+    return value === null ? '' : String(value.id);
 }

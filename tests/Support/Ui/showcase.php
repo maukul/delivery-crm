@@ -44,7 +44,7 @@ return [
     'ui/DataTable.vue' => ['Default', 'SortedAscending', 'SortedDescending', 'RowHover', 'RowSelected', 'Loading', 'Empty', 'NothingFound', 'WideScroll'],
     'ui/Dialog.vue' => ['Confirm', 'Irreversible', 'Discard', 'Processing', 'Form'],
     'ui/EmptyState.vue' => ['WithAction', 'WithoutAction'],
-    'ui/FilterPanel.vue' => ['NoFilters', 'ActiveFilters'],
+    'ui/FilterPanel.vue' => ['NoFilters', 'ActiveFilters', 'LookupFilters'],
     'ui/Formatted.vue' => ['Dates', 'Numbers', 'Money', 'Measures', 'Missing'],
     'ui/Icon.vue' => ['Default', 'Sizes', 'WithLabel', 'AllIcons'],
     'ui/LoadingIndicator.vue' => ['Inline', 'Skeleton'],

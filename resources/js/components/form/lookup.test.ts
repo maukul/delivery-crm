@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, ref } from 'vue';
-import { clearOnConstraintChange, createLookup, LOOKUP_DEBOUNCE_MS, lookupUrl, type LookupFetcher, type LookupPage, type LookupValue } from './lookup';
+import { clearOnConstraintChange, createLookup, LOOKUP_DEBOUNCE_MS, lookupFilterParam, lookupUrl, restoreLookupFilter, type LookupFetcher, type LookupPage, type LookupValue } from './lookup';
 
 type Call = { url: string; signal: AbortSignal; resolve: (page: LookupPage) => void; reject: (error: Error) => void };
 
@@ -180,5 +180,38 @@ describe('clearOnConstraintChange', () => {
         await nextTick();
 
         expect(value.value).toBeNull();
+    });
+
+    it('keeps a value set together with its parents', async () => {
+        const region = ref<number | null>(null);
+        const value = ref<LookupValue | null>(null);
+
+        clearOnConstraintChange(() => ({ region: region.value }), value);
+
+        region.value = 1;
+        value.value = { id: 9, label: 'Бориспільський (Київська)' };
+        await nextTick();
+
+        expect(value.value).toEqual({ id: 9, label: 'Бориспільський (Київська)' });
+    });
+});
+
+describe('lookup filters', () => {
+    const kyiv: LookupValue = { id: 5, label: 'Київська' };
+
+    it('restores the value the server labelled for the address', () => {
+        expect(restoreLookupFilter('5', kyiv)).toBe(kyiv);
+    });
+
+    it('restores nothing without a value in the address or a matching label', () => {
+        expect(restoreLookupFilter(undefined, kyiv)).toBeNull();
+        expect(restoreLookupFilter('', kyiv)).toBeNull();
+        expect(restoreLookupFilter('6', kyiv)).toBeNull();
+        expect(restoreLookupFilter('5', null)).toBeNull();
+    });
+
+    it('writes the id for the address', () => {
+        expect(lookupFilterParam(kyiv)).toBe('5');
+        expect(lookupFilterParam(null)).toBe('');
     });
 });
