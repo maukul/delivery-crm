@@ -328,6 +328,24 @@
             "code_locked": "The code does not change after creation."
         }
     },
+    "geo": {
+        "countries": {
+            "title": "Countries",
+            "create": "New country",
+            "columns": {
+                "name": "Name",
+                "code": "Code"
+            },
+            "fields": {
+                "name": "Name",
+                "code": "Code"
+            },
+            "hints": {
+                "code": "Two Latin letters under ISO 3166-1, such as UA."
+            },
+            "empty": "Add the countries the delivery service works with."
+        }
+    },
     "lookup": {
         "placeholder": "Start typing a name",
         "typeMore": "Type at least :count characters",
