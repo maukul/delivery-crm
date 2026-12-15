@@ -47,4 +47,27 @@ class LookupController extends Controller
 
         return response()->json($value);
     }
+
+    /**
+     * Active settlements with exactly the postal code in `code`, optionally
+     * in the country given by id in `country`.
+     */
+    public function postalCodes(Request $request): JsonResponse
+    {
+        $country = $request->filled('country') ? $request->integer('country') : null;
+
+        return response()->json(Lookup::postalCodes((string) $request->string('code'), $country, $request->integer('page', 1)));
+    }
+
+    /**
+     * The primary postal code of an active settlement, or null.
+     */
+    public function primaryPostalCode(int $settlement): JsonResponse
+    {
+        $code = Lookup::primaryPostalCode($settlement);
+
+        abort_if($code === false, Response::HTTP_NOT_FOUND);
+
+        return response()->json(['code' => $code]);
+    }
 }

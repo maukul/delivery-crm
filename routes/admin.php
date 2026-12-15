@@ -39,6 +39,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         ->whereNumber('currency');
 
     Route::prefix('geo/lookup')->name('geo.lookup.')->controller(LookupController::class)->group(function () {
+        Route::get('postal-codes', 'postalCodes')->name('postal-codes');
+        Route::get('settlements/{settlement}/postal-code', 'primaryPostalCode')->name('primary-postal-code')->whereNumber('settlement');
         Route::get('{kind}', 'search')->name('search')->whereIn('kind', Lookup::KINDS);
         Route::get('{kind}/{id}', 'show')->name('show')->whereIn('kind', Lookup::KINDS)->whereNumber('id');
     });

@@ -9,6 +9,7 @@ use App\Models\Geo\Region;
 use App\Models\Geo\Settlement;
 use App\Models\Geo\Street;
 use App\Models\Geo\StreetType;
+use App\Rules\PostalCode;
 use App\Support\Translations\Translations;
 use App\Support\Translations\TranslationsColumn;
 use App\Support\Translations\TranslationSearch;
@@ -106,6 +107,43 @@ final class Lookup
         }
 
         return ['id' => $record->id, 'label' => $record->label(), 'trashed' => $record->trashed()];
+    }
+
+    /**
+     * Active settlements with exactly this postal code, optionally in the
+     * country, each once, by name. A code of no known format finds nothing.
+     *
+     * @return array{items: list<array{id: int, label: string}>, hasMore: bool}
+     */
+    public static function postalCodes(string $code, ?int $countryId = null, int $page = 1): array
+    {
+        $code = PostalCode::normalize($code);
+        $country = $countryId === null ? null : Country::query()->find($countryId);
+
+        if (($countryId !== null && $country === null) || ! PostalCode::matches($code, $country?->code)) {
+            return self::nothing();
+        }
+
+        $query = Settlement::query()
+            ->whereHas('postalCodes', fn (Builder $postalCodes) => $postalCodes->where('code', $code))
+            ->when($country !== null, fn (Builder $settlements) => $settlements->where('country_id', $countryId));
+
+        return self::page('settlements', TranslationSearch::orderBy($query, 'name'), $page);
+    }
+
+    /**
+     * The primary postal code of an active settlement, null when it has no
+     * codes, or false when there is no such active settlement.
+     */
+    public static function primaryPostalCode(int $settlementId): string|false|null
+    {
+        $settlement = Settlement::query()->find($settlementId);
+
+        if ($settlement === null) {
+            return false;
+        }
+
+        return $settlement->postalCodes()->where('is_primary', true)->value('code');
     }
 
     /**
