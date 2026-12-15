@@ -4,12 +4,14 @@ use App\Http\Controllers\Admin\Dictionaries\CargoTypeController;
 use App\Http\Controllers\Admin\Dictionaries\CurrencyController;
 use App\Http\Controllers\Admin\Dictionaries\DeliveryTypeController;
 use App\Http\Controllers\Admin\Dictionaries\ServiceController;
+use App\Http\Controllers\Admin\Geo\LookupController;
 use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\Admin\LocaleController;
 use App\Models\CargoType;
 use App\Models\Currency;
 use App\Models\DeliveryType;
 use App\Models\Service;
+use App\Support\Geo\Lookup;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
@@ -35,4 +37,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::resource('currencies', CurrencyController::class)
         ->only(['index', 'create', 'store', 'edit', 'update'])
         ->whereNumber('currency');
+
+    Route::prefix('geo/lookup')->name('geo.lookup.')->controller(LookupController::class)->group(function () {
+        Route::get('{kind}', 'search')->name('search')->whereIn('kind', Lookup::KINDS);
+    });
 });

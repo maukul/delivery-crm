@@ -6,6 +6,7 @@ use App\Models\Concerns\LogsChanges;
 use App\Models\Concerns\Trashable;
 use App\Models\Concerns\UsesTimestampTz;
 use App\Models\Contracts\HasTrash;
+use App\Models\Contracts\Labelled;
 use App\Models\Geo\Concerns\NormalizesGeoText;
 use App\Models\Geo\Concerns\ReadsTrashedParents;
 use App\Support\Geo\CountryLock;
@@ -40,7 +41,7 @@ use Spatie\Activitylog\Models\Activity;
 #[Table('settlements')]
 #[Fillable(['country_id', 'region_id', 'district_id', 'name', 'kind', 'kind_short'])]
 #[UseFactory(SettlementFactory::class)]
-class Settlement extends Model implements HasTrash
+class Settlement extends Model implements HasTrash, Labelled
 {
     /** @use HasFactory<SettlementFactory> */
     use HasFactory, LogsChanges, NormalizesGeoText, ReadsTrashedParents, Translatable, Trashable, UsesTimestampTz;
