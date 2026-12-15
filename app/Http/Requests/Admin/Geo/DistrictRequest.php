@@ -41,6 +41,7 @@ class DistrictRequest extends FormRequest
 
         return [
             ...$rules,
+            'transfer_confirmed' => ['nullable', 'integer'],
             'region_id' => ['bail', 'required', 'integer', Rule::exists('regions', 'id')->whereNull('deleted_at')],
         ];
     }

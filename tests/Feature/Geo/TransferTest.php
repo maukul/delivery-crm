@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Inertia\Support\SessionKey;
 
 beforeEach(fn () => app()->setLocale('uk'));
 
@@ -170,4 +171,97 @@ it('sees no move when the parent id comes as a string', function () {
     $example = transferExample();
 
     expect(app(TransferChildren::class)->preview($example['brovary'], ['region_id' => (string) $example['kyiv']->id]))->toBe([]);
+});
+
+/**
+ * The form of the Brovary district sent with a new region.
+ *
+ * @param  array{kyiv: Region, chernihiv: Region, brovary: District}  $example
+ * @return array<string, mixed>
+ */
+function brovaryForm(array $example, Region $region, ?int $confirmed = null): array
+{
+    return array_filter([
+        'name' => ['uk' => 'Броварський'],
+        'region_id' => $region->id,
+        'transfer_confirmed' => $confirmed,
+    ], fn (mixed $value): bool => $value !== null);
+}
+
+it('asks to confirm the move in the form and gives the count to confirm', function (?int $confirmed) {
+    $example = transferExample();
+    $url = "/admin/geo/districts/{$example['brovary']->id}";
+
+    $response = $this->from("{$url}/edit")
+        ->put($url, brovaryForm($example, $example['chernihiv'], $confirmed))
+        ->assertRedirect("{$url}/edit")
+        ->assertSessionHasErrors(['transfer' => 'Разом із записом буде перенесено: населені пункти — 40. Перенести?']);
+
+    expect(session(SessionKey::FLASH_DATA)['transfer'] ?? null)->toBe(['count' => 40])
+        ->and($example['brovary']->fresh()->region_id)->toBe($example['kyiv']->id)
+        ->and(Settlement::withTrashed()->where('region_id', $example['chernihiv']->id)->count())->toBe(0);
+})->with(['not confirmed' => [null], 'confirmed another count' => [39]]);
+
+it('moves a district with its settlements once confirmed and says what moved', function () {
+    $example = transferExample();
+
+    $response = $this->put("/admin/geo/districts/{$example['brovary']->id}", brovaryForm($example, $example['chernihiv'], 40))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect('/admin/geo/districts');
+
+    $toasts = session(SessionKey::FLASH_DATA)['toasts'];
+
+    expect(array_column($toasts, 'message'))->toBe([
+        'Запис «Броварський» збережено.',
+        'Разом із записом перенесено: населені пункти — 40.',
+    ])
+        ->and($example['brovary']->fresh()->region_id)->toBe($example['chernihiv']->id)
+        ->and(Settlement::withTrashed()->where('district_id', $example['brovary']->id)->pluck('region_id')->unique()->all())->toBe([$example['chernihiv']->id]);
+});
+
+it('moves a region to another country with its districts and settlements once confirmed', function () {
+    $example = transferExample();
+    $poland = Country::factory()->create(['code' => 'PL']);
+    $form = ['name' => ['uk' => 'Київська'], 'country_id' => $poland->id];
+
+    $this->put("/admin/geo/regions/{$example['kyiv']->id}", $form)
+        ->assertSessionHasErrors(['transfer' => 'Разом із записом буде перенесено: райони — 1, населені пункти — 40. Перенести?']);
+
+    $this->put("/admin/geo/regions/{$example['kyiv']->id}", [...$form, 'transfer_confirmed' => 41])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect('/admin/geo/regions');
+
+    expect($example['kyiv']->fresh()->country_id)->toBe($poland->id)
+        ->and(Settlement::withTrashed()->where('region_id', $example['kyiv']->id)->pluck('country_id')->unique()->all())->toBe([$poland->id]);
+});
+
+it('rejects a confirmed move that would duplicate a settlement on the parent field', function () {
+    $example = transferExample();
+    Settlement::factory()->inRegion($example['chernihiv'])->create(['name' => ['uk' => 'Гора']]);
+    Settlement::factory()->inDistrict($example['brovary'])->create(['name' => ['uk' => 'Гора']]);
+
+    $this->put("/admin/geo/districts/{$example['brovary']->id}", brovaryForm($example, $example['chernihiv'], 41))
+        ->assertSessionHasErrors('region_id');
+
+    expect($example['brovary']->fresh()->region_id)->toBe($example['kyiv']->id);
+});
+
+it('saves without confirmation when nothing moves along', function () {
+    $example = transferExample();
+    $empty = District::factory()->for($example['kyiv'])->create(['name' => ['uk' => 'Порожній']]);
+
+    $this->put("/admin/geo/districts/{$example['brovary']->id}", ['name' => ['uk' => 'Броварський р-н'], 'region_id' => (string) $example['kyiv']->id])
+        ->assertSessionHasNoErrors();
+    $this->put("/admin/geo/districts/{$empty->id}", ['name' => ['uk' => 'Порожній'], 'region_id' => $example['chernihiv']->id])
+        ->assertSessionHasNoErrors();
+
+    expect($example['brovary']->fresh()->name->get('uk'))->toBe('Броварський р-н')
+        ->and($empty->fresh()->region_id)->toBe($example['chernihiv']->id);
+});
+
+it('rejects a confirmation that is not a whole number', function () {
+    $example = transferExample();
+
+    $this->put("/admin/geo/districts/{$example['brovary']->id}", [...brovaryForm($example, $example['chernihiv']), 'transfer_confirmed' => 'all'])
+        ->assertSessionHasErrors('transfer_confirmed');
 });

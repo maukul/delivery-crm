@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin\Geo;
 
+use App\Actions\Geo\TransferChildren;
+use App\Actions\Geo\UpdateWithChildren;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Geo\RegionRequest;
 use App\Models\Geo\Region;
@@ -124,11 +126,18 @@ class RegionController extends Controller
         ]);
     }
 
-    public function update(RegionRequest $request, Region $region): RedirectResponse
+    public function update(RegionRequest $request, Region $region, UpdateWithChildren $save): RedirectResponse
     {
-        $region->update($request->validated());
+        $confirmed = $request->validated('transfer_confirmed');
+        $moved = $save->handle($region, $request->safe()->except('transfer_confirmed'), $confirmed === null ? null : (int) $confirmed);
 
-        return $this->saved($region);
+        $response = $this->saved($region);
+
+        if ($moved !== []) {
+            Toast::push(Toast::INFO, __('geo.transfer.done', ['items' => TransferChildren::describe($moved)]));
+        }
+
+        return $response;
     }
 
     /**

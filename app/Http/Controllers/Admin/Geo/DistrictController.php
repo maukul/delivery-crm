@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin\Geo;
 
+use App\Actions\Geo\TransferChildren;
+use App\Actions\Geo\UpdateWithChildren;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Geo\DistrictRequest;
 use App\Models\Geo\District;
@@ -134,11 +136,18 @@ class DistrictController extends Controller
         ]);
     }
 
-    public function update(DistrictRequest $request, District $district): RedirectResponse
+    public function update(DistrictRequest $request, District $district, UpdateWithChildren $save): RedirectResponse
     {
-        $district->update($request->validated());
+        $confirmed = $request->validated('transfer_confirmed');
+        $moved = $save->handle($district, $request->safe()->except('transfer_confirmed'), $confirmed === null ? null : (int) $confirmed);
 
-        return $this->saved($district);
+        $response = $this->saved($district);
+
+        if ($moved !== []) {
+            Toast::push(Toast::INFO, __('geo.transfer.done', ['items' => TransferChildren::describe($moved)]));
+        }
+
+        return $response;
     }
 
     /**

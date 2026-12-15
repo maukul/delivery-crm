@@ -40,6 +40,7 @@ class RegionRequest extends FormRequest
 
         return [
             ...$rules,
+            'transfer_confirmed' => ['nullable', 'integer'],
             'country_id' => ['bail', 'required', 'integer', Rule::exists('countries', 'id')->whereNull('deleted_at')],
         ];
     }
