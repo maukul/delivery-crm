@@ -13,6 +13,7 @@ return [
     'form/Checkbox.vue' => ['Default', 'Checked', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Error'],
     'form/ErrorSummary.vue' => ['Default', 'SingleError'],
     'form/FormField.vue' => ['Default', 'Required', 'WithHint', 'Error', 'Computed', 'LongLabel'],
+    'form/LookupField.vue' => ['Default', 'TypeMore', 'Loading', 'Results', 'NothingFound', 'LoadError', 'Selected', 'Trashed', 'Disabled', 'Error'],
     'form/NumberInput.vue' => ['Default', 'Currency', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Error', 'Computed'],
     'form/RadioGroup.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'Disabled', 'DisabledOption', 'Error'],
     'form/SelectField.vue' => ['Default', 'Placeholder', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Error'],
