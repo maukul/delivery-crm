@@ -4,6 +4,11 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         flashDataType: {
             toasts?: Toast[];
+            /**
+             * How many records a change of the parent moves along: sent back as `transfer_confirmed`
+             * once the staff member confirms.
+             */
+            transfer?: { count: number };
         };
     }
 }

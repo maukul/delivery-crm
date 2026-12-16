@@ -113,7 +113,12 @@
         "saving": "Збереження…",
         "sessionExpired": "Сесія застаріла. Натисніть «Зберегти» ще раз.",
         "editTitle": "Редагування: :title",
-        "saved": "Запис «:title» збережено."
+        "saved": "Запис «:title» збережено.",
+        "transfer": {
+            "title": "Перенести разом із вкладеними записами?",
+            "confirm": "Перенести",
+            "processing": "Перенесення…"
+        }
     },
     "translations": {
         "filled": "заповнено",
@@ -192,6 +197,20 @@
             "restore": "Відновити",
             "forceDelete": "Видалити остаточно"
         }
+    },
+    "history": {
+        "title": "Історія змін",
+        "system": "система",
+        "events": {
+            "created": "Створено",
+            "updated": "Змінено",
+            "deleted": "Видалено в кошик",
+            "restored": "Відновлено",
+            "force-deleted": "Видалено остаточно"
+        },
+        "none": "Змін ще немає.",
+        "became": "стало",
+        "emptyValue": "порожньо"
     },
     "dialogs": {
         "moveToTrash": {
@@ -326,6 +345,67 @@
         },
         "hints": {
             "code_locked": "Код не змінюється після створення."
+        }
+    },
+    "geo": {
+        "groups": {
+            "main": "Основне"
+        },
+        "countries": {
+            "title": "Країни",
+            "create": "Нова країна",
+            "columns": {
+                "name": "Назва",
+                "code": "Код"
+            },
+            "fields": {
+                "name": "Назва",
+                "code": "Код"
+            },
+            "hints": {
+                "code": "Дві латинські літери за ISO 3166-1, наприклад UA."
+            },
+            "empty": "Додайте країни, з якими працює служба доставки."
+        },
+        "regions": {
+            "title": "Області",
+            "create": "Нова область",
+            "columns": {
+                "name": "Назва",
+                "country": "Країна"
+            },
+            "fields": {
+                "name": "Назва",
+                "country_id": "Країна"
+            },
+            "filters": {
+                "country": "Країна"
+            },
+            "empty": "Додайте області країн."
+        },
+        "districts": {
+            "title": "Райони",
+            "create": "Новий район",
+            "columns": {
+                "name": "Назва",
+                "region": "Область",
+                "country": "Країна"
+            },
+            "fields": {
+                "name": "Назва",
+                "region_id": "Область",
+                "country": "Країна"
+            },
+            "filters": {
+                "country": "Країна",
+                "region": "Область"
+            },
+            "empty": "Додайте райони областей."
+        },
+        "history": {
+            "aliases": "Альтернативні назви",
+            "postal_codes": "Поштові індекси",
+            "primary_postal_code": "Основний індекс"
         }
     },
     "lookup": {

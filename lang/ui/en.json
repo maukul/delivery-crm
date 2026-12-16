@@ -113,7 +113,12 @@
         "saving": "Saving…",
         "sessionExpired": "The session has expired. Press “Save” again.",
         "editTitle": "Edit: :title",
-        "saved": "The record “:title” is saved."
+        "saved": "The record “:title” is saved.",
+        "transfer": {
+            "title": "Move the nested records too?",
+            "confirm": "Move",
+            "processing": "Moving…"
+        }
     },
     "translations": {
         "filled": "filled",
@@ -192,6 +197,20 @@
             "restore": "Restore",
             "forceDelete": "Delete permanently"
         }
+    },
+    "history": {
+        "title": "Change history",
+        "system": "system",
+        "events": {
+            "created": "Created",
+            "updated": "Changed",
+            "deleted": "Moved to the trash",
+            "restored": "Restored",
+            "force-deleted": "Deleted for good"
+        },
+        "none": "No changes yet.",
+        "became": "became",
+        "emptyValue": "empty"
     },
     "dialogs": {
         "moveToTrash": {
@@ -326,6 +345,67 @@
         },
         "hints": {
             "code_locked": "The code does not change after creation."
+        }
+    },
+    "geo": {
+        "groups": {
+            "main": "Main"
+        },
+        "countries": {
+            "title": "Countries",
+            "create": "New country",
+            "columns": {
+                "name": "Name",
+                "code": "Code"
+            },
+            "fields": {
+                "name": "Name",
+                "code": "Code"
+            },
+            "hints": {
+                "code": "Two Latin letters under ISO 3166-1, such as UA."
+            },
+            "empty": "Add the countries the delivery service works with."
+        },
+        "regions": {
+            "title": "Regions",
+            "create": "New region",
+            "columns": {
+                "name": "Name",
+                "country": "Country"
+            },
+            "fields": {
+                "name": "Name",
+                "country_id": "Country"
+            },
+            "filters": {
+                "country": "Country"
+            },
+            "empty": "Add the regions of countries."
+        },
+        "districts": {
+            "title": "Districts",
+            "create": "New district",
+            "columns": {
+                "name": "Name",
+                "region": "Region",
+                "country": "Country"
+            },
+            "fields": {
+                "name": "Name",
+                "region_id": "Region",
+                "country": "Country"
+            },
+            "filters": {
+                "country": "Country",
+                "region": "Region"
+            },
+            "empty": "Add the districts of regions."
+        },
+        "history": {
+            "aliases": "Alternative names",
+            "postal_codes": "Postal codes",
+            "primary_postal_code": "Primary postal code"
         }
     },
     "lookup": {

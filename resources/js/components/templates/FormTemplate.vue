@@ -31,8 +31,12 @@ const props = withDefaults(
          * The list of the section, where «Cancel» leads when the form was opened from no admin page.
          */
         listUrl: string;
+        /**
+         * Ask the transfer question at once with this count, for stories; the form must have the `transfer` error.
+         */
+        defaultTransferCount?: number;
     }>(),
-    { breadcrumbs: () => [] },
+    { breadcrumbs: () => [], defaultTransferCount: undefined },
 );
 
 defineSlots<{
@@ -48,11 +52,18 @@ const { t } = useTrans();
 const summary = useTemplateRef<InstanceType<typeof ErrorSummary>>('summary');
 
 /**
- * Errors of the last answer, linked to their fields.
+ * The error under which the server asks to confirm moving the children along with a new parent.
+ * It belongs to no field: the form asks it in a dialog.
+ */
+const TRANSFER_ERROR = 'transfer';
+
+/**
+ * Errors of the last answer, linked to their fields. The transfer question goes to its dialog; without
+ * the count to confirm it stays in the summary, so the save never fails silently.
  */
 const errors = computed<FormError[]>(() =>
     Object.entries(props.form.errors as Record<string, string | undefined>)
-        .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+        .filter((entry): entry is [string, string] => typeof entry[1] === 'string' && (entry[0] !== TRANSFER_ERROR || transferCount.value === null))
         .map(([field, message]) => ({ field, message, id: controlId(field) })),
 );
 
@@ -92,15 +103,43 @@ function answer(discard: boolean): void {
 
 onBeforeUnmount(() => answer(true));
 
-function save(): void {
+/**
+ * The question «Move the children too?», with the count the server expects back on confirmation.
+ */
+const transferMessage = computed<string>(() => (props.form.errors as Record<string, string | undefined>)[TRANSFER_ERROR] ?? '');
+
+const transferCount = ref<number | null>(props.defaultTransferCount ?? null);
+const transferOpen = ref<boolean>(transferCount.value !== null && transferMessage.value !== '');
+
+/**
+ * Send the form; after a confirmed transfer it carries the count the staff member agreed to.
+ */
+function save(transferConfirmed: number | null = null): void {
     if (props.form.processing) {
         return;
     }
 
+    // A new answer brings its own count; an old one must not confirm a different transfer.
+    transferCount.value = null;
+    props.form.transform((data) => (transferConfirmed === null ? data : { ...data, transfer_confirmed: transferConfirmed }));
+
     props.form.submit(props.method, props.action, {
         preserveScroll: true,
-        onError: () => {
+        onFlash: (flash) => {
+            transferCount.value = flash.transfer?.count ?? null;
+        },
+        onError: (errors) => {
+            if (errors[TRANSFER_ERROR] !== undefined && transferCount.value !== null) {
+                transferOpen.value = true;
+
+                return;
+            }
+
+            transferOpen.value = false;
             void nextTick(() => summary.value?.focus());
+        },
+        onSuccess: () => {
+            transferOpen.value = false;
         },
         onHttpException: (response) => {
             if (response.status !== 419) {
@@ -121,6 +160,15 @@ function save(): void {
     });
 }
 
+/**
+ * «Cancel» in the transfer question: nothing is saved and the form keeps what was typed.
+ */
+function keepEditing(): void {
+    transferOpen.value = false;
+    transferCount.value = null;
+    props.form.clearErrors(TRANSFER_ERROR as never);
+}
+
 function cancel(): void {
     router.visit(navigationHistory.previous() ?? props.listUrl);
 }
@@ -128,7 +176,7 @@ function cancel(): void {
 
 <template>
     <AdminPage :title="title" :breadcrumbs="breadcrumbs">
-        <form class="flex max-w-(--layout-screen-md) flex-col gap-4" novalidate @submit.prevent="save">
+        <form class="flex max-w-(--layout-screen-md) flex-col gap-4" novalidate @submit.prevent="save()">
             <ErrorSummary ref="summary" :errors="errors" />
             <slot />
             <div class="flex flex-wrap items-center gap-2">
@@ -147,6 +195,17 @@ function cancel(): void {
             :cancel-label="t('ui.dialogs.discard.cancel')"
             @update:open="(open) => !open && answer(false)"
             @confirm="answer(true)"
+        />
+        <Dialog
+            :open="transferOpen"
+            variant="confirm"
+            :title="t('ui.form.transfer.title')"
+            :description="transferMessage"
+            :confirm-label="t('ui.form.transfer.confirm')"
+            :processing-label="t('ui.form.transfer.processing')"
+            :processing="form.processing"
+            @update:open="(open) => !open && keepEditing()"
+            @confirm="save(transferCount)"
         />
     </AdminPage>
 </template>

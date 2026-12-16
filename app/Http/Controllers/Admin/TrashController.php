@@ -96,7 +96,12 @@ class TrashController extends Controller
      */
     public function destroy(Request $request, MoveToTrash $action): RedirectResponse
     {
-        return $this->attempt($request, fn () => $action->handle($this->model($request), $this->id($request)), 'trash.moved');
+        return $this->attempt(
+            $request,
+            fn () => $action->handle($this->model($request), $this->id($request)),
+            'trash.moved',
+            self::localAddress($request, $request->input('redirect')),
+        );
     }
 
     /**
@@ -192,7 +197,8 @@ class TrashController extends Controller
     }
 
     /**
-     * Run a trash action and go back with a toast about it.
+     * Run a trash action and go back with a toast about it, or on success
+     * to $successRedirect when one is given.
      *
      * A record that another window has already restored, deleted or moved to
      * the trash is not found. The admin client then goes back to the same
@@ -202,7 +208,7 @@ class TrashController extends Controller
      *
      * @throws ModelNotFoundException<Model> outside the admin client
      */
-    private function attempt(Request $request, Closure $action, string $successKey): RedirectResponse
+    private function attempt(Request $request, Closure $action, string $successKey, ?string $successRedirect = null): RedirectResponse
     {
         try {
             $record = $action();
@@ -222,7 +228,28 @@ class TrashController extends Controller
 
         Toast::push(Toast::SUCCESS, __($successKey, ['title' => $record->trashTitle()]));
 
-        return back();
+        return $successRedirect === null ? back() : redirect($successRedirect);
+    }
+
+    /**
+     * An address on this site, such as `/admin/geo/countries` or the same
+     * with this site's scheme and host, or null. The page of a record names
+     * its list here: once the record is in the trash, going back would open
+     * a page that is gone.
+     */
+    private static function localAddress(Request $request, mixed $address): ?string
+    {
+        if (! is_string($address)) {
+            return null;
+        }
+
+        $site = $request->getSchemeAndHttpHost();
+
+        if (str_starts_with($address, $site.'/')) {
+            $address = substr($address, strlen($site));
+        }
+
+        return preg_match('#^/(?![/\\\\])#', $address) === 1 ? $address : null;
     }
 
     private function timestamp(mixed $value): ?string
