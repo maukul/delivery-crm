@@ -113,7 +113,12 @@
         "saving": "Saving…",
         "sessionExpired": "The session has expired. Press “Save” again.",
         "editTitle": "Edit: :title",
-        "saved": "The record “:title” is saved."
+        "saved": "The record “:title” is saved.",
+        "transfer": {
+            "title": "Move the nested records too?",
+            "confirm": "Move",
+            "processing": "Moving…"
+        }
     },
     "translations": {
         "filled": "filled",

@@ -16,7 +16,7 @@ type CityForm = {
 /**
  * A city form with a translated name, a code and a number, in the given state.
  */
-function story(state: { errors?: Record<string, string>; processing?: boolean; values?: Partial<CityForm> } = {}) {
+function story(state: { errors?: Record<string, string>; processing?: boolean; values?: Partial<CityForm>; transferCount?: number } = {}) {
     return () => ({
         components: { FormTemplate, FormField, TextInput, NumberInput, TranslationField, Panel },
         setup: () => {
@@ -25,7 +25,7 @@ function story(state: { errors?: Record<string, string>; processing?: boolean; v
             form.errors = state.errors ?? {};
             form.processing = state.processing ?? false;
 
-            return { form };
+            return { form, transferCount: state.transferCount };
         },
         template: `
             <FormTemplate
@@ -35,6 +35,7 @@ function story(state: { errors?: Record<string, string>; processing?: boolean; v
                 method="put"
                 action="/admin/cities/1"
                 list-url="/admin/cities"
+                :default-transfer-count="transferCount"
             >
                 <Panel title="Основне">
                     <div class="flex flex-col gap-4">
@@ -80,3 +81,14 @@ export const WithErrors: Story = {
  * Saving in progress: «Save» shows it and ignores more presses.
  */
 export const Saving: Story = { render: story({ processing: true }) };
+
+/**
+ * A new parent moves the children along: the form asks first, names what and how many, and saves
+ * only after the confirmation.
+ */
+export const TransferQuestion: Story = {
+    render: story({
+        errors: { transfer: 'Разом із записом буде перенесено: 40 населених пунктів. Перенести?' },
+        transferCount: 40,
+    }),
+};

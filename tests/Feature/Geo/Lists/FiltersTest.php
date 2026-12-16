@@ -30,7 +30,7 @@ function filteredGeoNames(string $resource, array $filter): array
 {
     $response = test()->get("/admin/geo/{$resource}?".http_build_query(['filter' => $filter]))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Admin/Geo/'.ucfirst($resource).'/Index', false));
+        ->assertInertia(fn (Assert $page) => $page->component('Admin/Geo/'.ucfirst($resource).'/Index'));
 
     return array_column($response->inertiaProps('items.data'), 'name');
 }

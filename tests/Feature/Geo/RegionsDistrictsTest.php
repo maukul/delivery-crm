@@ -105,7 +105,7 @@ it('shows a district with its region and country', function () {
     $this->get("/admin/geo/districts/{$district->id}")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Districts/Show', false)
+            ->component('Admin/Geo/Districts/Show')
             ->where('title', 'Броварський (Київська)')
             ->where('district.name', ['uk' => 'Броварський', 'en' => 'Brovary'])
             ->where('district.region', 'Київська')
@@ -120,7 +120,7 @@ it('shows a region with its country', function () {
     $this->get("/admin/geo/regions/{$this->kyivRegion->id}")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Regions/Show', false)
+            ->component('Admin/Geo/Regions/Show')
             ->where('title', 'Київська')
             ->where('region.name', ['uk' => 'Київська', 'en' => 'Kyiv'])
             ->where('region.country', 'Україна')
@@ -133,7 +133,7 @@ it('opens the forms with the chosen parent labelled for the lookup', function ()
     $this->get("/admin/geo/regions/{$this->kyivRegion->id}/edit")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Regions/Edit', false)
+            ->component('Admin/Geo/Regions/Edit')
             ->where('title', 'Редагування: Київська')
             ->where('action', route('admin.geo.regions.update', $this->kyivRegion))
             ->where('region', ['name' => ['uk' => 'Київська', 'en' => 'Kyiv'], 'country_id' => $this->ukraine->id])
@@ -143,7 +143,7 @@ it('opens the forms with the chosen parent labelled for the lookup', function ()
     $this->get("/admin/geo/districts/{$district->id}/edit")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Districts/Edit', false)
+            ->component('Admin/Geo/Districts/Edit')
             ->where('district', ['name' => ['uk' => 'Броварський'], 'region_id' => $this->kyivRegion->id])
             ->where('choices.region', ['id' => $this->kyivRegion->id, 'label' => 'Київська', 'trashed' => false])
             ->where('lookupUrls.region', route('admin.geo.lookup.search', ['kind' => 'regions'])));
@@ -151,7 +151,7 @@ it('opens the forms with the chosen parent labelled for the lookup', function ()
     $this->get('/admin/geo/districts/create')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Districts/Create', false)
+            ->component('Admin/Geo/Districts/Create')
             ->where('title', 'Новий район')
             ->where('district', ['name' => [], 'region_id' => null])
             ->where('choices.region', null));
@@ -165,7 +165,7 @@ it('lists regions and districts by name with their parents', function () {
     $this->get('/admin/geo/regions')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Regions/Index', false)
+            ->component('Admin/Geo/Regions/Index')
             ->where('title', 'Області')
             ->where('items.data.0.name', 'Київська')
             ->where('items.data.0.country', 'Україна')
@@ -175,7 +175,7 @@ it('lists regions and districts by name with their parents', function () {
     $this->get('/admin/geo/districts?sort=name&direction=desc')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Districts/Index', false)
+            ->component('Admin/Geo/Districts/Index')
             ->where('title', 'Райони')
             ->where('items.data.0.name', 'Стрийський')
             ->where('items.data.0.region', 'Львівська')
