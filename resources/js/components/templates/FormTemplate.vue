@@ -58,11 +58,12 @@ const summary = useTemplateRef<InstanceType<typeof ErrorSummary>>('summary');
 const TRANSFER_ERROR = 'transfer';
 
 /**
- * Errors of the last answer, linked to their fields.
+ * Errors of the last answer, linked to their fields. The transfer question goes to its dialog; without
+ * the count to confirm it stays in the summary, so the save never fails silently.
  */
 const errors = computed<FormError[]>(() =>
     Object.entries(props.form.errors as Record<string, string | undefined>)
-        .filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[0] !== TRANSFER_ERROR)
+        .filter((entry): entry is [string, string] => typeof entry[1] === 'string' && (entry[0] !== TRANSFER_ERROR || transferCount.value === null))
         .map(([field, message]) => ({ field, message, id: controlId(field) })),
 );
 
