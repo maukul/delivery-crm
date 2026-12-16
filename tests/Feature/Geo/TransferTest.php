@@ -265,3 +265,68 @@ it('rejects a confirmation that is not a whole number', function () {
     $this->put("/admin/geo/districts/{$example['brovary']->id}", [...brovaryForm($example, $example['chernihiv']), 'transfer_confirmed' => 'all'])
         ->assertSessionHasErrors('transfer_confirmed');
 });
+
+/**
+ * Gora of Brovary district with two streets, one of them in the trash, and
+ * the form that moves it to Chernihiv region.
+ *
+ * @return array{settlement: Settlement, form: array<string, mixed>}
+ */
+function goraWithStreets(array $example): array
+{
+    $settlement = Settlement::factory()->inDistrict($example['brovary'])->create(['name' => ['uk' => 'Гора']]);
+    Street::factory()->count(2)->for($settlement)->create();
+    $settlement->streets()->first()->delete();
+
+    return ['settlement' => $settlement, 'form' => [
+        'name' => ['uk' => 'Гора'],
+        'country_id' => $example['ukraine']->id,
+        'region_id' => $example['chernihiv']->id,
+        'district_id' => null,
+    ]];
+}
+
+it('asks to confirm the move of a settlement with its streets', function (?int $confirmed) {
+    $example = transferExample();
+    ['settlement' => $settlement, 'form' => $form] = goraWithStreets($example);
+
+    $this->put("/admin/geo/settlements/{$settlement->id}", [...$form, 'transfer_confirmed' => $confirmed])
+        ->assertSessionHasErrors(['transfer' => 'Разом із записом буде перенесено: вулиці — 2. Перенести?']);
+
+    expect(session(SessionKey::FLASH_DATA)['transfer'] ?? null)->toBe(['count' => 2])
+        ->and($settlement->fresh()->only(['region_id', 'district_id']))->toBe(['region_id' => $example['kyiv']->id, 'district_id' => $example['brovary']->id]);
+})->with(['not confirmed' => [null], 'confirmed another count' => [1]]);
+
+it('moves a settlement with its streets once confirmed and says what moved', function () {
+    $example = transferExample();
+    ['settlement' => $settlement, 'form' => $form] = goraWithStreets($example);
+
+    $this->put("/admin/geo/settlements/{$settlement->id}", [...$form, 'transfer_confirmed' => 2])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect('/admin/geo/settlements');
+
+    expect(array_column(session(SessionKey::FLASH_DATA)['toasts'], 'message'))->toBe([
+        'Запис «Гора (Чернігівська)» збережено.',
+        'Разом із записом перенесено: вулиці — 2.',
+    ])
+        ->and($settlement->fresh()->only(['region_id', 'district_id']))->toBe(['region_id' => $example['chernihiv']->id, 'district_id' => null])
+        ->and(Street::withTrashed()->where('settlement_id', $settlement->id)->count())->toBe(2);
+});
+
+it('saves a settlement without streets or without a new place without confirmation', function () {
+    $example = transferExample();
+    ['settlement' => $settlement, 'form' => $form] = goraWithStreets($example);
+    $empty = Settlement::factory()->inDistrict($example['brovary'])->create(['name' => ['uk' => 'Порожня']]);
+
+    $this->put("/admin/geo/settlements/{$settlement->id}", [
+        ...$form,
+        'name' => ['uk' => 'Гора Нова'],
+        'region_id' => (string) $example['kyiv']->id,
+        'district_id' => (string) $example['brovary']->id,
+    ])->assertSessionHasNoErrors();
+    $this->put("/admin/geo/settlements/{$empty->id}", [...$form, 'name' => ['uk' => 'Порожня']])
+        ->assertSessionHasNoErrors();
+
+    expect($settlement->fresh()->name->get('uk'))->toBe('Гора Нова')
+        ->and($empty->fresh()->region_id)->toBe($example['chernihiv']->id);
+});

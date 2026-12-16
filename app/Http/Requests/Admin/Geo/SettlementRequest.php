@@ -64,6 +64,7 @@ class SettlementRequest extends FormRequest
             'postal_codes.*' => ['array:code,primary'],
             'postal_codes.*.code' => ['required', new PostalCode($this->countryCode())],
             'postal_codes.*.primary' => ['nullable', 'boolean'],
+            'transfer_confirmed' => ['nullable', 'integer'],
         ];
     }
 
@@ -119,6 +120,17 @@ class SettlementRequest extends FormRequest
     public function settlement(): array
     {
         return $this->safe()->only(['name', 'kind', 'kind_short', 'country_id', 'region_id', 'district_id']);
+    }
+
+    /**
+     * The count of streets the staff member agreed to move with the
+     * settlement, or null before the question.
+     */
+    public function confirmedTransfer(): ?int
+    {
+        $confirmed = $this->validated('transfer_confirmed');
+
+        return $confirmed === null ? null : (int) $confirmed;
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Geo;
 
 use App\Actions\Geo\SaveSettlement;
+use App\Actions\Geo\TransferChildren;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Geo\SettlementRequest;
 use App\Models\Geo\Country;
@@ -186,9 +187,14 @@ class SettlementController extends Controller
 
     public function update(SettlementRequest $request, Settlement $settlement, SaveSettlement $save): RedirectResponse
     {
-        $settlement = $save->handle($settlement, $request->settlement(), $request->aliases(), $request->postalCodes());
+        $settlement = $save->handle($settlement, $request->settlement(), $request->aliases(), $request->postalCodes(), $request->confirmedTransfer(), $moved);
+        $response = $this->saved($settlement);
 
-        return $this->saved($settlement);
+        if ($moved !== null && $moved !== []) {
+            Toast::push(Toast::INFO, __('geo.transfer.done', ['items' => TransferChildren::describe($moved)]));
+        }
+
+        return $response;
     }
 
     /**
