@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0](https://github.com/maukul/delivery-crm/compare/v1.13.1...v1.14.0) (2026-12-15)
+
+
+### Features
+
+* **geography:** suggest geography records in choice fields ([8c8ac26](https://github.com/maukul/delivery-crm/commit/8c8ac2677dc0ce0f4aecfb96eb9aef0e6ff39b05))
+
 ## [1.13.1](https://github.com/maukul/delivery-crm/compare/v1.13.0...v1.13.1) (2026-12-15)
 
 
