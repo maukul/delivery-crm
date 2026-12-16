@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Geo\CountryRequest;
 use App\Models\Geo\Country;
 use App\Support\Admin\Abilities;
+use App\Support\Admin\ActivityPresenter;
 use App\Support\Admin\CodeSearch;
 use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
@@ -83,6 +84,10 @@ class CountryController extends Controller
         return Inertia::render('Admin/Geo/Countries/Show', [
             'title' => $country->label(),
             'country' => self::fields($country),
+            'history' => ActivityPresenter::for($country, [
+                'name' => 'ui.geo.countries.fields.name',
+                'code' => 'ui.geo.countries.fields.code',
+            ]),
             'abilities' => Abilities::resolve($can, [
                 'update' => $abilities['update'],
                 'delete' => $abilities['delete'],

@@ -110,6 +110,7 @@ it('shows a district with its region and country', function () {
             ->where('district.name', ['uk' => 'Броварський', 'en' => 'Brovary'])
             ->where('district.region', 'Київська')
             ->where('district.country', 'Україна')
+            ->where('history.0.changes.1', ['field' => 'Область', 'old' => null, 'new' => 'Київська'])
             ->where('abilities', ['update' => false, 'delete' => true])
             ->where('editUrl', route('admin.geo.districts.edit', $district))
             ->where('destroyUrl', route('admin.geo.districts.destroy', $district->id)));
@@ -122,7 +123,8 @@ it('shows a region with its country', function () {
             ->component('Admin/Geo/Regions/Show', false)
             ->where('title', 'Київська')
             ->where('region.name', ['uk' => 'Київська', 'en' => 'Kyiv'])
-            ->where('region.country', 'Україна'));
+            ->where('region.country', 'Україна')
+            ->where('history.0.changes.1', ['field' => 'Країна', 'old' => null, 'new' => 'Україна (UA)']));
 });
 
 it('opens the forms with the chosen parent labelled for the lookup', function () {

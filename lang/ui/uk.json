@@ -193,6 +193,16 @@
             "forceDelete": "Видалити остаточно"
         }
     },
+    "history": {
+        "system": "система",
+        "events": {
+            "created": "Створено",
+            "updated": "Змінено",
+            "deleted": "Видалено в кошик",
+            "restored": "Відновлено",
+            "force-deleted": "Видалено остаточно"
+        }
+    },
     "dialogs": {
         "moveToTrash": {
             "title": "Видалити в кошик?",
@@ -379,6 +389,11 @@
                 "region": "Область"
             },
             "empty": "Додайте райони областей."
+        },
+        "history": {
+            "aliases": "Альтернативні назви",
+            "postal_codes": "Поштові індекси",
+            "primary_postal_code": "Основний індекс"
         }
     },
     "lookup": {

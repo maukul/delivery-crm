@@ -107,6 +107,8 @@ it('shows a country with the actions the staff member may take', function () {
             ->component('Admin/Geo/Countries/Show', false)
             ->where('title', 'Україна (UA)')
             ->where('country', ['name' => ['uk' => 'Україна', 'en' => 'Ukraine'], 'code' => 'UA'])
+            ->where('history.0.event', 'created')
+            ->where('history.0.changes.1', ['field' => 'Код', 'old' => null, 'new' => 'UA'])
             ->where('abilities', ['update' => true, 'delete' => false])
             ->where('editUrl', route('admin.geo.countries.edit', $country))
             ->where('destroyUrl', route('admin.geo.countries.destroy', $country->id))

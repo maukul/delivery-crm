@@ -193,6 +193,16 @@
             "forceDelete": "Удалить окончательно"
         }
     },
+    "history": {
+        "system": "система",
+        "events": {
+            "created": "Создано",
+            "updated": "Изменено",
+            "deleted": "Удалено в корзину",
+            "restored": "Восстановлено",
+            "force-deleted": "Удалено окончательно"
+        }
+    },
     "dialogs": {
         "moveToTrash": {
             "title": "Удалить в корзину?",
@@ -379,6 +389,11 @@
                 "region": "Область"
             },
             "empty": "Добавьте районы областей."
+        },
+        "history": {
+            "aliases": "Альтернативные названия",
+            "postal_codes": "Почтовые индексы",
+            "primary_postal_code": "Основной индекс"
         }
     },
     "lookup": {

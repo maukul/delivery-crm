@@ -6,8 +6,10 @@ use App\Actions\Geo\TransferChildren;
 use App\Actions\Geo\UpdateWithChildren;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Geo\RegionRequest;
+use App\Models\Geo\Country;
 use App\Models\Geo\Region;
 use App\Support\Admin\Abilities;
+use App\Support\Admin\ActivityPresenter;
 use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
@@ -81,6 +83,10 @@ class RegionController extends Controller
                 'name' => $region->name->toArray(),
                 'country' => $region->country->name->get(),
             ],
+            'history' => ActivityPresenter::for($region, [
+                'name' => 'ui.geo.regions.fields.name',
+                'country_id' => 'ui.geo.regions.fields.country_id',
+            ], ['country_id' => Country::class]),
             'abilities' => Abilities::resolve($can, [
                 'update' => $abilities['update'],
                 'delete' => $abilities['delete'],

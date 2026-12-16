@@ -7,7 +7,9 @@ use App\Actions\Geo\UpdateWithChildren;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Geo\DistrictRequest;
 use App\Models\Geo\District;
+use App\Models\Geo\Region;
 use App\Support\Admin\Abilities;
+use App\Support\Admin\ActivityPresenter;
 use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
@@ -91,6 +93,10 @@ class DistrictController extends Controller
                 'region' => $district->region->name->get(),
                 'country' => $district->region->country->name->get(),
             ],
+            'history' => ActivityPresenter::for($district, [
+                'name' => 'ui.geo.districts.fields.name',
+                'region_id' => 'ui.geo.districts.fields.region_id',
+            ], ['region_id' => Region::class]),
             'abilities' => Abilities::resolve($can, [
                 'update' => $abilities['update'],
                 'delete' => $abilities['delete'],

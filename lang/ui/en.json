@@ -193,6 +193,16 @@
             "forceDelete": "Delete permanently"
         }
     },
+    "history": {
+        "system": "system",
+        "events": {
+            "created": "Created",
+            "updated": "Changed",
+            "deleted": "Moved to the trash",
+            "restored": "Restored",
+            "force-deleted": "Deleted for good"
+        }
+    },
     "dialogs": {
         "moveToTrash": {
             "title": "Move to the trash?",
@@ -379,6 +389,11 @@
                 "region": "Region"
             },
             "empty": "Add the districts of regions."
+        },
+        "history": {
+            "aliases": "Alternative names",
+            "postal_codes": "Postal codes",
+            "primary_postal_code": "Primary postal code"
         }
     },
     "lookup": {
