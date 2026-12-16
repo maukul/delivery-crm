@@ -17,7 +17,7 @@ function listedCountryCodes(string $query = ''): array
 {
     $response = test()->get('/admin/geo/countries'.($query === '' ? '' : "?{$query}"))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Admin/Geo/Countries/Index', false));
+        ->assertInertia(fn (Assert $page) => $page->component('Admin/Geo/Countries/Index'));
 
     return array_column($response->inertiaProps('items.data'), 'code');
 }
@@ -28,7 +28,7 @@ it('shows 25 of 30 countries and a next page', function () {
     $this->get('/admin/geo/countries')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Countries/Index', false)
+            ->component('Admin/Geo/Countries/Index')
             ->where('title', 'Країни')
             ->has('items.data', CountryController::PER_PAGE)
             ->where('items.total', 30)

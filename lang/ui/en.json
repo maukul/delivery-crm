@@ -343,6 +343,9 @@
         }
     },
     "geo": {
+        "groups": {
+            "main": "Main"
+        },
         "countries": {
             "title": "Countries",
             "create": "New country",

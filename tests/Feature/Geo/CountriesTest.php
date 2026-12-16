@@ -77,7 +77,7 @@ it('opens the create form', function () {
     $this->get('/admin/geo/countries/create')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Countries/Create', false)
+            ->component('Admin/Geo/Countries/Create')
             ->where('title', 'Нова країна')
             ->where('action', route('admin.geo.countries.store'))
             ->where('listUrl', route('admin.geo.countries.index'))
@@ -90,7 +90,7 @@ it('opens the edit form with every translation of the name', function () {
     $this->get("/admin/geo/countries/{$country->id}/edit")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Countries/Edit', false)
+            ->component('Admin/Geo/Countries/Edit')
             ->where('title', 'Редагування: Україна')
             ->where('action', route('admin.geo.countries.update', $country))
             ->where('showUrl', route('admin.geo.countries.show', $country))
@@ -104,7 +104,7 @@ it('shows a country with the actions the staff member may take', function () {
     $this->get("/admin/geo/countries/{$country->id}")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Countries/Show', false)
+            ->component('Admin/Geo/Countries/Show')
             ->where('title', 'Україна (UA)')
             ->where('country', ['name' => ['uk' => 'Україна', 'en' => 'Ukraine'], 'code' => 'UA'])
             ->where('history.0.event', 'created')
