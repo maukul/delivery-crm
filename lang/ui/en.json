@@ -402,6 +402,33 @@
             },
             "empty": "Add the districts of regions."
         },
+        "settlements": {
+            "title": "Settlements",
+            "create": "New settlement",
+            "columns": {
+                "name": "Name",
+                "kind": "Kind",
+                "district": "District",
+                "region": "Region",
+                "country": "Country"
+            },
+            "fields": {
+                "name": "Name",
+                "kind": "Kind",
+                "kind_short": "Short kind",
+                "country_id": "Country",
+                "region_id": "Region",
+                "district_id": "District",
+                "aliases": "Alternative names",
+                "postal_codes": "Postal codes"
+            },
+            "filters": {
+                "country": "Country",
+                "region": "Region",
+                "district": "District"
+            },
+            "empty": "Add the cities, towns and villages the delivery service serves."
+        },
         "history": {
             "aliases": "Alternative names",
             "postal_codes": "Postal codes",

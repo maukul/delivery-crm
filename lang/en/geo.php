@@ -8,6 +8,9 @@ return [
     ],
     'settlement' => [
         'duplicate' => 'The settlement «:name» already exists here.',
+        'region_country' => 'The region is not in the chosen country.',
+        'district_region' => 'The district is not in the chosen region.',
+        'district_without_region' => 'Choose a region before choosing a district.',
     ],
     'transfer' => [
         'confirm' => 'Moving the record also moves: :items. Move them?',
