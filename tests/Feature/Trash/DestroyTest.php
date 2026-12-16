@@ -37,3 +37,39 @@ it('keeps a record with active children', function (TrashEntity $entity) {
 
     expect($entity->find($record->getKey())->trashed())->toBeFalse();
 })->with('trash entities');
+
+it('goes to the page the request names once the record is in the trash', function (TrashEntity $entity) {
+    $record = $entity->create();
+
+    $this->from($entity->url((string) $record->getKey()))
+        ->delete($entity->url((string) $record->getKey()), ['redirect' => $entity->url()])
+        ->assertRedirect($entity->url());
+})->with('trash entities');
+
+it('takes the full address of the page on this site', function () {
+    $entity = regionTrashEntity();
+    $record = $entity->create();
+
+    $this->from($entity->url((string) $record->getKey()))
+        ->delete($entity->url((string) $record->getKey()), ['redirect' => url($entity->url())])
+        ->assertRedirect($entity->url());
+});
+
+it('goes back instead of to an address outside the site', function (string $redirect) {
+    $entity = regionTrashEntity();
+    $record = $entity->create();
+
+    $this->from($entity->url())
+        ->delete($entity->url((string) $record->getKey()), ['redirect' => $redirect])
+        ->assertRedirect($entity->url());
+})->with(['another site' => 'https://example.com/admin', 'another site starting with this host' => 'http://localhost.example.com/admin', 'protocol-relative' => '//example.com/admin', 'backslash' => '/\\example.com']);
+
+it('stays on the page when the record cannot go to the trash', function (TrashEntity $entity) {
+    $record = $entity->create();
+    $entity->createChildren($record, 1);
+    $page = $entity->url((string) $record->getKey());
+
+    $this->from($page)
+        ->delete($entity->url((string) $record->getKey()), ['redirect' => $entity->url()])
+        ->assertRedirect($page);
+})->with('trash entities');
