@@ -80,9 +80,17 @@ watch(
     { immediate: true },
 );
 
+/**
+ * Search only while the list is open. The input also reports the label it shows again after a choice
+ * or on leaving the field; that is no search, and a stray request could take the one-time messages
+ * of a save that runs at the same moment. Opening the list searches the term it has.
+ */
 function type(value: string): void {
     term.value = value;
-    lookup.search(value);
+
+    if (open.value) {
+        lookup.search(value);
+    }
 }
 
 function scroll(event: Event): void {

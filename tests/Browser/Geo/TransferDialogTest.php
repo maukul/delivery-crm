@@ -56,6 +56,11 @@ it('asks before a new region moves the settlements along, and keeps the form on 
     $page->assertSee('Запис «Броварський» збережено.')
         ->assertSee('Разом із записом перенесено: населені пункти — 2.');
 
+    // The region field asked only for what was typed: a stray request beside the save would take its messages.
+    $lookups = $page->script('performance.getEntriesByType("resource").map((entry) => decodeURIComponent(entry.name)).filter((name) => name.includes("/admin/geo/lookup/"))');
+    expect($lookups)->toHaveCount(1)
+        ->and($lookups[0])->toContain('q=черн');
+
     expect($district->fresh()->region_id)->toBe($chernihiv->id)
         ->and(array_map(fn (Settlement $settlement): int => $settlement->fresh()->region_id, $settlements))->toBe([$chernihiv->id, $chernihiv->id]);
 
