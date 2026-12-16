@@ -194,6 +194,7 @@
         }
     },
     "history": {
+        "title": "История изменений",
         "system": "система",
         "events": {
             "created": "Создано",
@@ -201,7 +202,10 @@
             "deleted": "Удалено в корзину",
             "restored": "Восстановлено",
             "force-deleted": "Удалено окончательно"
-        }
+        },
+        "none": "Изменений ещё нет.",
+        "became": "стало",
+        "emptyValue": "пусто"
     },
     "dialogs": {
         "moveToTrash": {

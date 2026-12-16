@@ -194,6 +194,7 @@
         }
     },
     "history": {
+        "title": "Історія змін",
         "system": "система",
         "events": {
             "created": "Створено",
@@ -201,7 +202,10 @@
             "deleted": "Видалено в кошик",
             "restored": "Відновлено",
             "force-deleted": "Видалено остаточно"
-        }
+        },
+        "none": "Змін ще немає.",
+        "became": "стало",
+        "emptyValue": "порожньо"
     },
     "dialogs": {
         "moveToTrash": {

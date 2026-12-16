@@ -194,6 +194,7 @@
         }
     },
     "history": {
+        "title": "Change history",
         "system": "system",
         "events": {
             "created": "Created",
@@ -201,7 +202,10 @@
             "deleted": "Moved to the trash",
             "restored": "Restored",
             "force-deleted": "Deleted for good"
-        }
+        },
+        "none": "No changes yet.",
+        "became": "became",
+        "emptyValue": "empty"
     },
     "dialogs": {
         "moveToTrash": {

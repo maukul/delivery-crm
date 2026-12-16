@@ -40,6 +40,7 @@ return [
     'ui/Banner.vue' => ['Warning', 'Error', 'Info', 'Dismissible'],
     'ui/Breadcrumbs.vue' => ['Default', 'Collapsed', 'LongLabels'],
     'ui/Button.vue' => ['Default', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Loading', 'Compact', 'IconOnly'],
+    'ui/ChangeHistory.vue' => ['Empty', 'SeveralEvents', 'LongValues'],
     'ui/Code.vue' => ['Default'],
     'ui/DataTable.vue' => ['Default', 'SortedAscending', 'SortedDescending', 'RowHover', 'RowSelected', 'Loading', 'Empty', 'NothingFound', 'WideScroll'],
     'ui/Dialog.vue' => ['Confirm', 'Irreversible', 'Discard', 'Processing', 'Form'],
