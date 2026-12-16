@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.0](https://github.com/maukul/delivery-crm/compare/v1.14.0...v1.15.0) (2026-12-16)
+
+
+### Features
+
+* **geography:** add the screens of countries, regions and districts ([0a1207b](https://github.com/maukul/delivery-crm/commit/0a1207b4ea4dbd70c853665bc6e65725cf8149db))
+
 ## [1.14.0](https://github.com/maukul/delivery-crm/compare/v1.13.1...v1.14.0) (2026-12-15)
 
 

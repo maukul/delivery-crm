@@ -25,7 +25,7 @@ return [
     |
     */
 
-    'version' => '1.14.0', // x-release-please-version
+    'version' => '1.15.0', // x-release-please-version
 
     /*
     |--------------------------------------------------------------------------
