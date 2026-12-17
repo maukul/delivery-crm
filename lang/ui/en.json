@@ -429,6 +429,43 @@
             },
             "empty": "Add the cities, towns and villages the delivery service serves."
         },
+        "street_types": {
+            "title": "Street types",
+            "create": "New street type",
+            "columns": {
+                "name": "Name",
+                "short_name": "Short name"
+            },
+            "fields": {
+                "name": "Name",
+                "short_name": "Short name"
+            },
+            "hints": {
+                "short_name": "How the type stands before the street name, for example «st.»."
+            },
+            "empty": "Add the types of streets: street, avenue, square."
+        },
+        "streets": {
+            "title": "Streets",
+            "create": "New street",
+            "columns": {
+                "name": "Name",
+                "type": "Type",
+                "settlement": "Settlement",
+                "postal_code": "Postal code"
+            },
+            "fields": {
+                "name": "Name",
+                "settlement_id": "Settlement",
+                "street_type_id": "Street type",
+                "postal_code": "Postal code"
+            },
+            "filters": {
+                "settlement": "Settlement",
+                "type": "Street type"
+            },
+            "empty": "Add the streets of settlements."
+        },
         "history": {
             "aliases": "Alternative names",
             "postal_codes": "Postal codes",

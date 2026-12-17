@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\Geo\DistrictController;
 use App\Http\Controllers\Admin\Geo\LookupController;
 use App\Http\Controllers\Admin\Geo\RegionController;
 use App\Http\Controllers\Admin\Geo\SettlementController;
+use App\Http\Controllers\Admin\Geo\StreetController;
+use App\Http\Controllers\Admin\Geo\StreetTypeController;
 use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\Admin\LocaleController;
 use App\Models\CargoType;
@@ -18,6 +20,8 @@ use App\Models\Geo\Country;
 use App\Models\Geo\District;
 use App\Models\Geo\Region;
 use App\Models\Geo\Settlement;
+use App\Models\Geo\Street;
+use App\Models\Geo\StreetType;
 use App\Models\Service;
 use App\Support\Geo\GeoAbilities;
 use App\Support\Geo\Lookup;
@@ -53,6 +57,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
             'regions' => [Region::class, RegionController::class, 'region'],
             'districts' => [District::class, DistrictController::class, 'district'],
             'settlements' => [Settlement::class, SettlementController::class, 'settlement'],
+            'street-types' => [StreetType::class, StreetTypeController::class, 'street_type'],
+            'streets' => [Street::class, StreetController::class, 'street'],
         ];
 
         foreach ($resources as $resource => [$model, $controller, $parameter]) {

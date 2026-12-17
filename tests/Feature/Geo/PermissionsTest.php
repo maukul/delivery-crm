@@ -4,6 +4,8 @@ use App\Models\Geo\Country;
 use App\Models\Geo\District;
 use App\Models\Geo\Region;
 use App\Models\Geo\Settlement;
+use App\Models\Geo\Street;
+use App\Models\Geo\StreetType;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Geo\GeoAbilities;
 use Illuminate\Database\Eloquent\Model;
@@ -15,7 +17,7 @@ use Tests\Support\Admin\FakePermissions;
 /**
  * Resources whose pages and actions are routed so far.
  */
-const ROUTED_GEO_RESOURCES = ['countries', 'regions', 'districts', 'settlements'];
+const ROUTED_GEO_RESOURCES = ['countries', 'regions', 'districts', 'settlements', 'street-types', 'streets'];
 
 /**
  * The action of each route of a resource and the permission it needs.
@@ -69,6 +71,8 @@ function geoRecords(string $resource): array
         'regions' => Region::factory(),
         'districts' => District::factory(),
         'settlements' => Settlement::factory(),
+        'street-types' => StreetType::factory(),
+        'streets' => Street::factory(),
     };
 
     $trashed = $factory->create();
