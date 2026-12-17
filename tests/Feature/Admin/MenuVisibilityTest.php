@@ -64,5 +64,5 @@ it('hides a group whose items are all hidden', function () {
 it('shows every item until roles exist', function () {
     $resolved = app(MenuResolver::class)->resolve(Request::create('/admin'), app(PermissionChecker::class));
 
-    expect(array_column($resolved->sections, 'key'))->toBe(['main', 'dictionaries']);
+    expect(array_column($resolved->sections, 'key'))->toBe(['main', 'dictionaries', 'geo']);
 });

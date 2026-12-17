@@ -128,7 +128,8 @@
     "menu": {
         "sections": {
             "main": "Основне",
-            "dictionaries": "Довідники"
+            "dictionaries": "Довідники",
+            "geo": "Географія"
         }
     },
     "theme": {

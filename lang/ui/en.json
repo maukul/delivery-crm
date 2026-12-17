@@ -128,7 +128,8 @@
     "menu": {
         "sections": {
             "main": "Main",
-            "dictionaries": "Dictionaries"
+            "dictionaries": "Dictionaries",
+            "geo": "Geography"
         }
     },
     "theme": {

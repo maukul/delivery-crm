@@ -25,7 +25,7 @@ class FixtureMenuServiceProvider extends ServiceProvider
      */
     private const array LONG_MENU_ICONS = [
         'info', 'list-filter', 'box', 'circle-dashed', 'warehouse', 'users', 'user', 'building',
-        'building-2', 'briefcase', 'calculator', 'receipt', 'wallet', 'credit-card', 'banknote', 'ellipsis',
+        'navigation', 'briefcase', 'calculator', 'receipt', 'wallet', 'credit-card', 'banknote', 'ellipsis',
         'percent', 'file-text', 'files', 'folder', 'clipboard-list', 'calendar', 'clock', 'mail',
         'phone', 'map-pin', 'route', 'plane', 'ship', 'train-front', 'bike', 'car',
         'scale', 'ruler', 'tag', 'tags', 'barcode', 'qr-code', 'printer', 'settings',
@@ -157,11 +157,11 @@ class FixtureMenuServiceProvider extends ServiceProvider
 
         $this->app->extend(MenuRegistry::class, function (MenuRegistry $menu): MenuRegistry {
             $menu->section('dictionaries', 'fixtures.menu.sections.dictionaries')
-                ->item('countries', 'fixtures.menu.countries', 'globe', 'admin.countries.index', 'countries.view')
-                ->item('regions', 'fixtures.menu.regions', 'map', 'admin.regions.index', 'regions.view')
-                ->group('places', 'fixtures.menu.places', 'list-checks', fn (MenuGroupBuilder $group) => $group
+                ->item('countries', 'fixtures.menu.countries', 'landmark', 'admin.countries.index', 'countries.view')
+                ->item('regions', 'fixtures.menu.regions', 'compass', 'admin.regions.index', 'regions.view')
+                ->group('places', 'fixtures.menu.places', 'map-pinned', fn (MenuGroupBuilder $group) => $group
                     ->item('cities', 'fixtures.menu.cities', 'flag', 'admin.test.cities')
-                    ->item('streets', 'fixtures.menu.streets', 'signpost', 'admin.test.streets'));
+                    ->item('streets', 'fixtures.menu.streets', 'milestone', 'admin.test.streets'));
 
             if (config('fixtures.long_menu')) {
                 $section = $menu->section('long', 'fixtures.menu.sections.long');
