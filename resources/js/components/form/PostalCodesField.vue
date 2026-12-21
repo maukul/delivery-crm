@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { RadioGroupIndicator, RadioGroupItem, RadioGroupRoot } from 'reka-ui';
 import { computed, nextTick, ref, watch } from 'vue';
 import { useTrans } from '../../lib/i18n';
 import Button from '../ui/Button.vue';
@@ -51,12 +50,9 @@ watch(
 const groupId = computed<string>(() => `field-${props.name}`);
 const atLimit = computed<boolean>(() => props.max !== undefined && codes.value.length >= props.max);
 
-const primary = computed<string>({
-    get: () => String(codes.value.findIndex((row) => row.primary)),
-    set: (index) => {
-        codes.value = markPrimary(codes.value, Number(index));
-    },
-});
+function choosePrimary(index: number): void {
+    codes.value = markPrimary(codes.value, index);
+}
 
 function codeId(index: number): string {
     return `field-${props.name}.${index}.code`;
@@ -96,48 +92,49 @@ async function remove(index: number): Promise<void> {
         <legend class="mb-1 text-label break-words text-text">{{ label }}</legend>
         <p v-if="hint" :id="`${groupId}-hint`" class="text-small break-words text-text-muted">{{ hint }}</p>
         <p v-if="codes.length === 0" class="text-small text-text-muted">{{ t('ui.postalCodes.empty') }}</p>
-        <RadioGroupRoot v-else v-model="primary" :disabled="disabled" :aria-label="t('ui.postalCodes.primaryGroup', { label })" as-child>
-            <ul class="flex flex-col gap-2">
-                <li v-for="(row, index) in codes" :key="keys[index]" class="flex flex-col gap-1">
-                    <div class="flex items-center gap-3">
-                        <TextInput
-                            :id="codeId(index)"
-                            :model-value="row.code"
+        <ul v-else role="list" class="flex flex-col gap-2">
+            <li v-for="(row, index) in codes" :key="keys[index]" class="flex flex-col gap-1">
+                <div class="flex items-center gap-3">
+                    <TextInput
+                        :id="codeId(index)"
+                        :model-value="row.code"
+                        :disabled="disabled"
+                        autocomplete="off"
+                        class="mono"
+                        :aria-label="t('ui.postalCodes.code', { number: index + 1 })"
+                        :aria-invalid="errorOf(index) ? true : undefined"
+                        :aria-describedby="errorOf(index) ? `${codeId(index)}-error` : undefined"
+                        @update:model-value="update(index, $event)"
+                    />
+                    <div class="flex shrink-0 items-center gap-2">
+                        <input
+                            :id="`${codeId(index)}-primary`"
+                            type="radio"
+                            :name="`${groupId}-primary`"
+                            :checked="row.primary"
                             :disabled="disabled"
-                            autocomplete="off"
-                            class="mono"
-                            :aria-label="t('ui.postalCodes.code', { number: index + 1 })"
-                            :aria-invalid="errorOf(index) ? true : undefined"
-                            :aria-describedby="errorOf(index) ? `${codeId(index)}-error` : undefined"
-                            @update:model-value="update(index, $event)"
+                            :aria-label="t('ui.postalCodes.primaryOf', { number: index + 1 })"
+                            class="focus-ring size-4 shrink-0 cursor-pointer appearance-none rounded-full border border-border-field bg-surface hover:border-text-muted active:bg-surface-active checked:border-primary checked:bg-primary checked:shadow-[inset_0_0_0_3px_var(--color-surface)] disabled:cursor-not-allowed disabled:border-border disabled:bg-disabled checked:disabled:bg-text-disabled"
+                            @change="choosePrimary(index)"
                         />
-                        <div class="flex shrink-0 items-center gap-2">
-                            <RadioGroupItem
-                                :id="`${codeId(index)}-primary`"
-                                :value="String(index)"
-                                class="group focus-ring grid size-4 shrink-0 place-items-center rounded-full border border-border-field bg-surface hover:border-text-muted active:bg-surface-active data-disabled:cursor-not-allowed data-disabled:border-border data-disabled:bg-disabled data-[state=checked]:border-primary"
-                            >
-                                <RadioGroupIndicator class="block size-2 rounded-full bg-primary group-data-disabled:bg-text-disabled" />
-                            </RadioGroupItem>
-                            <label :for="`${codeId(index)}-primary`" class="text-body whitespace-nowrap text-text" :class="disabled ? 'text-text-disabled' : ''">
-                                {{ t('ui.postalCodes.primary') }}
-                            </label>
-                        </div>
-                        <Button
-                            variant="quiet"
-                            icon="trash-2"
-                            :label="t('ui.postalCodes.remove', { number: index + 1 })"
-                            :disabled="disabled"
-                            @click="remove(index)"
-                        />
+                        <label :for="`${codeId(index)}-primary`" aria-hidden="true" class="text-body whitespace-nowrap text-text" :class="disabled ? 'text-text-disabled' : ''">
+                            {{ t('ui.postalCodes.primary') }}
+                        </label>
                     </div>
-                    <p v-if="errorOf(index)" :id="`${codeId(index)}-error`" class="flex items-start gap-1 text-small break-words text-error-text">
-                        <Icon name="circle-alert" class="mt-half" />
-                        <span>{{ errorOf(index) }}</span>
-                    </p>
-                </li>
-            </ul>
-        </RadioGroupRoot>
+                    <Button
+                        variant="quiet"
+                        icon="trash-2"
+                        :label="t('ui.postalCodes.remove', { number: index + 1 })"
+                        :disabled="disabled"
+                        @click="remove(index)"
+                    />
+                </div>
+                <p v-if="errorOf(index)" :id="`${codeId(index)}-error`" class="flex items-start gap-1 text-small break-words text-error-text">
+                    <Icon name="circle-alert" class="mt-half" />
+                    <span>{{ errorOf(index) }}</span>
+                </p>
+            </li>
+        </ul>
         <div class="flex flex-wrap items-center gap-3">
             <Button :id="`${groupId}-add`" icon="plus" :disabled="disabled || atLimit" @click="add">{{ t('ui.postalCodes.add') }}</Button>
             <span v-if="max !== undefined" class="text-small text-text-muted">{{ t('ui.stringList.count', { count: codes.length, max }) }}</span>

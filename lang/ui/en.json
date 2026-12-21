@@ -350,7 +350,9 @@
     },
     "geo": {
         "groups": {
-            "main": "Main"
+            "main": "Main",
+            "location": "Location",
+            "parts": "Other names and postal codes"
         },
         "countries": {
             "title": "Countries",
@@ -423,11 +425,18 @@
                 "aliases": "Alternative names",
                 "postal_codes": "Postal codes"
             },
+            "hints": {
+                "district_id": "Only districts of the chosen region.",
+                "aliases": "Former and other spellings that search finds too.",
+                "postal_codes": "The format depends on the country; the primary code goes into addresses."
+            },
             "filters": {
                 "country": "Country",
                 "region": "Region",
                 "district": "District"
             },
+            "addAlias": "Add a name",
+            "primaryCode": ":code (primary)",
             "empty": "Add the cities, towns and villages the delivery service serves."
         },
         "street_types": {
@@ -494,7 +503,7 @@
         "empty": "No postal codes yet.",
         "code": "Postal code :number",
         "primary": "Primary",
-        "primaryGroup": ":label: primary code",
+        "primaryOf": "Code :number is primary",
         "remove": "Remove postal code :number"
     }
 }

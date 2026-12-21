@@ -48,7 +48,7 @@ function listedSettlements(string $query = ''): array
 {
     $response = test()->get('/admin/geo/settlements?'.$query)
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Admin/Geo/Settlements/Index', false));
+        ->assertInertia(fn (Assert $page) => $page->component('Admin/Geo/Settlements/Index'));
 
     return array_column($response->inertiaProps('items.data'), 'name');
 }
@@ -283,7 +283,7 @@ it('shows a settlement with its parts and history', function () {
     $this->get("/admin/geo/settlements/{$settlement->id}")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Settlements/Show', false)
+            ->component('Admin/Geo/Settlements/Show')
             ->where('title', 'м. Бровари (Київська)')
             ->where('settlement.name', ['uk' => 'Бровари', 'en' => 'Brovary'])
             ->where('settlement.kind_short', ['uk' => 'м.'])
@@ -305,7 +305,7 @@ it('opens the form with the parents labelled for the lookups', function () {
     $this->get("/admin/geo/settlements/{$settlement->id}/edit")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Settlements/Edit', false)
+            ->component('Admin/Geo/Settlements/Edit')
             ->where('title', 'Редагування: Гора')
             ->where('action', route('admin.geo.settlements.update', $settlement))
             ->where('settlement.country_id', $this->ukraine->id)
@@ -340,3 +340,21 @@ it('does not open a settlement in the trash', function (string $suffix) {
 
     $this->get("/admin/geo/settlements/{$settlement->id}{$suffix}")->assertNotFound();
 })->with(['show' => '', 'edit' => '/edit']);
+
+it('opens the form of a new settlement', function () {
+    $this->get('/admin/geo/settlements/create')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Geo/Settlements/Create')
+            ->where('action', route('admin.geo.settlements.store'))
+            ->where('choices', ['country' => null, 'region' => null, 'district' => null]));
+});
+
+it('names a settlement in the trash with its district and region', function () {
+    $settlement = Settlement::factory()->city()->inDistrict($this->brovarskyi)->create(['name' => ['uk' => 'Бровари']]);
+    $settlement->delete();
+
+    $this->get('/admin/geo/settlements/trash')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('items.data.0.title', 'м. Бровари (Броварський, Київська)'));
+});
