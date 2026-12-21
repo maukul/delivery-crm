@@ -481,5 +481,20 @@
         "retry": "Повторить",
         "clear": "Очистить",
         "trashed": "В корзине"
+    },
+    "stringList": {
+        "add": "Добавить",
+        "empty": "Пока ничего не добавлено.",
+        "line": ":label, строка :number",
+        "remove": "Убрать строку :number",
+        "count": ":count из :max"
+    },
+    "postalCodes": {
+        "add": "Добавить индекс",
+        "empty": "Индексов пока нет.",
+        "code": "Почтовый индекс :number",
+        "primary": "Основной",
+        "primaryGroup": ":label: основной индекс",
+        "remove": "Убрать индекс :number"
     }
 }

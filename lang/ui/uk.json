@@ -481,5 +481,20 @@
         "retry": "Повторити",
         "clear": "Очистити",
         "trashed": "У кошику"
+    },
+    "stringList": {
+        "add": "Додати",
+        "empty": "Ще нічого не додано.",
+        "line": ":label, рядок :number",
+        "remove": "Прибрати рядок :number",
+        "count": ":count з :max"
+    },
+    "postalCodes": {
+        "add": "Додати індекс",
+        "empty": "Індексів ще немає.",
+        "code": "Поштовий індекс :number",
+        "primary": "Основний",
+        "primaryGroup": ":label: основний індекс",
+        "remove": "Прибрати індекс :number"
     }
 }

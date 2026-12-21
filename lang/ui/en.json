@@ -481,5 +481,20 @@
         "retry": "Retry",
         "clear": "Clear",
         "trashed": "In the trash"
+    },
+    "stringList": {
+        "add": "Add",
+        "empty": "Nothing added yet.",
+        "line": ":label, line :number",
+        "remove": "Remove line :number",
+        "count": ":count of :max"
+    },
+    "postalCodes": {
+        "add": "Add postal code",
+        "empty": "No postal codes yet.",
+        "code": "Postal code :number",
+        "primary": "Primary",
+        "primaryGroup": ":label: primary code",
+        "remove": "Remove postal code :number"
     }
 }
