@@ -96,7 +96,7 @@ watch(district, (value) => {
         <Panel :title="t('ui.geo.groups.location')">
             <div class="flex flex-col gap-4">
                 <FormField id="field-country_id" :label="t('ui.geo.settlements.fields.country_id')" required :error="form.errors.country_id">
-                    <LookupField v-model="country" :endpoint="lookupUrls.country" />
+                    <LookupField v-model="country" :endpoint="lookupUrls.country" :min-length="0" />
                 </FormField>
                 <FormField id="field-region_id" :label="t('ui.geo.settlements.fields.region_id')" :error="form.errors.region_id">
                     <LookupField v-model="region" :endpoint="lookupUrls.region" :constraints="{ country: country?.id }" :disabled="country === null" />

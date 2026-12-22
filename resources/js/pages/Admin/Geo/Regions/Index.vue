@@ -107,7 +107,7 @@ function applyFilters(): void {
     >
         <template #filters>
             <FormField id="filter-country" :label="t('ui.geo.regions.filters.country')">
-                <LookupField v-model="country" :endpoint="lookupUrls.country" />
+                <LookupField v-model="country" :endpoint="lookupUrls.country" :min-length="0" />
             </FormField>
         </template>
         <template #cell="{ column, row, value }">

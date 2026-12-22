@@ -117,7 +117,7 @@ function applyFilters(): void {
                 <LookupField v-model="settlement" :endpoint="lookupUrls.settlement" />
             </FormField>
             <FormField id="filter-type" :label="t('ui.geo.streets.filters.type')">
-                <LookupField v-model="type" :endpoint="lookupUrls.type" />
+                <LookupField v-model="type" :endpoint="lookupUrls.type" :min-length="0" />
             </FormField>
         </template>
         <template #cell="{ column, row, value }">

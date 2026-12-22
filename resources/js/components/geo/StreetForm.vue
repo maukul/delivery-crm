@@ -57,7 +57,7 @@ watch(type, (value) => {
                     <LookupField v-model="settlement" :endpoint="lookupUrls.settlement" />
                 </FormField>
                 <FormField id="field-street_type_id" :label="t('ui.geo.streets.fields.street_type_id')" :error="form.errors.street_type_id">
-                    <LookupField v-model="type" :endpoint="lookupUrls.type" />
+                    <LookupField v-model="type" :endpoint="lookupUrls.type" :min-length="0" />
                 </FormField>
                 <TranslationField v-model="form.name" name="name" :label="t('ui.geo.streets.fields.name')" :max-length="255" :errors="form.errors" />
                 <FormField

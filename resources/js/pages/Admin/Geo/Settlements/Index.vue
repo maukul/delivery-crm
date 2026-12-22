@@ -15,6 +15,7 @@ import type { Locale } from '../../../../types';
 type SettlementRow = {
     id: number;
     name: string;
+    label: string;
     kind: string | null;
     district: string | null;
     region: string | null;
@@ -82,7 +83,7 @@ function rowActions(row: SettlementRow): ListRowAction[] {
             label: t('ui.list.actions.delete'),
             icon: 'trash-2',
             danger: true,
-            moveToTrash: { url: row.destroyUrl, title: row.name },
+            moveToTrash: { url: row.destroyUrl, title: row.label },
         });
     }
 
@@ -124,7 +125,7 @@ function applyFilters(): void {
     >
         <template #filters>
             <FormField id="filter-country" :label="t('ui.geo.settlements.filters.country')">
-                <LookupField v-model="country" :endpoint="lookupUrls.country" />
+                <LookupField v-model="country" :endpoint="lookupUrls.country" :min-length="0" />
             </FormField>
             <FormField id="filter-region" :label="t('ui.geo.settlements.filters.region')">
                 <LookupField v-model="region" :endpoint="lookupUrls.region" :constraints="{ country: country?.id }" />

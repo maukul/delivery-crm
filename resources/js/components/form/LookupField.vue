@@ -24,7 +24,7 @@ const props = withDefaults(
          */
         constraints?: LookupConstraints;
         /**
-         * Shorter terms only show a hint; zero offers the first records as soon as the list opens.
+         * Shorter terms only show a hint; zero offers the first records at once, and a click opens the list.
          */
         minLength?: number;
         disabled?: boolean;
@@ -113,7 +113,7 @@ onBeforeUnmount(() => lookup.cancel());
 </script>
 
 <template>
-    <ComboboxRoot v-model="selected" v-model:open="open" by="id" ignore-filter :disabled="disabled" :reset-search-term-on-select="true" :reset-search-term-on-blur="true">
+    <ComboboxRoot v-model="selected" v-model:open="open" by="id" ignore-filter :open-on-click="minLength === 0" :disabled="disabled" :reset-search-term-on-select="true" :reset-search-term-on-blur="true">
         <ComboboxAnchor class="flex w-full items-center gap-2">
             <div class="relative min-w-0 flex-1">
                 <Icon name="search" class="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-text-muted" />

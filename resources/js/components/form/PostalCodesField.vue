@@ -48,6 +48,9 @@ watch(
 );
 
 const groupId = computed<string>(() => `field-${props.name}`);
+const describedBy = computed<string | undefined>(
+    () => [props.hint ? `${groupId.value}-hint` : null, props.errors[props.name] ? `${groupId.value}-error` : null].filter(Boolean).join(' ') || undefined,
+);
 const atLimit = computed<boolean>(() => props.max !== undefined && codes.value.length >= props.max);
 
 function choosePrimary(index: number): void {
@@ -58,8 +61,21 @@ function codeId(index: number): string {
     return `field-${props.name}.${index}.code`;
 }
 
+/**
+ * Errors by line, taken from the form when it gives new ones, so that they stay with their lines when one is removed.
+ */
+const lineErrors = ref<(string | undefined)[]>([]);
+
+watch(
+    () => props.errors,
+    () => {
+        lineErrors.value = codes.value.map((_, index) => props.errors[`${props.name}.${index}.code`] ?? props.errors[`${props.name}.${index}`]);
+    },
+    { immediate: true, deep: true },
+);
+
 function errorOf(index: number): string | undefined {
-    return props.errors[`${props.name}.${index}.code`] ?? props.errors[`${props.name}.${index}`];
+    return lineErrors.value[index];
 }
 
 function update(index: number, code: string | null): void {
@@ -79,6 +95,7 @@ async function add(): Promise<void> {
  */
 async function remove(index: number): Promise<void> {
     keys.value = keys.value.filter((_, position) => position !== index);
+    lineErrors.value = lineErrors.value.filter((_, position) => position !== index);
     codes.value = removePostalCode(codes.value, index);
 
     await nextTick();
@@ -88,7 +105,7 @@ async function remove(index: number): Promise<void> {
 </script>
 
 <template>
-    <fieldset :id="groupId" tabindex="-1" class="focus-ring flex min-w-0 flex-col gap-2 rounded-sm" :aria-describedby="hint ? `${groupId}-hint` : undefined">
+    <fieldset :id="groupId" tabindex="-1" class="focus-ring flex min-w-0 flex-col gap-2 rounded-sm" :aria-describedby="describedBy">
         <legend class="mb-1 text-label break-words text-text">{{ label }}</legend>
         <p v-if="hint" :id="`${groupId}-hint`" class="text-small break-words text-text-muted">{{ hint }}</p>
         <p v-if="codes.length === 0" class="text-small text-text-muted">{{ t('ui.postalCodes.empty') }}</p>
