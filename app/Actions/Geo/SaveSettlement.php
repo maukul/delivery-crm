@@ -8,28 +8,58 @@ use App\Support\Geo\SettlementDuplicates;
 use App\Support\Geo\SettlementParts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 /**
  * Creates or updates a settlement together with its alternative names and
  * postal codes, as one change log entry.
+ *
+ * A settlement with streets moves to another country, region or district
+ * only once the staff member has confirmed the count of its streets, which
+ * stay with it. Until then the form gets the `transfer` error and the count
+ * to send back as `transfer_confirmed`, flashed as `transfer.count`.
  */
-final class SaveSettlement
+final readonly class SaveSettlement
 {
+    public function __construct(private TransferChildren $transfer) {}
+
     /**
      * @param  array<string, mixed>  $attributes  fields of the settlement
      * @param  list<string|null>  $aliases
      * @param  list<array{code: string|null, primary?: bool|null}>  $postalCodes
+     * @param  int|null  $confirmed  the count of streets the staff member agreed to move
+     * @param  array<string, int>|null  $moved  set to what moved along, as TransferChildren::preview() gives it
      *
-     * @throws ValidationException when an active settlement would be duplicated
+     * @throws ValidationException when an active settlement would be duplicated or the move is not confirmed
      */
-    public function handle(?Settlement $settlement, array $attributes, array $aliases, array $postalCodes): Settlement
+    public function handle(?Settlement $settlement, array $attributes, array $aliases, array $postalCodes, ?int $confirmed = null, ?array &$moved = null): Settlement
     {
-        return DB::transaction(function () use ($settlement, $attributes, $aliases, $postalCodes): Settlement {
-            $settlement ??= new Settlement;
-            $formerCountry = $settlement->country_id;
-            $settlement->fill($attributes);
+        $settlement ??= new Settlement;
+        $settlement->fill($attributes);
+        $newPlace = $settlement->only(['country_id', 'region_id', 'district_id']);
 
-            CountryLock::forCountries(...array_filter([$formerCountry, $settlement->country_id]));
+        try {
+            return $this->save($settlement, $newPlace, $aliases, $postalCodes, $confirmed, $moved);
+        } catch (ValidationException $exception) {
+            if (isset($exception->errors()['transfer'])) {
+                Inertia::flash('transfer', ['count' => array_sum($this->transfer->preview($settlement, $newPlace))]);
+            }
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * @param  array<string, int|null>  $newPlace
+     * @param  list<string|null>  $aliases
+     * @param  list<array{code: string|null, primary?: bool|null}>  $postalCodes
+     * @param  array<string, int>|null  $moved
+     */
+    private function save(Settlement $settlement, array $newPlace, array $aliases, array $postalCodes, ?int $confirmed, ?array &$moved): Settlement
+    {
+        return DB::transaction(function () use ($settlement, $newPlace, $aliases, $postalCodes, $confirmed, &$moved): Settlement {
+            CountryLock::forCountries(...array_filter([$settlement->getOriginal('country_id'), $settlement->country_id]));
+            $moved = $this->transfer->confirm($settlement, $newPlace, $confirmed, 'region_id');
             $this->rejectDuplicate($settlement);
 
             $currentAliases = $settlement->exists ? $settlement->aliases()->pluck('name')->all() : [];
@@ -48,6 +78,7 @@ final class SaveSettlement
             $settlement->pendingPartChanges = $changes;
             $settlement->save();
             $settlement->pendingPartChanges = [];
+            $this->transfer->apply($settlement, $newPlace);
 
             if (! $logsItself && $changes !== []) {
                 activity($settlement->getActivitylogOptions()->logName)

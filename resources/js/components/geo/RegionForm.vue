@@ -48,7 +48,7 @@ watch(country, (value) => {
             <div class="flex flex-col gap-4">
                 <TranslationField v-model="form.name" name="name" :label="t('ui.geo.regions.fields.name')" :errors="form.errors" />
                 <FormField id="field-country_id" :label="t('ui.geo.regions.fields.country_id')" required :error="form.errors.country_id">
-                    <LookupField v-model="country" :endpoint="lookupUrls.country" />
+                    <LookupField v-model="country" :endpoint="lookupUrls.country" :min-length="0" />
                 </FormField>
             </div>
         </Panel>

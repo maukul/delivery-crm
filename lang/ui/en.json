@@ -128,7 +128,8 @@
     "menu": {
         "sections": {
             "main": "Main",
-            "dictionaries": "Dictionaries"
+            "dictionaries": "Dictionaries",
+            "geo": "Geography"
         }
     },
     "theme": {
@@ -349,7 +350,9 @@
     },
     "geo": {
         "groups": {
-            "main": "Main"
+            "main": "Main",
+            "location": "Location",
+            "parts": "Other names and postal codes"
         },
         "countries": {
             "title": "Countries",
@@ -402,6 +405,80 @@
             },
             "empty": "Add the districts of regions."
         },
+        "settlements": {
+            "title": "Settlements",
+            "create": "New settlement",
+            "columns": {
+                "name": "Name",
+                "kind": "Kind",
+                "district": "District",
+                "region": "Region",
+                "country": "Country"
+            },
+            "fields": {
+                "name": "Name",
+                "kind": "Kind",
+                "kind_short": "Short kind",
+                "country_id": "Country",
+                "region_id": "Region",
+                "district_id": "District",
+                "aliases": "Alternative names",
+                "postal_codes": "Postal codes"
+            },
+            "hints": {
+                "district_id": "Only districts of the chosen region.",
+                "aliases": "Former and other spellings that search finds too.",
+                "postal_codes": "The format depends on the country; the primary code goes into addresses."
+            },
+            "filters": {
+                "country": "Country",
+                "region": "Region",
+                "district": "District"
+            },
+            "addAlias": "Add a name",
+            "primaryCode": ":code (primary)",
+            "empty": "Add the cities, towns and villages the delivery service serves."
+        },
+        "street_types": {
+            "title": "Street types",
+            "create": "New street type",
+            "columns": {
+                "name": "Name",
+                "short_name": "Short name"
+            },
+            "fields": {
+                "name": "Name",
+                "short_name": "Short name"
+            },
+            "hints": {
+                "short_name": "How the type stands before the street name, for example «st.»."
+            },
+            "empty": "Add the types of streets: street, avenue, square."
+        },
+        "streets": {
+            "title": "Streets",
+            "create": "New street",
+            "columns": {
+                "name": "Name",
+                "type": "Type",
+                "settlement": "Settlement",
+                "postal_code": "Postal code"
+            },
+            "fields": {
+                "name": "Name",
+                "settlement_id": "Settlement",
+                "street_type_id": "Street type",
+                "postal_code": "Postal code"
+            },
+            "hints": {
+                "postal_code": "If the street has its own code. The format depends on the country."
+            },
+            "filters": {
+                "settlement": "Settlement",
+                "type": "Street type"
+            },
+            "empty": "Add the streets of settlements."
+        },
         "history": {
             "aliases": "Alternative names",
             "postal_codes": "Postal codes",
@@ -416,5 +493,20 @@
         "retry": "Retry",
         "clear": "Clear",
         "trashed": "In the trash"
+    },
+    "stringList": {
+        "add": "Add",
+        "empty": "Nothing added yet.",
+        "line": ":label, line :number",
+        "remove": "Remove line :number",
+        "count": ":count of :max"
+    },
+    "postalCodes": {
+        "add": "Add postal code",
+        "empty": "No postal codes yet.",
+        "code": "Postal code :number",
+        "primary": "Primary",
+        "primaryOf": "Code :number is primary",
+        "remove": "Remove postal code :number"
     }
 }

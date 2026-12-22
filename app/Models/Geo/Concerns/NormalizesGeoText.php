@@ -16,11 +16,18 @@ use Illuminate\Database\Eloquent\Model;
  */
 trait NormalizesGeoText
 {
+    protected string $trashSearchUsing = 'geoSearchTerm';
+
     public static function bootNormalizesGeoText(): void
     {
         static::saving(function (self $model): void {
             $model->normalizeGeoText();
         });
+    }
+
+    protected function geoSearchTerm(string $term): string
+    {
+        return GeoText::normalize($term);
     }
 
     protected function normalizeGeoText(): void

@@ -13,6 +13,7 @@ use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
 use App\Support\Geo\GeoAbilities;
+use App\Support\Geo\GeoText;
 use App\Support\Translations\TranslationSearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,8 @@ class CountryController extends Controller
     public function index(Request $request, PermissionChecker $can): Response|RedirectResponse
     {
         $list = ListQuery::fromRequest($request, self::SORTABLE, []);
-        $query = CodeSearch::apply(Country::query(), $list->search);
+        $term = GeoText::normalize($list->search);
+        $query = CodeSearch::apply(Country::query(), $term);
 
         match ($list->sort) {
             'code' => $query->orderByRaw('code COLLATE "C" '.$list->direction)->orderBy('id', $list->direction),
@@ -73,7 +75,7 @@ class CountryController extends Controller
                 'destroyUrl' => route('admin.geo.countries.destroy', $country->id),
             ]),
             'search' => $list->search,
-            'otherLocaleCounts' => TranslationSearch::otherLocaleCounts(Country::query(), 'name', $list->search),
+            'otherLocaleCounts' => TranslationSearch::otherLocaleCounts(Country::query(), 'name', $term),
         ]);
     }
 

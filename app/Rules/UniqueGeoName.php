@@ -15,18 +15,21 @@ use Illuminate\Support\Facades\DB;
  * Put it on the `uk` key of the name, after the request has trimmed it and
  * brought apostrophes to one form. When a scope value is not a whole
  * number the parent is invalid: that field reports its own error, so the
- * check is skipped.
+ * check is skipped. An empty value of an optional scope column means no
+ * parent, which compares equal among records without one.
  */
 final readonly class UniqueGeoName implements ValidationRule
 {
     /**
      * @param  array<string, mixed>  $scope  parent columns and their values from the input
+     * @param  list<string>  $optionalScope  scope columns that may be empty
      */
     public function __construct(
         private string $table,
         private array $scope = [],
         private ?int $ignoreId = null,
         private string $column = 'name',
+        private array $optionalScope = [],
     ) {
         Identifier::assertValid($table);
         Identifier::assertValid($column);
@@ -38,7 +41,12 @@ final readonly class UniqueGeoName implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $scope = array_map(self::id(...), $this->scope);
+        $empty = array_filter(
+            $this->scope,
+            fn (mixed $parent, string $column): bool => in_array($column, $this->optionalScope, true) && ($parent === null || $parent === ''),
+            ARRAY_FILTER_USE_BOTH,
+        );
+        $scope = array_map(self::id(...), array_diff_key($this->scope, $empty));
 
         if (! is_string($value) || in_array(null, $scope, true)) {
             return;
@@ -48,6 +56,7 @@ final readonly class UniqueGeoName implements ValidationRule
             ->whereNull('deleted_at')
             ->whereRaw("lower({$this->column}->>'uk') = lower(?)", [$value])
             ->where($scope)
+            ->whereNull(array_keys($empty))
             ->when($this->ignoreId !== null, fn ($query) => $query->where('id', '!=', $this->ignoreId))
             ->exists();
 

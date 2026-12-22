@@ -15,6 +15,7 @@ use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
 use App\Support\Geo\GeoAbilities;
+use App\Support\Geo\GeoText;
 use App\Support\Geo\Lookup;
 use App\Support\Geo\ParentFilter;
 use App\Support\Translations\TranslationSearch;
@@ -36,9 +37,10 @@ class DistrictController extends Controller
     public function index(Request $request, PermissionChecker $can): Response|RedirectResponse
     {
         $list = ListQuery::fromRequest($request, ['name'], ['country' => null, 'region' => null]);
+        $term = GeoText::normalize($list->search);
         $filtered = ParentFilter::apply(District::query(), $list->filter('country'), 'region.country_id');
         $filtered = ParentFilter::apply($filtered, $list->filter('region'), 'region_id');
-        $query = TranslationSearch::whereContains($filtered->clone(), 'name', $list->search)->with('region.country');
+        $query = TranslationSearch::whereContains($filtered->clone(), 'name', $term)->with('region.country');
         TranslationSearch::orderBy($query, 'name', $list->direction);
 
         $items = $query->paginate(self::PER_PAGE)->withQueryString();
@@ -70,7 +72,7 @@ class DistrictController extends Controller
                 'destroyUrl' => route('admin.geo.districts.destroy', $district->id),
             ]),
             'search' => $list->search,
-            'otherLocaleCounts' => TranslationSearch::otherLocaleCounts($filtered, 'name', $list->search),
+            'otherLocaleCounts' => TranslationSearch::otherLocaleCounts($filtered, 'name', $term),
             'filterValues' => [
                 'country' => ParentFilter::value('countries', $list->filter('country')),
                 'region' => ParentFilter::value('regions', $list->filter('region')),

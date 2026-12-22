@@ -151,8 +151,8 @@ it('keeps the menu valid with the fixture pages and the long menu', function () 
 
     $menu->assertValid();
 
-    expect(array_map(fn (MenuSection $section) => $section->key, $menu->sections()))->toBe(['main', 'dictionaries', 'long'])
-        ->and($menu->sections()[2]->entries)->toHaveCount(FixtureMenuServiceProvider::LONG_MENU_SIZE)
+    expect(array_map(fn (MenuSection $section) => $section->key, $menu->sections()))->toBe(['main', 'dictionaries', 'geo', 'long'])
+        ->and($menu->sections()[3]->entries)->toHaveCount(FixtureMenuServiceProvider::LONG_MENU_SIZE)
         ->and(array_diff(array_map(fn (MenuItem $item) => $item->icon, $menu->items()), interfaceIconNames()))->toBe([]);
 });
 
@@ -174,7 +174,7 @@ it('passes an item declared only in a service provider to the menu of its sectio
                 'type' => 'item',
                 'key' => 'countries',
                 'label' => 'Test records',
-                'icon' => 'globe',
+                'icon' => 'landmark',
                 'url' => '/admin/countries',
                 'active' => false,
             ])

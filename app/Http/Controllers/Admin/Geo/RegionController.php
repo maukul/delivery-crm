@@ -15,6 +15,7 @@ use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
 use App\Support\Geo\GeoAbilities;
+use App\Support\Geo\GeoText;
 use App\Support\Geo\Lookup;
 use App\Support\Geo\ParentFilter;
 use App\Support\Translations\TranslationSearch;
@@ -35,8 +36,9 @@ class RegionController extends Controller
     public function index(Request $request, PermissionChecker $can): Response|RedirectResponse
     {
         $list = ListQuery::fromRequest($request, ['name'], ['country' => null]);
+        $term = GeoText::normalize($list->search);
         $filtered = ParentFilter::apply(Region::query(), $list->filter('country'), 'country_id');
-        $query = TranslationSearch::whereContains($filtered->clone(), 'name', $list->search)->with('country');
+        $query = TranslationSearch::whereContains($filtered->clone(), 'name', $term)->with('country');
         TranslationSearch::orderBy($query, 'name', $list->direction);
 
         $items = $query->paginate(self::PER_PAGE)->withQueryString();
@@ -67,7 +69,7 @@ class RegionController extends Controller
                 'destroyUrl' => route('admin.geo.regions.destroy', $region->id),
             ]),
             'search' => $list->search,
-            'otherLocaleCounts' => TranslationSearch::otherLocaleCounts($filtered, 'name', $list->search),
+            'otherLocaleCounts' => TranslationSearch::otherLocaleCounts($filtered, 'name', $term),
             'filterValues' => ['country' => ParentFilter::value('countries', $list->filter('country'))],
             'lookupUrls' => ['country' => ParentFilter::lookupUrl('countries')],
         ]);
