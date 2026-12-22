@@ -25,6 +25,7 @@ const props = withDefaults(
          */
         name: string;
         label: string;
+        hint?: string;
         /**
          * Languages that must be filled.
          */
@@ -36,7 +37,7 @@ const props = withDefaults(
          */
         errors?: Record<string, string | undefined>;
     }>(),
-    { required: () => ['uk'], maxLength: undefined, multiline: false, errors: () => ({}) },
+    { hint: undefined, required: () => ['uk'], maxLength: undefined, multiline: false, errors: () => ({}) },
 );
 
 /**
@@ -75,6 +76,7 @@ const length = computed<number>(() => [...activeText.value].length);
 const showCounter = computed<boolean>(() => props.maxLength !== undefined && length.value >= props.maxLength * COUNTER_FROM);
 const overLimit = computed<boolean>(() => props.maxLength !== undefined && length.value > props.maxLength);
 
+const hintId = computed<string>(() => `field-${props.name}-hint`);
 const errorId = computed<string>(() => `${inputId(active.value)}-error`);
 const counterId = computed<string>(() => `${inputId(active.value)}-counter`);
 
@@ -85,7 +87,12 @@ provideField({
     get labelId() {
         return `field-${props.name}-label`;
     },
-    describedBy: computed(() => [errorOf(active.value) ? errorId.value : null, showCounter.value ? counterId.value : null].filter(Boolean).join(' ') || undefined),
+    describedBy: computed(
+        () =>
+            [props.hint ? hintId.value : null, errorOf(active.value) ? errorId.value : null, showCounter.value ? counterId.value : null]
+                .filter(Boolean)
+                .join(' ') || undefined,
+    ),
     invalid: computed(() => Boolean(errorOf(active.value)) || overLimit.value),
     required: computed(() => props.required.includes(active.value)),
     setLocalError: () => undefined,
@@ -141,6 +148,7 @@ onBeforeUnmount(() => window.removeEventListener(REVEAL_FIELD_EVENT, reveal));
                 <div class="flex flex-col gap-1" :lang="tab.value">
                     <TextArea v-if="multiline" v-model="activeText" />
                     <TextInput v-else v-model="activeText" />
+                    <p v-if="hint" :id="hintId" class="text-small break-words text-text-muted">{{ hint }}</p>
                     <p v-if="errorOf(active)" :id="errorId" class="flex items-start gap-1 text-small break-words text-error-text">
                         <Icon name="circle-alert" class="mt-half" />
                         <span>{{ errorOf(active) }}</span>

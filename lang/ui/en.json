@@ -470,6 +470,9 @@
                 "street_type_id": "Street type",
                 "postal_code": "Postal code"
             },
+            "hints": {
+                "postal_code": "If the street has its own code. The format depends on the country."
+            },
             "filters": {
                 "settlement": "Settlement",
                 "type": "Street type"

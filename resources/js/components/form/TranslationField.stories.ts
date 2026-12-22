@@ -25,6 +25,8 @@ export const Empty: Story = { render: story({}) };
 
 export const Filled: Story = { render: story({ uk: 'Київ', ru: 'Киев', en: 'Kyiv' }) };
 
+export const Hint: Story = { render: story({ uk: 'вул.' }, { label: 'Коротка назва', hint: 'Як тип стоїть перед назвою вулиці.', required: ['uk'] }) };
+
 export const WithErrors: Story = {
     render: story(
         { uk: 'Київ', ru: '' },

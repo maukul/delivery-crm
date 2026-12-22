@@ -72,7 +72,7 @@ it('takes the names of a street type in the trash and saves a type under its own
 it('lists street types with their short names, sorted by name', function () {
     $response = $this->get('/admin/geo/street-types?sort=name&direction=desc')
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Admin/Geo/StreetTypes/Index', false));
+        ->assertInertia(fn (Assert $page) => $page->component('Admin/Geo/StreetTypes/Index'));
 
     expect(array_map(fn (array $item) => [$item['name'], $item['short_name']], $response->inertiaProps('items.data')))
         ->toBe([['проспект', 'просп.'], ['вулиця', 'вул.']]);
@@ -82,7 +82,7 @@ it('shows a street type and opens its form', function () {
     $this->get("/admin/geo/street-types/{$this->street->id}")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/StreetTypes/Show', false)
+            ->component('Admin/Geo/StreetTypes/Show')
             ->where('title', 'вулиця (вул.)')
             ->where('streetType', ['name' => ['uk' => 'вулиця', 'en' => 'street'], 'short_name' => ['uk' => 'вул.', 'en' => 'st.']])
             ->has('history', 1));
@@ -90,7 +90,7 @@ it('shows a street type and opens its form', function () {
     $this->get("/admin/geo/street-types/{$this->street->id}/edit")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/StreetTypes/Edit', false)
+            ->component('Admin/Geo/StreetTypes/Edit')
             ->where('action', route('admin.geo.street-types.update', $this->street))
             ->where('streetType', ['name' => ['uk' => 'вулиця', 'en' => 'street'], 'short_name' => ['uk' => 'вул.', 'en' => 'st.']]));
 });
@@ -182,7 +182,7 @@ it('lists streets with their type, settlement and postal code, and filters them'
     $query = http_build_query(['filter' => array_map(fn (string $key) => (string) $this->{$key}->id, $filter)]);
     $response = $this->get('/admin/geo/streets?'.$query)
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Admin/Geo/Streets/Index', false));
+        ->assertInertia(fn (Assert $page) => $page->component('Admin/Geo/Streets/Index'));
 
     expect(array_column($response->inertiaProps('items.data'), 'name'))->toBe($names);
 })->with([
@@ -211,7 +211,7 @@ it('shows a street with its settlement and type', function () {
     $this->get("/admin/geo/streets/{$street->id}")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Streets/Show', false)
+            ->component('Admin/Geo/Streets/Show')
             ->where('title', 'вул. Хрещатик')
             ->where('street.name', $street->name->toArray())
             ->where('street.type', 'вулиця')
@@ -227,7 +227,7 @@ it('opens the form of a street with its settlement and type labelled for the loo
     $this->get("/admin/geo/streets/{$street->id}/edit")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Geo/Streets/Edit', false)
+            ->component('Admin/Geo/Streets/Edit')
             ->where('title', 'Редагування: вул. Хрещатик')
             ->where('street.settlement_id', $this->brovary->id)
             ->where('street.street_type_id', $this->street->id)
@@ -245,3 +245,18 @@ it('does not open a street or a street type in the trash', function (string $res
 
     $this->get("/admin/geo/{$resource}/{$record->id}{$suffix}")->assertNotFound();
 })->with(['streets', 'street-types'])->with(['show' => '', 'edit' => '/edit']);
+
+it('opens the forms of a new street type and a new street', function () {
+    $this->get('/admin/geo/street-types/create')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Geo/StreetTypes/Create')
+            ->where('action', route('admin.geo.street-types.store')));
+
+    $this->get('/admin/geo/streets/create')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Geo/Streets/Create')
+            ->where('action', route('admin.geo.streets.store'))
+            ->where('choices', ['settlement' => null, 'type' => null]));
+});

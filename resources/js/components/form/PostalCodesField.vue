@@ -100,7 +100,7 @@ async function remove(index: number): Promise<void> {
                         :model-value="row.code"
                         :disabled="disabled"
                         autocomplete="off"
-                        class="mono"
+                        class="font-mono"
                         :aria-label="t('ui.postalCodes.code', { number: index + 1 })"
                         :aria-invalid="errorOf(index) ? true : undefined"
                         :aria-describedby="errorOf(index) ? `${codeId(index)}-error` : undefined"
