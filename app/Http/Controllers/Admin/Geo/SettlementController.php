@@ -18,6 +18,7 @@ use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
 use App\Support\Geo\GeoAbilities;
+use App\Support\Geo\GeoText;
 use App\Support\Geo\Lookup;
 use App\Support\Geo\ParentFilter;
 use App\Support\Geo\SettlementSearch;
@@ -40,10 +41,11 @@ class SettlementController extends Controller
     public function index(Request $request, PermissionChecker $can): Response|RedirectResponse
     {
         $list = ListQuery::fromRequest($request, ['name'], ['country' => null, 'region' => null, 'district' => null]);
+        $term = GeoText::normalize($list->search);
         $filtered = ParentFilter::apply(Settlement::query(), $list->filter('country'), 'country_id');
         $filtered = ParentFilter::apply($filtered, $list->filter('region'), 'region_id');
         $filtered = ParentFilter::apply($filtered, $list->filter('district'), 'district_id');
-        $query = SettlementSearch::apply($filtered->clone(), $list->search)->with(['country', 'region', 'district']);
+        $query = SettlementSearch::apply($filtered->clone(), $term)->with(['country', 'region', 'district']);
         TranslationSearch::orderBy($query, 'name', $list->direction);
 
         $items = $query->paginate(self::PER_PAGE)->withQueryString();
@@ -68,6 +70,7 @@ class SettlementController extends Controller
             'items' => $items->through(fn (Settlement $settlement): array => [
                 'id' => $settlement->id,
                 'name' => $settlement->name->get(),
+                'label' => $settlement->label(),
                 'kind' => $settlement->kind?->get(),
                 'district' => $settlement->district?->name->get(),
                 'region' => $settlement->region?->name->get(),
@@ -78,9 +81,9 @@ class SettlementController extends Controller
             ]),
             'search' => $list->search,
             'otherLocaleCounts' => TranslationSearch::otherLocaleCounts(
-                SettlementSearch::withoutAliasMatches($filtered->clone(), $list->search),
+                SettlementSearch::withoutAliasMatches($filtered->clone(), $term),
                 'name',
-                $list->search,
+                $term,
             ),
             'filterValues' => [
                 'country' => ParentFilter::value('countries', $list->filter('country')),

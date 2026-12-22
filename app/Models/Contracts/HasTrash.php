@@ -18,6 +18,15 @@ interface HasTrash
     public static function queryInTrash(): Builder;
 
     /**
+     * Records in the trash, ready to show their titles.
+     *
+     * @return Builder<Model&HasTrash>
+     */
+    public static function queryTrashList(): Builder;
+
+    public static function trashSearchTerm(string $term): string;
+
+    /**
      * @return array{delete: string, trash: string, restore: string, force-delete: string}
      */
     public static function trashAbilities(string $resource): array;

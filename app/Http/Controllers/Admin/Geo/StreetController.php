@@ -14,6 +14,7 @@ use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
 use App\Support\Geo\GeoAbilities;
+use App\Support\Geo\GeoText;
 use App\Support\Geo\Lookup;
 use App\Support\Geo\ParentFilter;
 use App\Support\Translations\TranslationSearch;
@@ -34,9 +35,10 @@ class StreetController extends Controller
     public function index(Request $request, PermissionChecker $can): Response|RedirectResponse
     {
         $list = ListQuery::fromRequest($request, ['name'], ['settlement' => null, 'type' => null]);
+        $term = GeoText::normalize($list->search);
         $filtered = ParentFilter::apply(Street::query(), $list->filter('settlement'), 'settlement_id');
         $filtered = ParentFilter::apply($filtered, $list->filter('type'), 'street_type_id');
-        $query = TranslationSearch::whereContains($filtered->clone(), 'name', $list->search)
+        $query = TranslationSearch::whereContains($filtered->clone(), 'name', $term)
             ->with(['streetType', 'settlement.country', 'settlement.region', 'settlement.district']);
         TranslationSearch::orderBy($query, 'name', $list->direction);
 
@@ -70,7 +72,7 @@ class StreetController extends Controller
                 'destroyUrl' => route('admin.geo.streets.destroy', $street->id),
             ]),
             'search' => $list->search,
-            'otherLocaleCounts' => TranslationSearch::otherLocaleCounts($filtered, 'name', $list->search),
+            'otherLocaleCounts' => TranslationSearch::otherLocaleCounts($filtered, 'name', $term),
             'filterValues' => [
                 'settlement' => ParentFilter::value('settlements', $list->filter('settlement')),
                 'type' => ParentFilter::value('street-types', $list->filter('type')),

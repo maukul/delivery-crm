@@ -53,6 +53,11 @@ class Street extends Model implements HasTrash, Labelled
     /**
      * @var list<string>
      */
+    protected array $trashTitleParents = ['streetType'];
+
+    /**
+     * @var list<string>
+     */
     protected array $trashUniqueChecks = ['duplicateOnRestore'];
 
     /**

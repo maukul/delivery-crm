@@ -53,9 +53,10 @@ class TrashController extends Controller
         $model = $this->model($request);
         $resource = $this->resource($request);
         $routes = $this->routePrefix($request);
-        $query = $model::queryInTrash();
+        $term = $model::trashSearchTerm($search);
+        $query = $model::queryTrashList();
         $unfiltered = $query->clone();
-        $items = TranslationSearch::whereContains($query, self::TITLE_COLUMN, $search)
+        $items = TranslationSearch::whereContains($query, self::TITLE_COLUMN, $term)
             ->orderByDesc($query->qualifyColumn('deleted_at'))
             ->orderByDesc($query->getModel()->getQualifiedKeyName())
             ->paginate($this->perPage($request))
@@ -67,7 +68,7 @@ class TrashController extends Controller
             return redirect($pageUrl);
         }
 
-        $otherLocaleCounts = TranslationSearch::otherLocaleCounts($unfiltered, self::TITLE_COLUMN, $search);
+        $otherLocaleCounts = TranslationSearch::otherLocaleCounts($unfiltered, self::TITLE_COLUMN, $term);
         $items = $items->through(fn (Model&HasTrash $record): array => [
             'id' => $record->getKey(),
             'title' => $record->trashTitle(),

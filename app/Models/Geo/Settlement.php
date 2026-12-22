@@ -71,6 +71,11 @@ class Settlement extends Model implements HasTrash, Labelled
     /**
      * @var list<string>
      */
+    protected array $trashTitleParents = ['country', 'region', 'district'];
+
+    /**
+     * @var list<string>
+     */
     protected array $trashUniqueChecks = ['duplicateOnRestore'];
 
     /**

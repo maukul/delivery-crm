@@ -12,6 +12,7 @@ use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
 use App\Support\Geo\GeoAbilities;
+use App\Support\Geo\GeoText;
 use App\Support\Translations\TranslationSearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,7 +31,8 @@ class StreetTypeController extends Controller
     public function index(Request $request, PermissionChecker $can): Response|RedirectResponse
     {
         $list = ListQuery::fromRequest($request, ['name'], []);
-        $query = TranslationSearch::whereContains(StreetType::query(), 'name', $list->search);
+        $term = GeoText::normalize($list->search);
+        $query = TranslationSearch::whereContains(StreetType::query(), 'name', $term);
         TranslationSearch::orderBy($query, 'name', $list->direction);
 
         $items = $query->paginate(self::PER_PAGE)->withQueryString();
@@ -61,7 +63,7 @@ class StreetTypeController extends Controller
                 'destroyUrl' => route('admin.geo.street-types.destroy', $streetType->id),
             ]),
             'search' => $list->search,
-            'otherLocaleCounts' => TranslationSearch::otherLocaleCounts(StreetType::query(), 'name', $list->search),
+            'otherLocaleCounts' => TranslationSearch::otherLocaleCounts(StreetType::query(), 'name', $term),
         ]);
     }
 

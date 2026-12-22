@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
@@ -33,7 +34,11 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
  *   without case: each returns `['fields' => [...], 'record' => $active]`
  *   for an active duplicate, or null, and a duplicate blocks restoring;
  * - `protected string $trashTitleUsing` — name of a model method that gives
- *   the title shown in the trash instead of the `name` attribute.
+ *   the title shown in the trash instead of the `name` attribute;
+ * - `protected array $trashTitleParents` — BelongsTo relations that title
+ *   reads, loaded for the whole page of the trash, trashed ones included;
+ * - `protected string $trashSearchUsing` — name of a model method that
+ *   brings a search term to the form in which names are stored.
  *
  * Rules of its own go into `extraMoveToTrashGuards()` and
  * `extraRestoreGuards()`; a model overrides these hooks, not the guards,
@@ -78,6 +83,32 @@ trait Trashable
     public static function queryInTrash(): Builder
     {
         return static::query()->onlyTrashed();
+    }
+
+    /**
+     * Records in the trash with the parents their titles read.
+     *
+     * @return Builder<static>
+     */
+    public static function queryTrashList(): Builder
+    {
+        $model = static::query()->getModel();
+        $parents = property_exists($model, 'trashTitleParents') ? $model->trashTitleParents : [];
+
+        return static::queryInTrash()->with(array_fill_keys(
+            $parents,
+            fn (Relation $parent) => $parent->withoutGlobalScope(SoftDeletingScope::class),
+        ));
+    }
+
+    /**
+     * The search term of the trash in the form in which names are stored.
+     */
+    public static function trashSearchTerm(string $term): string
+    {
+        $model = static::query()->getModel();
+
+        return property_exists($model, 'trashSearchUsing') ? $model->{$model->trashSearchUsing}($term) : $term;
     }
 
     /**
