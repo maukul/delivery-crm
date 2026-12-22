@@ -358,3 +358,30 @@ it('names a settlement in the trash with its district and region', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('items.data.0.title', 'м. Бровари (Броварський, Київська)'));
 });
+
+it('reports an alternative name and a postal code at the line the form sent them from', function () {
+    $this->post('/admin/geo/settlements', settlementForm([
+        'aliases' => ['', str_repeat('а', 256)],
+        'postal_codes' => [['code' => '', 'primary' => true], ['code' => '0740', 'primary' => false]],
+    ]))
+        ->assertSessionHasErrors(['aliases.1', 'postal_codes.1.code'])
+        ->assertSessionDoesntHaveErrors(['aliases.0', 'postal_codes.0.code']);
+});
+
+it('drops postal codes left empty', function () {
+    $this->post('/admin/geo/settlements', settlementForm([
+        'postal_codes' => [['code' => '', 'primary' => true], ['code' => '07400', 'primary' => false]],
+    ]))->assertSessionHasNoErrors();
+
+    expect(Settlement::query()->sole()->postalCodes()->get(['code', 'is_primary'])->toArray())->toBe([['code' => '07400', 'is_primary' => true]]);
+});
+
+it('clears the region and the district that the form leaves out', function () {
+    $settlement = Settlement::factory()->inDistrict($this->brovarskyi)->create(['name' => ['uk' => 'Гора']]);
+
+    $this->put("/admin/geo/settlements/{$settlement->id}", ['name' => ['uk' => 'Гора'], 'country_id' => $this->poland->id])
+        ->assertSessionHasNoErrors();
+
+    expect($settlement->fresh()->only(['country_id', 'region_id', 'district_id']))
+        ->toBe(['country_id' => $this->poland->id, 'region_id' => null, 'district_id' => null]);
+});

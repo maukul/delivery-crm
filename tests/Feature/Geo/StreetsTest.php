@@ -260,3 +260,12 @@ it('opens the forms of a new street type and a new street', function () {
             ->where('action', route('admin.geo.streets.store'))
             ->where('choices', ['settlement' => null, 'type' => null]));
 });
+
+it('takes a street left without a type as a street without one', function () {
+    $street = Street::factory()->for($this->brovary)->create(['name' => ['uk' => 'Шевченка'], 'street_type_id' => $this->street->id]);
+
+    $this->put("/admin/geo/streets/{$street->id}", ['name' => ['uk' => 'Шевченка'], 'settlement_id' => $this->brovary->id])
+        ->assertSessionHasNoErrors();
+
+    expect($street->fresh()->street_type_id)->toBeNull();
+});

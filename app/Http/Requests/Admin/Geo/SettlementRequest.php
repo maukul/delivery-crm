@@ -156,11 +156,16 @@ class SettlementRequest extends FormRequest
     {
         $this->normalizeTranslations();
 
+        // A parent left out is a parent cleared, so the checks see what will be saved.
+        $this->merge(['region_id' => $this->input('region_id'), 'district_id' => $this->input('district_id')]);
+
+        // Empty lines are dropped with the keys of the rest kept: errors name the lines of the form.
+
         $aliases = $this->input('aliases');
 
         if (is_array($aliases)) {
             $aliases = array_map(fn (mixed $alias): mixed => is_string($alias) ? trim(GeoText::normalize($alias), Translations::WHITESPACE) : $alias, $aliases);
-            $this->merge(['aliases' => array_values(array_filter($aliases, fn (mixed $alias): bool => $alias !== '' && $alias !== null))]);
+            $this->merge(['aliases' => array_filter($aliases, fn (mixed $alias): bool => $alias !== '' && $alias !== null)]);
         }
 
         $codes = $this->input('postal_codes');
@@ -173,7 +178,7 @@ class SettlementRequest extends FormRequest
 
                 return $code;
             }, $codes);
-            $this->merge(['postal_codes' => array_values(array_filter($codes, fn (mixed $code): bool => ! is_array($code) || ($code['code'] ?? null) !== ''))]);
+            $this->merge(['postal_codes' => array_filter($codes, fn (mixed $code): bool => ! is_array($code) || ! in_array($code['code'] ?? null, ['', null], true))]);
         }
     }
 

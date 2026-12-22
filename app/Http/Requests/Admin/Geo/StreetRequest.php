@@ -70,6 +70,9 @@ class StreetRequest extends FormRequest
     {
         $this->normalizeTranslations();
 
+        // A type left out is a type cleared, so the unique check sees what will be saved.
+        $this->merge(['street_type_id' => $this->input('street_type_id')]);
+
         $code = $this->input('postal_code');
 
         if (is_string($code)) {

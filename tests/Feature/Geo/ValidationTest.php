@@ -89,3 +89,39 @@ it('saves an optional translated field left empty and needs any other', function
         expect($model::query()->count())->toBe($before);
     }
 })->with(geoTranslatedFields());
+
+it('names every field of a form in its messages by its label', function (string $locale) {
+    $forms = [
+        'regions' => [],
+        'districts' => [],
+        'settlements' => [
+            'region_id' => 'x',
+            'district_id' => 'x',
+            'kind' => ['uk' => str_repeat('а', 101)],
+            'kind_short' => ['uk' => str_repeat('а', 21)],
+            'aliases' => [str_repeat('а', 256)],
+            'postal_codes' => array_fill(0, 51, ['code' => '07400']),
+        ],
+        'street-types' => [],
+        'streets' => ['street_type_id' => 'x'],
+    ];
+
+    foreach ($forms as $resource => $form) {
+        $this->withSession(['locale' => $locale])->post("/admin/geo/{$resource}", $form)->assertSessionHasErrors();
+
+        foreach (session('errors')->getBag('default')->all() as $message) {
+            expect($message)->not->toMatch('/\\b(id|name|kind|short|aliases|postal codes|postal_codes)\\b(?! code)|\\.\\d|\\.(uk|ru|en)\\b/');
+        }
+    }
+})->with(['uk', 'ru']);
+
+it('has a label for the messages of every geography field in every language', function (string $locale) {
+    $attributes = trans('validation.attributes', locale: $locale);
+    $translated = array_merge(...array_map(fn (string $field): array => ["{$field}.uk", "{$field}.ru", "{$field}.en"], ['name', 'kind', 'kind_short', 'short_name']));
+
+    expect(array_diff([
+        ...$translated,
+        'country_id', 'region_id', 'district_id', 'settlement_id', 'street_type_id', 'postal_code',
+        'aliases', 'aliases.*', 'postal_codes', 'postal_codes.*.code',
+    ], array_keys($attributes)))->toBe([]);
+})->with(['uk', 'ru', 'en']);
