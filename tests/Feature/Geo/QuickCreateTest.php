@@ -4,7 +4,10 @@ use App\Models\Geo\Country;
 use App\Models\Geo\District;
 use App\Models\Geo\Region;
 use App\Models\Geo\Settlement;
+use App\Support\Admin\PermissionChecker;
+use App\Support\Geo\GeoAbilities;
 use Spatie\Activitylog\Models\Activity;
+use Tests\Support\Admin\FakePermissions;
 
 const QUICK_CREATE_URL = '/admin/geo/lookup/settlements';
 
@@ -145,4 +148,18 @@ it('rejects a request without a csrf token', function () {
     $this->postJson(QUICK_CREATE_URL, quickSettlement())->assertStatus(419);
 
     expect(Settlement::query()->count())->toBe(0);
+});
+
+it('needs its own permission, which no other geography permission replaces', function () {
+    $entries = Activity::query()->count();
+    $others = array_values(array_diff(GeoAbilities::all(), [GeoAbilities::QUICK_CREATE]));
+
+    $this->app->instance(PermissionChecker::class, new FakePermissions($others));
+    $this->postJson(QUICK_CREATE_URL, quickSettlement())->assertForbidden();
+
+    expect(Settlement::withTrashed()->count())->toBe(0)
+        ->and(Activity::query()->count())->toBe($entries);
+
+    $this->app->instance(PermissionChecker::class, new FakePermissions([GeoAbilities::QUICK_CREATE]));
+    $this->postJson(QUICK_CREATE_URL, quickSettlement())->assertCreated();
 });

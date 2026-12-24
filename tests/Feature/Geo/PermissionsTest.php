@@ -138,3 +138,15 @@ it('covers every page and action route of geography', function () {
 
     expect($routed)->toBe(collect(geoRouteCases())->keys()->sort()->values()->all());
 });
+
+it('leaves only reading open to all staff among the lookup routes', function () {
+    $writing = collect(Route::getRoutes()->getRoutesByName())
+        ->filter(fn (Illuminate\Routing\Route $route, string $name) => Str::startsWith($name, 'admin.geo.lookup.') && ! in_array('GET', $route->methods(), true))
+        ->map(fn (Illuminate\Routing\Route $route) => array_values(array_filter(
+            $route->gatherMiddleware(),
+            fn (mixed $middleware) => is_string($middleware) && Str::startsWith($middleware, 'admin.can:'),
+        )))
+        ->all();
+
+    expect($writing)->toBe(['admin.geo.lookup.settlements.store' => ['admin.can:'.GeoAbilities::QUICK_CREATE]]);
+});
