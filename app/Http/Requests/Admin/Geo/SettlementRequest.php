@@ -191,7 +191,7 @@ class SettlementRequest extends FormRequest
      * The code of the chosen country, which sets the format of postal codes;
      * null while no active country is chosen.
      */
-    private function countryCode(): ?string
+    protected function countryCode(): ?string
     {
         $countryId = $this->input('country_id');
 

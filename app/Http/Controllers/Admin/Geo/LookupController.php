@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin\Geo;
 
+use App\Actions\Geo\CreateSettlementFromForm;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\Geo\QuickSettlementRequest;
 use App\Support\Geo\Lookup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,7 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Suggestions and labels from the geography reference books for the choice
  * fields of forms. Any member of staff may read them, without a separate
- * permission.
+ * permission; creating a settlement from a form needs its own one, checked
+ * by the admin.can middleware of the route.
  */
 class LookupController extends Controller
 {
@@ -69,5 +72,16 @@ class LookupController extends Controller
         abort_if($code === false, Response::HTTP_NOT_FOUND);
 
         return response()->json(['code' => $code]);
+    }
+
+    /**
+     * Create a settlement without leaving the form it is chosen in. For a
+     * duplicate the response offers the existing settlement.
+     */
+    public function storeSettlement(QuickSettlementRequest $request, CreateSettlementFromForm $create): JsonResponse
+    {
+        $settlement = $create->handle($request->settlement(), $request->postalCode());
+
+        return response()->json(['id' => $settlement->id, 'label' => $settlement->label()], Response::HTTP_CREATED);
     }
 }
