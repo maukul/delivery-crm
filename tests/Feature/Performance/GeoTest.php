@@ -123,8 +123,9 @@ it('answers lookups and lists of a million streets within 200 ms per query', fun
     $country = DB::table('countries')->min('id');
     $settlement = DB::table('settlements')->min('id') + 1;
     $terms = [
-        'uk' => ['settlement' => 'іван', 'street' => 'шевч'],
-        'en' => ['settlement' => 'ivan', 'street' => 'shev'],
+        'uk' => ['settlement' => 'іван', 'short' => 'се', 'street' => 'шевч'],
+        'ru' => ['settlement' => 'иван', 'short' => 'де', 'street' => 'шевч'],
+        'en' => ['settlement' => 'ivan', 'short' => 'vi', 'street' => 'shev'],
     ];
     $slow = [];
 
@@ -139,6 +140,7 @@ it('answers lookups and lists of a million streets within 200 ms per query', fun
 
         $actions = [
             'settlement lookup in a country' => fn () => expect(Lookup::search('settlements', $term['settlement'], ['country' => $country])['items'])->not->toBeEmpty(),
+            'settlement lookup by two letters of most names' => fn () => expect(Lookup::search('settlements', $term['short'], ['country' => $country])['items'])->not->toBeEmpty(),
             'street lookup in a settlement' => fn () => expect(Lookup::search('streets', $term['street'], ['settlement' => $settlement])['items'])->not->toBeEmpty(),
             'settlement list' => $page('settlements', $term['settlement']),
             'street list' => $page('streets', $term['street']),
