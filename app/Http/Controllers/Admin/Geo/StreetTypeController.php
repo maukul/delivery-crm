@@ -11,6 +11,7 @@ use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
+use App\Support\Database\ActiveRecordLock;
 use App\Support\Geo\GeoAbilities;
 use App\Support\Geo\GeoText;
 use App\Support\Translations\TranslationSearch;
@@ -118,7 +119,10 @@ class StreetTypeController extends Controller
 
     public function update(StreetTypeRequest $request, StreetType $streetType): RedirectResponse
     {
-        $request->saving(fn (): bool => $streetType->update($request->validated()));
+        $request->saving(function () use ($request, $streetType): void {
+            ActiveRecordLock::record($streetType);
+            $streetType->update($request->validated());
+        });
 
         return $this->saved($streetType);
     }

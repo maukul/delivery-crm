@@ -6,6 +6,7 @@ use App\Http\Requests\Concerns\NormalizesTranslations;
 use App\Http\Requests\Concerns\RejectsConcurrentDuplicates;
 use App\Models\Geo\Settlement;
 use App\Models\Geo\Street;
+use App\Models\Geo\StreetType;
 use App\Rules\PostalCode;
 use App\Rules\UniqueGeoName;
 use App\Support\Geo\GeoText;
@@ -64,6 +65,19 @@ class StreetRequest extends FormRequest
         return [
             'settlement_id.exists' => __('validation.selectable'),
             'street_type_id.exists' => __('validation.selectable'),
+        ];
+    }
+
+    /**
+     * The settlement and the type of the street, for ActiveRecordLock.
+     *
+     * @return array<string, array{class-string<Settlement>|class-string<StreetType>, int|string|null}>
+     */
+    public function parents(): array
+    {
+        return [
+            'settlement_id' => [Settlement::class, $this->validated('settlement_id')],
+            'street_type_id' => [StreetType::class, $this->validated('street_type_id')],
         ];
     }
 
