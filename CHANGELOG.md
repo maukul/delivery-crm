@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.16.0](https://github.com/maukul/delivery-crm/compare/v1.15.0...v1.16.0) (2026-12-22)
+
+
+### Features
+
+* **geography:** add the geography section of the admin menu ([85681ec](https://github.com/maukul/delivery-crm/commit/85681ec08fa41b5f6bd135b2d0373d8b949f2cba))
+* **geography:** add the pages of settlements ([357dbbc](https://github.com/maukul/delivery-crm/commit/357dbbc0b3e83111285ab941ce4c619168ff64fe))
+* **geography:** add the pages of street types and streets ([ca9764a](https://github.com/maukul/delivery-crm/commit/ca9764ab3935c27acf978d1c0ad80ecbe02789dc))
+* **geography:** add the routes and forms of settlements ([35d1232](https://github.com/maukul/delivery-crm/commit/35d12329744de573c5cad7791ca98086ce945b70))
+* **geography:** add the routes and forms of streets and street types ([da01113](https://github.com/maukul/delivery-crm/commit/da01113431ef8e2a38440a167760216ab5ff9b66))
+* **geography:** add the screens of settlements and streets ([0466496](https://github.com/maukul/delivery-crm/commit/0466496c6b9ed14fd25ab06f9cdd6af4f36c1d4e))
+* **geography:** move a settlement with its streets once confirmed ([0ad05bf](https://github.com/maukul/delivery-crm/commit/0ad05bff21f4121bb65d5edb655f94b2750ba2e0))
+* **ui:** add the editors of a string list and of postal codes ([fcd8544](https://github.com/maukul/delivery-crm/commit/fcd8544a42d2e784a97e215bc9d22fac7c628815))
+
+
+### Bug Fixes
+
+* **geography:** name fields and their lines in validation errors ([b6c9e69](https://github.com/maukul/delivery-crm/commit/b6c9e691fcd46dd0bb072b55bbdcb32bdd3bd598))
+* **geography:** search with any apostrophe and load trash titles at once ([4691d93](https://github.com/maukul/delivery-crm/commit/4691d9393395fce6fe97421467d337c80e5528b7))
+* **ui:** keep errors with their lines and open short lists on click ([ffe12a3](https://github.com/maukul/delivery-crm/commit/ffe12a37f1b67fff967e04d9d72b74c6e0bc5351))
+
 ## [1.15.0](https://github.com/maukul/delivery-crm/compare/v1.14.0...v1.15.0) (2026-12-16)
 
 
