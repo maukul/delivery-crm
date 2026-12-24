@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ComboboxAnchor, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxPortal, ComboboxRoot, ComboboxViewport } from 'reka-ui';
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import { useTrans } from '../../lib/i18n';
 import Button from '../ui/Button.vue';
 import Icon from '../ui/Icon.vue';
@@ -45,7 +45,7 @@ const selected = defineModel<LookupValue | null>({ default: null });
 
 defineSlots<{
     /**
-     * An action under «nothing found», such as adding the missing record.
+     * An action under «nothing found», such as adding the missing record. The down arrow moves to it.
      */
     'empty-action'?: (props: { term: string }) => unknown;
 }>();
@@ -101,6 +101,24 @@ function scroll(event: Event): void {
     }
 }
 
+const emptyAction = useTemplateRef<HTMLElement>('emptyAction');
+
+/**
+ * With nothing to choose from, the down arrow goes to the action under «nothing found»: the list is
+ * drawn at the end of the page, out of the tab order of the field.
+ */
+function focusEmptyAction(): void {
+    emptyAction.value?.querySelector<HTMLElement>('button')?.focus();
+}
+
+/**
+ * Return to the field after Esc, and before the action runs: a dialog it opens then takes focus from
+ * the field, which closes the list, and gives it back on closing.
+ */
+function focusInput(): void {
+    document.getElementById(String(fieldAttributes.value.id))?.focus();
+}
+
 function clear(): void {
     selected.value = null;
 }
@@ -126,6 +144,7 @@ onBeforeUnmount(() => lookup.cancel());
                     class="h-8 ps-8 pe-8"
                     :class="controlClasses"
                     @update:model-value="type"
+                    @keydown.down="focusEmptyAction"
                 />
                 <Button
                     v-if="selected && !disabled"
@@ -163,7 +182,9 @@ onBeforeUnmount(() => lookup.cancel());
                     </p>
                     <div v-else-if="status === 'empty'" class="flex flex-col items-start gap-1 px-2 py-1-half">
                         <p>{{ t('ui.lookup.empty') }}</p>
-                        <slot name="empty-action" :term="term" />
+                        <div v-if="$slots['empty-action']" ref="emptyAction" @click.capture="focusInput" @keydown.esc="focusInput">
+                            <slot name="empty-action" :term="term.trim()" />
+                        </div>
                     </div>
                     <p v-else-if="status === 'error'" class="flex flex-wrap items-center gap-2 px-2 py-1-half text-error-text">
                         <Icon name="circle-alert" />{{ t('ui.lookup.error') }}

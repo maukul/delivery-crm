@@ -483,6 +483,16 @@
             "aliases": "Alternative names",
             "postal_codes": "Postal codes",
             "primary_postal_code": "Primary postal code"
+        },
+        "quickCreate": {
+            "title": "Add a settlement",
+            "name": "Name in Ukrainian",
+            "postal_code": "Postal code",
+            "confirm": "Add",
+            "processing": "Adding…",
+            "duplicate": "This settlement already exists: :label.",
+            "choose": "Choose it",
+            "failed": "The settlement could not be added. Try again."
         }
     },
     "lookup": {

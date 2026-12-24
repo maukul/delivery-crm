@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
+import Button from '../ui/Button.vue';
 import FormField from './FormField.vue';
 import type { LookupFetcher, LookupPage, LookupValue } from './lookup';
 import LookupField from './LookupField.vue';
@@ -46,6 +47,25 @@ export const Loading: Story = { render: story(null, { defaultOpen: true, minLeng
 export const Results: Story = { render: story(null, { defaultOpen: true, minLength: 0 }) };
 
 export const NothingFound: Story = { render: story(null, { defaultOpen: true, minLength: 0, fetcher: answers.nothing }) };
+
+/**
+ * A form that may add the missing record offers it under the message.
+ */
+export const EmptyAction: Story = {
+    render: () => ({
+        components: { Button, FormField, LookupField },
+        setup: () => ({ value: ref(null), fetcher: answers.nothing }),
+        template: `
+            <div class="w-(--layout-field) pb-64">
+                <FormField label="Населений пункт">
+                    <LookupField v-model="value" endpoint="/admin/geo/lookup/settlements" :fetcher="fetcher" :min-length="0" default-open>
+                        <template #empty-action><Button size="compact" icon="plus">Додати населений пункт</Button></template>
+                    </LookupField>
+                </FormField>
+            </div>
+        `,
+    }),
+};
 
 /**
  * The list failed to load; «Retry» asks again.
