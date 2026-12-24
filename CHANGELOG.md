@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.17.0](https://github.com/maukul/delivery-crm/compare/v1.16.0...v1.17.0) (2026-12-24)
+
+
+### Features
+
+* **geography:** add a missing settlement from the field it is chosen in ([a9f55b0](https://github.com/maukul/delivery-crm/commit/a9f55b087a2e3bd513dffb3bd59cade892eb0a4f))
+* **geography:** add a missing settlement from the form it is chosen in ([9d96f82](https://github.com/maukul/delivery-crm/commit/9d96f829f6319a6103af71589de8b8e8b1793630))
+* **geography:** create a settlement from the form of another module ([ea7cb7b](https://github.com/maukul/delivery-crm/commit/ea7cb7b05b1e96251048ec3b87382209f18e28d8))
+
+
+### Bug Fixes
+
+* **geography:** make the dialog of a new settlement predictable ([a61b892](https://github.com/maukul/delivery-crm/commit/a61b8927f3b8bcf7084f06661e5c30c31c7118dc))
+* **geography:** survive simultaneous saves and moves ([0c91d1f](https://github.com/maukul/delivery-crm/commit/0c91d1f25a97e8584b6f4a99b02f2133e1ab29cd))
+* **geography:** survive simultaneous saves and moves ([08dd594](https://github.com/maukul/delivery-crm/commit/08dd594fb5af87a1b84fa4b0e051a2b134f77fa3))
+* **geography:** take only the Ukrainian name when adding a settlement ([4648094](https://github.com/maukul/delivery-crm/commit/4648094bce743d34deeb7bb75ab6694dc401c4be))
+
+
+### Performance
+
+* **geography:** find streets of a popular name before sorting them ([8e5175a](https://github.com/maukul/delivery-crm/commit/8e5175a9956d47fd3bdd8a31a21daf0557d4bda9))
+
 ## [1.16.0](https://github.com/maukul/delivery-crm/compare/v1.15.0...v1.16.0) (2026-12-22)
 
 
