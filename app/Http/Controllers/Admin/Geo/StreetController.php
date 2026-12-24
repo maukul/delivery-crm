@@ -40,9 +40,8 @@ class StreetController extends Controller
         $filtered = ParentFilter::apply($filtered, $list->filter('type'), 'street_type_id');
         $query = TranslationSearch::whereContains($filtered->clone(), 'name', $term)
             ->with(['streetType', 'settlement.country', 'settlement.region', 'settlement.district']);
-        TranslationSearch::orderBy($query, 'name', $list->direction);
 
-        $items = $query->paginate(self::PER_PAGE)->withQueryString();
+        $items = TranslationSearch::paginate($query, 'name', $list->direction, self::PER_PAGE)->withQueryString();
         $pageUrl = PageNumber::normalize($request, $items);
 
         if ($pageUrl !== null) {

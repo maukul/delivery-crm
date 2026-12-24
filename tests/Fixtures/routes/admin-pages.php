@@ -1,6 +1,8 @@
 <?php
 
+use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
+use App\Support\Geo\GeoAbilities;
 use App\Support\Geo\Lookup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -41,10 +43,11 @@ Route::prefix('admin/test')->name('admin.test.')->middleware('admin')->group(fun
 
     Route::get('fields-demo', [FieldsDemoController::class, 'edit'])->name('fields-demo.edit');
     Route::put('fields-demo', [FieldsDemoController::class, 'update'])->name('fields-demo.update');
-    Route::get('geo-lookup-demo', fn (Request $request) => Inertia::render('GeoLookupDemo', [
+    Route::get('geo-lookup-demo', fn (Request $request, PermissionChecker $can) => Inertia::render('GeoLookupDemo', [
         'title' => 'Geo lookup',
         'action' => route('admin.test.geo-lookup-demo.store'),
         'settlement' => $request->filled('settlement') ? Lookup::show('settlements', $request->integer('settlement')) : null,
+        'addSettlementUrl' => $can->allows(GeoAbilities::QUICK_CREATE) ? route('admin.geo.lookup.settlements.store') : null,
     ]))->name('geo-lookup-demo');
     Route::post('geo-lookup-demo', fn (Request $request) => $request->validate(['note' => 'required']))->name('geo-lookup-demo.store');
     Route::get('wide-table', fn () => Inertia::render('WideTable', ['title' => 'Wide table']))->name('wide-table');

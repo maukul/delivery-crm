@@ -2,6 +2,7 @@
 
 namespace App\Actions\Geo;
 
+use App\Exceptions\Geo\DuplicateSettlement;
 use App\Models\Geo\Settlement;
 use App\Support\Geo\CountryLock;
 use App\Support\Geo\SettlementDuplicates;
@@ -110,7 +111,7 @@ final readonly class SaveSettlement
     }
 
     /**
-     * @throws ValidationException
+     * @throws DuplicateSettlement
      */
     private function rejectDuplicate(Settlement $settlement): void
     {
@@ -123,9 +124,7 @@ final readonly class SaveSettlement
         );
 
         if ($duplicate !== null) {
-            throw ValidationException::withMessages([
-                'name.uk' => __('geo.settlement.duplicate', ['name' => $duplicate->label()]),
-            ]);
+            throw DuplicateSettlement::of($duplicate);
         }
     }
 

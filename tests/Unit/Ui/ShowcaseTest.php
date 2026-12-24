@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\File;
 const SHOWCASE_DIRECTORIES = ['ui', 'form', 'shell', 'templates'];
 
 /**
+ * Components of one section that forms of other sections use.
+ */
+const SHOWCASE_SECTION_COMPONENTS = ['geo/QuickCreateSettlementDialog.vue'];
+
+/**
  * @return array<string, list<string>>
  */
 function showcase(): array
@@ -30,6 +35,7 @@ function sharedComponents(): array
         ->flatMap(fn (string $directory): array => File::allFiles($directory))
         ->filter(fn (SplFileInfo $file): bool => $file->getExtension() === 'vue')
         ->map(fn (SplFileInfo $file): string => str_replace("{$root}/", '', $file->getPathname()))
+        ->merge(array_filter(SHOWCASE_SECTION_COMPONENTS, fn (string $component): bool => File::exists("{$root}/{$component}")))
         ->sort()
         ->values()
         ->all();
