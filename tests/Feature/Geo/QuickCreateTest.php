@@ -6,6 +6,7 @@ use App\Models\Geo\Region;
 use App\Models\Geo\Settlement;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Geo\GeoAbilities;
+use Illuminate\Cookie\CookieValuePrefix;
 use Spatie\Activitylog\Models\Activity;
 use Tests\Support\Admin\FakePermissions;
 
@@ -70,6 +71,7 @@ it('reports invalid input at its field and creates nothing', function (Closure $
     expect(Settlement::query()->count())->toBe(0);
 })->with([
     'name of spaces' => [fn () => ['name' => ['uk' => '   ']], ['name', 'name.uk']],
+    'name in another language' => [fn () => ['name' => ['uk' => 'Нове Село', 'en' => 'New Village']], 'name'],
     'name over 255 characters' => [fn () => ['name' => ['uk' => str_repeat('а', 256)]], 'name.uk'],
     'no country' => [fn () => ['country_id' => null], 'country_id'],
     'district without a region' => [fn () => ['district_id' => $this->brovarskyi->id], 'district_id'],
@@ -148,6 +150,15 @@ it('rejects a request without a csrf token', function () {
     $this->postJson(QUICK_CREATE_URL, quickSettlement())->assertStatus(419);
 
     expect(Settlement::query()->count())->toBe(0);
+});
+
+it('accepts the csrf token that scripts read from the cookie', function () {
+    enableCsrf();
+    $token = encrypt(CookieValuePrefix::create('XSRF-TOKEN', app('encrypter')->getKey()).'token', false);
+
+    $this->withSession(['_token' => 'token'])
+        ->postJson(QUICK_CREATE_URL, quickSettlement(), ['X-XSRF-TOKEN' => $token])
+        ->assertCreated();
 });
 
 it('needs its own permission, which no other geography permission replaces', function () {

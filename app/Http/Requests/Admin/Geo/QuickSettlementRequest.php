@@ -7,7 +7,7 @@ use App\Support\Translations\Translations;
 use Illuminate\Support\Arr;
 
 /**
- * Creates a settlement from the form of another module: a name, a country
+ * Creates a settlement from the form of another module: a name in uk, a country
  * with an optional region and district, and an optional postal code, under
  * the same rules as in the reference book.
  */
@@ -29,7 +29,8 @@ class QuickSettlementRequest extends SettlementRequest
     public function rules(): array
     {
         return [
-            ...Translations::rules('name'),
+            'name' => ['required', 'array:'.Translations::FALLBACK_LOCALE],
+            ...Arr::only(Translations::rules('name'), ['name.'.Translations::FALLBACK_LOCALE]),
             ...Arr::only(parent::rules(), ['country_id', 'region_id', 'district_id']),
             'postal_code' => ['nullable', new PostalCode($this->countryCode())],
         ];
