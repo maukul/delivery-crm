@@ -49,4 +49,4 @@ it('keeps the menu valid together with the fixture pages and the long menu', fun
     config(['fixtures.long_menu' => true]);
 
     app(MenuRegistry::class)->assertValid();
-});
+})->throwsNoExceptions();
