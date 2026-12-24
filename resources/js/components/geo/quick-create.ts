@@ -23,9 +23,9 @@ export type QuickCreateResult =
 
 export type SettlementSender = (url: string, settlement: QuickSettlement) => Promise<QuickCreateResult>;
 
-type ErrorAnswer = {
+type Answer = Partial<LookupItem> & {
     errors?: Record<string, string[]>;
-    duplicate?: LookupItem;
+    duplicate?: Partial<LookupItem>;
 };
 
 /**
@@ -38,11 +38,33 @@ export function xsrfToken(cookies: string): string {
 }
 
 /**
+ * How long to wait for the server: the dialog cannot be closed meanwhile.
+ */
+export const QUICK_CREATE_TIMEOUT_MS = 15_000;
+
+/**
+ * The body as JSON; an empty answer when it is anything else.
+ */
+async function readAnswer(response: Response): Promise<Answer> {
+    try {
+        return ((await response.json()) as Answer | null) ?? {};
+    } catch {
+        return {};
+    }
+}
+
+function item(answer: Partial<LookupItem> | undefined): LookupItem | null {
+    return typeof answer?.id === 'number' && typeof answer.label === 'string' ? { id: answer.id, label: answer.label } : null;
+}
+
+/**
  * Create the settlement without leaving the page.
  */
 export const sendSettlement: SettlementSender = async (url, settlement) => {
+    let response: Response;
+
     try {
-        const response = await fetch(url, {
+        response = await fetch(url, {
             method: 'POST',
             headers: {
                 Accept: 'application/json',
@@ -51,24 +73,27 @@ export const sendSettlement: SettlementSender = async (url, settlement) => {
                 'X-XSRF-TOKEN': xsrfToken(document.cookie),
             },
             body: JSON.stringify(settlement),
+            signal: AbortSignal.timeout(QUICK_CREATE_TIMEOUT_MS),
         });
-
-        if (response.ok) {
-            return { type: 'created', item: (await response.json()) as LookupItem };
-        }
-
-        if (response.status !== 422) {
-            return { type: 'failed', status: response.status };
-        }
-
-        const answer = (await response.json()) as ErrorAnswer;
-
-        if (answer.duplicate) {
-            return { type: 'duplicate', item: answer.duplicate };
-        }
-
-        return { type: 'invalid', errors: Object.fromEntries(Object.entries(answer.errors ?? {}).map(([field, messages]) => [field, messages[0] ?? ''])) };
     } catch {
         return { type: 'failed', status: null };
     }
+
+    const answer = await readAnswer(response);
+    const created = response.ok ? item(answer) : null;
+    const duplicate = response.status === 422 ? item(answer.duplicate) : null;
+
+    if (created) {
+        return { type: 'created', item: created };
+    }
+
+    if (duplicate) {
+        return { type: 'duplicate', item: duplicate };
+    }
+
+    if (response.status === 422 && answer.errors) {
+        return { type: 'invalid', errors: Object.fromEntries(Object.entries(answer.errors).map(([field, messages]) => [field, messages[0] ?? ''])) };
+    }
+
+    return { type: 'failed', status: response.status };
 };

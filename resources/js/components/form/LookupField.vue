@@ -45,7 +45,8 @@ const selected = defineModel<LookupValue | null>({ default: null });
 
 defineSlots<{
     /**
-     * An action under «nothing found», such as adding the missing record. The down arrow moves to it.
+     * An action under «nothing found», such as adding the missing record. The down arrow moves to it,
+     * the up arrow and Esc back to the field, and Tab on from the field.
      */
     'empty-action'?: (props: { term: string }) => unknown;
 }>();
@@ -119,6 +120,15 @@ function focusInput(): void {
     document.getElementById(String(fieldAttributes.value.id))?.focus();
 }
 
+function leaveEmptyAction(event: KeyboardEvent): void {
+    // Tab itself then moves on from the field; Shift+Tab stops at it.
+    if (event.key !== 'Tab' || event.shiftKey) {
+        event.preventDefault();
+    }
+
+    focusInput();
+}
+
 function clear(): void {
     selected.value = null;
 }
@@ -182,7 +192,7 @@ onBeforeUnmount(() => lookup.cancel());
                     </p>
                     <div v-else-if="status === 'empty'" class="flex flex-col items-start gap-1 px-2 py-1-half">
                         <p>{{ t('ui.lookup.empty') }}</p>
-                        <div v-if="$slots['empty-action']" ref="emptyAction" @click.capture="focusInput" @keydown.esc="focusInput">
+                        <div v-if="$slots['empty-action']" ref="emptyAction" @click.capture="focusInput" @keydown.esc="focusInput" @keydown.up.tab="leaveEmptyAction">
                             <slot name="empty-action" :term="term.trim()" />
                         </div>
                     </div>

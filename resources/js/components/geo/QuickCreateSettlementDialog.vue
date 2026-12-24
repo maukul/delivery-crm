@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useTrans } from '../../lib/i18n';
 import FormField from '../form/FormField.vue';
 import type { LookupItem, LookupValue } from '../form/lookup';
@@ -56,6 +56,8 @@ const errors = ref<Record<string, string>>({});
 const duplicate = ref<LookupItem | null>(null);
 const failure = ref<string | null>(null);
 
+const fields = useTemplateRef<HTMLElement>('fields');
+
 const nameError = computed<string | undefined>(() => errors.value['name.uk'] ?? errors.value.name);
 
 /**
@@ -109,11 +111,26 @@ function failureText(status: number | null): string {
         return t('ui.errors.network');
     }
 
-    return status === 419 ? `${t('ui.errors.419.description')} ${t('ui.errors.419.action')}` : t('ui.geo.quickCreate.failed');
+    if (status === 419) {
+        return `${t('ui.errors.419.description')} ${t('ui.errors.419.action')}`;
+    }
+
+    return status === 403 ? t('ui.geo.quickCreate.forbidden') : t('ui.geo.quickCreate.failed');
+}
+
+/**
+ * The banner is above the fields, so in a low window it may be scrolled out of view.
+ */
+async function showFailure(status: number | null): Promise<void> {
+    failure.value = failureText(status);
+    await nextTick();
+    fields.value?.scrollIntoView({ block: 'start' });
 }
 
 async function submit(): Promise<void> {
     clearResult();
+    // The fields cannot change until the answer comes; focus waits for it on the button.
+    fields.value?.closest('form')?.querySelector<HTMLElement>('[data-dialog-confirm]')?.focus();
     processing.value = true;
 
     const result = await props.sender(props.action, {
@@ -130,8 +147,10 @@ async function submit(): Promise<void> {
         choose(result.item);
     } else if (result.type === 'duplicate') {
         duplicate.value = result.item;
+        await nextTick();
+        fields.value?.querySelector<HTMLElement>('[data-quick-choose]')?.focus();
     } else if (result.type === 'failed') {
-        failure.value = failureText(result.status);
+        await showFailure(result.status);
     } else {
         errors.value = result.errors;
         await nextTick();
@@ -140,6 +159,8 @@ async function submit(): Promise<void> {
 
         if (invalid) {
             document.getElementById(invalid[0])?.focus();
+        } else {
+            await showFailure(422);
         }
     }
 }
@@ -155,27 +176,29 @@ async function submit(): Promise<void> {
         :processing="processing"
         @confirm="submit"
     >
-        <Banner v-if="failure" tone="error">{{ failure }}</Banner>
-        <Banner v-if="duplicate" tone="warning" data-quick-duplicate>
-            {{ t('ui.geo.quickCreate.duplicate', { label: duplicate.label }) }}
-            <template #action>
-                <Button size="compact" data-quick-choose @click="choose(duplicate)">{{ t('ui.geo.quickCreate.choose') }}</Button>
-            </template>
-        </Banner>
-        <FormField id="quick-settlement-name" :label="t('ui.geo.quickCreate.name')" required :error="nameError">
-            <TextInput v-model="name" autocomplete="off" />
-        </FormField>
-        <FormField id="quick-settlement-country_id" :label="t('ui.geo.settlements.fields.country_id')" required :error="errors.country_id">
-            <LookupField v-model="country" :endpoint="lookupUrls.country" :min-length="0" />
-        </FormField>
-        <FormField id="quick-settlement-region_id" :label="t('ui.geo.settlements.fields.region_id')" :error="errors.region_id">
-            <LookupField v-model="region" :endpoint="lookupUrls.region" :constraints="{ country: country?.id }" :disabled="country === null" />
-        </FormField>
-        <FormField id="quick-settlement-district_id" :label="t('ui.geo.settlements.fields.district_id')" :error="errors.district_id">
-            <LookupField v-model="district" :endpoint="lookupUrls.district" :constraints="{ region: region?.id }" :disabled="region === null" />
-        </FormField>
-        <FormField id="quick-settlement-postal_code" :label="t('ui.geo.quickCreate.postal_code')" :error="errors.postal_code">
-            <TextInput v-model="postalCode" autocomplete="off" />
-        </FormField>
+        <div ref="fields" class="flex flex-col gap-3">
+            <Banner v-if="failure" tone="error">{{ failure }}</Banner>
+            <Banner v-if="duplicate" tone="warning" data-quick-duplicate>
+                {{ t('ui.geo.quickCreate.duplicate', { label: duplicate.label }) }}
+                <template #action>
+                    <Button size="compact" data-quick-choose @click="choose(duplicate)">{{ t('ui.geo.quickCreate.choose') }}</Button>
+                </template>
+            </Banner>
+            <FormField id="quick-settlement-name" :label="t('ui.geo.quickCreate.name')" required :error="nameError">
+                <TextInput v-model="name" autocomplete="off" :disabled="processing" />
+            </FormField>
+            <FormField id="quick-settlement-country_id" :label="t('ui.geo.settlements.fields.country_id')" required :error="errors.country_id">
+                <LookupField v-model="country" :endpoint="lookupUrls.country" :min-length="0" :disabled="processing" />
+            </FormField>
+            <FormField id="quick-settlement-region_id" :label="t('ui.geo.settlements.fields.region_id')" :error="errors.region_id">
+                <LookupField v-model="region" :endpoint="lookupUrls.region" :constraints="{ country: country?.id }" :disabled="processing || country === null" />
+            </FormField>
+            <FormField id="quick-settlement-district_id" :label="t('ui.geo.settlements.fields.district_id')" :error="errors.district_id">
+                <LookupField v-model="district" :endpoint="lookupUrls.district" :constraints="{ region: region?.id }" :disabled="processing || region === null" />
+            </FormField>
+            <FormField id="quick-settlement-postal_code" :label="t('ui.geo.quickCreate.postal_code')" :error="errors.postal_code">
+                <TextInput v-model="postalCode" autocomplete="off" :disabled="processing" />
+            </FormField>
+        </div>
     </Dialog>
 </template>

@@ -492,7 +492,8 @@
             "processing": "Adding…",
             "duplicate": "This settlement already exists: :label.",
             "choose": "Choose it",
-            "failed": "The settlement could not be added. Try again."
+            "failed": "The settlement could not be added. Try again.",
+            "forbidden": "You do not have permission to add settlements."
         }
     },
     "lookup": {
