@@ -242,3 +242,22 @@ it('saves a street in the settlement of the form after another request moved it'
 
     expect($street->fresh()->settlement_id)->toBe($street->settlement_id);
 });
+
+it('rejects a settlement that another request created while this one waited', function () {
+    $place = ['country_id' => $this->ukraine->id, 'region_id' => $this->kyiv->id];
+    whileWaitingForTheCountry(fn () => Settlement::factory()->inRegion($this->kyiv)->create(['name' => ['uk' => 'Гора']]));
+
+    $this->post('/admin/geo/settlements', ['name' => ['uk' => 'Гора'], ...$place])->assertSessionHasErrors('name.uk');
+});
+
+it('offers the settlement that another request created while the quick form waited', function () {
+    $created = null;
+    whileWaitingForTheCountry(function () use (&$created): void {
+        $created = Settlement::factory()->inRegion($this->kyiv)->create(['name' => ['uk' => 'Гора']])->id;
+    });
+
+    $response = $this->postJson('/admin/geo/lookup/settlements', ['name' => ['uk' => 'Гора'], 'country_id' => $this->ukraine->id, 'region_id' => $this->kyiv->id])
+        ->assertUnprocessable();
+
+    expect($created)->not->toBeNull()->and($response->json('duplicate.id'))->toBe($created);
+});
