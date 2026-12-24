@@ -28,7 +28,7 @@ final class RestoreFromTrash
                 $record->restore();
 
                 return $record;
-            });
+            }, attempts: 3);
         } catch (UniqueConstraintViolationException $exception) {
             throw $this->conflict($model, $id, $exception);
         }

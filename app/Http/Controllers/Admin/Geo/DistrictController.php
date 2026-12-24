@@ -123,7 +123,7 @@ class DistrictController extends Controller
 
     public function store(DistrictRequest $request): RedirectResponse
     {
-        $district = District::create($request->validated());
+        $district = $request->saving(fn (): District => District::create($request->validated()));
 
         return $this->saved($district);
     }
@@ -147,7 +147,7 @@ class DistrictController extends Controller
     public function update(DistrictRequest $request, District $district, UpdateWithChildren $save): RedirectResponse
     {
         $confirmed = $request->validated('transfer_confirmed');
-        $moved = $save->handle($district, $request->safe()->except('transfer_confirmed'), $confirmed === null ? null : (int) $confirmed);
+        $moved = $request->saving(fn (): array => $save->handle($district, $request->safe()->except('transfer_confirmed'), $confirmed === null ? null : (int) $confirmed), attempts: 3);
 
         $response = $this->saved($district);
 

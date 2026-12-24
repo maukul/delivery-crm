@@ -113,7 +113,7 @@ class RegionController extends Controller
 
     public function store(RegionRequest $request): RedirectResponse
     {
-        $region = Region::create($request->validated());
+        $region = $request->saving(fn (): Region => Region::create($request->validated()));
 
         return $this->saved($region);
     }
@@ -137,7 +137,7 @@ class RegionController extends Controller
     public function update(RegionRequest $request, Region $region, UpdateWithChildren $save): RedirectResponse
     {
         $confirmed = $request->validated('transfer_confirmed');
-        $moved = $save->handle($region, $request->safe()->except('transfer_confirmed'), $confirmed === null ? null : (int) $confirmed);
+        $moved = $request->saving(fn (): array => $save->handle($region, $request->safe()->except('transfer_confirmed'), $confirmed === null ? null : (int) $confirmed), attempts: 3);
 
         $response = $this->saved($region);
 

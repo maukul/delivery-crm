@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Geo;
 
 use App\Http\Requests\Concerns\NormalizesTranslations;
+use App\Http\Requests\Concerns\RejectsConcurrentDuplicates;
 use App\Models\Geo\Settlement;
 use App\Models\Geo\Street;
 use App\Rules\PostalCode;
@@ -22,7 +23,7 @@ use Illuminate\Validation\Rule;
  */
 class StreetRequest extends FormRequest
 {
-    use NormalizesTranslations;
+    use NormalizesTranslations, RejectsConcurrentDuplicates;
 
     /**
      * @var list<string>

@@ -100,7 +100,7 @@ class StreetTypeController extends Controller
 
     public function store(StreetTypeRequest $request): RedirectResponse
     {
-        $streetType = StreetType::create($request->validated());
+        $streetType = $request->saving(fn (): StreetType => StreetType::create($request->validated()));
 
         return $this->saved($streetType);
     }
@@ -118,7 +118,7 @@ class StreetTypeController extends Controller
 
     public function update(StreetTypeRequest $request, StreetType $streetType): RedirectResponse
     {
-        $streetType->update($request->validated());
+        $request->saving(fn (): bool => $streetType->update($request->validated()));
 
         return $this->saved($streetType);
     }

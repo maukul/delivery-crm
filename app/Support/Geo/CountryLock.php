@@ -2,6 +2,7 @@
 
 namespace App\Support\Geo;
 
+use Closure;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -34,6 +35,24 @@ final class CountryLock
 
         foreach ($ids as $id) {
             DB::select('select pg_advisory_xact_lock(?, ?)', [self::NAMESPACE, $id]);
+        }
+    }
+
+    /**
+     * Lock the countries the callback reads from the database, and read them
+     * again once locked: a record may have moved to another country while
+     * this transaction waited. Those are locked too, out of order, so give
+     * the transaction attempts for a deadlock.
+     *
+     * @param  Closure(): list<int>  $countries
+     */
+    public static function forCurrentCountries(Closure $countries): void
+    {
+        $locked = [];
+
+        while (($missing = array_diff($countries(), $locked)) !== []) {
+            self::forCountries(...$missing);
+            $locked = [...$locked, ...$missing];
         }
     }
 }
