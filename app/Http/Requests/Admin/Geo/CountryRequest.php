@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Geo;
 
 use App\Http\Requests\Concerns\NormalizesTranslations;
+use App\Http\Requests\Concerns\RejectsConcurrentDuplicates;
 use App\Models\Geo\Country;
 use App\Support\Translations\Translations;
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,7 +17,7 @@ use Illuminate\Validation\Rule;
  */
 class CountryRequest extends FormRequest
 {
-    use NormalizesTranslations;
+    use NormalizesTranslations, RejectsConcurrentDuplicates;
 
     /**
      * @var list<string>

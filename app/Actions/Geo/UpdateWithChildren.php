@@ -12,7 +12,8 @@ use Inertia\Inertia;
 /**
  * Saves a region or a district from its form. When the parent changes, the
  * children move along in the same transaction, once the staff member has
- * confirmed their count.
+ * confirmed their count. The record is read again once its countries are
+ * locked, as another request may have moved it meanwhile.
  *
  * Until then the form gets the `transfer` error and the count to send back
  * as `transfer_confirmed`, flashed as `transfer.count`.
@@ -34,7 +35,8 @@ final readonly class UpdateWithChildren
 
         try {
             return DB::transaction(function () use ($record, $attributes, $confirmed, $parentField, $newParent): array {
-                CountryLock::forCountries(...$this->countries($record, $newParent[$parentField]));
+                CountryLock::forCurrentCountries(fn (): array => $this->countries($record, $newParent[$parentField]));
+                $record->refresh();
 
                 $moved = $this->transfer->confirm($record, $newParent, $confirmed, $parentField);
                 $record->update($attributes);
@@ -52,18 +54,19 @@ final readonly class UpdateWithChildren
     }
 
     /**
-     * The countries the record leaves and enters.
+     * The countries the record leaves and enters, as they are now.
      *
      * @return list<int>
      */
     private function countries(Region|District $record, int $newParentId): array
     {
         if ($record instanceof Region) {
-            return [$record->country_id, $newParentId];
+            return [(int) Region::withTrashed()->whereKey($record->id)->value('country_id'), $newParentId];
         }
 
         return Region::withTrashed()
-            ->whereKey([$record->region_id, $newParentId])
+            ->whereKey($newParentId)
+            ->orWhere('id', District::withTrashed()->whereKey($record->id)->select('region_id'))
             ->pluck('country_id')
             ->map(fn (mixed $id): int => (int) $id)
             ->values()

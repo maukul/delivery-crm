@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Geo;
 
 use App\Http\Requests\Concerns\NormalizesTranslations;
+use App\Http\Requests\Concerns\RejectsConcurrentDuplicates;
 use App\Models\Geo\StreetType;
 use App\Rules\UniqueGeoName;
 use App\Support\Geo\GeoText;
@@ -17,7 +18,7 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class StreetTypeRequest extends FormRequest
 {
-    use NormalizesTranslations;
+    use NormalizesTranslations, RejectsConcurrentDuplicates;
 
     /**
      * @var list<string>

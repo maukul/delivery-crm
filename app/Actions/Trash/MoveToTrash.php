@@ -26,6 +26,6 @@ final class MoveToTrash
             $record->delete();
 
             return $record;
-        });
+        }, attempts: 3);
     }
 }

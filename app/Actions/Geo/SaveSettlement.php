@@ -7,6 +7,7 @@ use App\Models\Geo\Settlement;
 use App\Support\Geo\CountryLock;
 use App\Support\Geo\SettlementDuplicates;
 use App\Support\Geo\SettlementParts;
+use App\Support\Geo\SettlementPlace;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -19,6 +20,9 @@ use Inertia\Inertia;
  * only once the staff member has confirmed the count of its streets, which
  * stay with it. Until then the form gets the `transfer` error and the count
  * to send back as `transfer_confirmed`, flashed as `transfer.count`.
+ *
+ * The settlement and its place are checked again once the countries are
+ * locked, as another request may have moved them meanwhile.
  */
 final readonly class SaveSettlement
 {
@@ -35,14 +39,12 @@ final readonly class SaveSettlement
      */
     public function handle(?Settlement $settlement, array $attributes, array $aliases, array $postalCodes, ?int $confirmed = null, ?array &$moved = null): Settlement
     {
-        $settlement ??= new Settlement;
-        $settlement->fill($attributes);
-        $newPlace = $settlement->only(['country_id', 'region_id', 'district_id']);
+        $newPlace = ($settlement === null ? new Settlement : clone $settlement)->fill($attributes)->only(['country_id', 'region_id', 'district_id']);
 
         try {
-            return $this->save($settlement, $newPlace, $aliases, $postalCodes, $confirmed, $moved);
+            return $this->save($settlement, $attributes, $newPlace, $aliases, $postalCodes, $confirmed, $moved);
         } catch (ValidationException $exception) {
-            if (isset($exception->errors()['transfer'])) {
+            if ($settlement !== null && isset($exception->errors()['transfer'])) {
                 Inertia::flash('transfer', ['count' => array_sum($this->transfer->preview($settlement, $newPlace))]);
             }
 
@@ -51,15 +53,21 @@ final readonly class SaveSettlement
     }
 
     /**
+     * @param  array<string, mixed>  $attributes
      * @param  array<string, int|null>  $newPlace
      * @param  list<string|null>  $aliases
      * @param  list<array{code: string|null, primary?: bool|null}>  $postalCodes
      * @param  array<string, int>|null  $moved
      */
-    private function save(Settlement $settlement, array $newPlace, array $aliases, array $postalCodes, ?int $confirmed, ?array &$moved): Settlement
+    private function save(?Settlement $existing, array $attributes, array $newPlace, array $aliases, array $postalCodes, ?int $confirmed, ?array &$moved): Settlement
     {
-        return DB::transaction(function () use ($settlement, $newPlace, $aliases, $postalCodes, $confirmed, &$moved): Settlement {
-            CountryLock::forCountries(...array_filter([$settlement->getOriginal('country_id'), $settlement->country_id]));
+        return DB::transaction(function () use ($existing, $attributes, $newPlace, $aliases, $postalCodes, $confirmed, &$moved): Settlement {
+            CountryLock::forCurrentCountries(fn (): array => $this->countries($existing, (int) $newPlace['country_id']));
+
+            // Read or made anew in every attempt: a failed one leaves its model as if saved.
+            $settlement = $existing?->refresh() ?? new Settlement;
+            $settlement->fill($attributes);
+            $this->rejectInconsistentPlace($settlement);
             $moved = $this->transfer->confirm($settlement, $newPlace, $confirmed, 'region_id');
             $this->rejectDuplicate($settlement);
 
@@ -107,7 +115,33 @@ final readonly class SaveSettlement
             }
 
             return $settlement->unsetRelation('aliases')->unsetRelation('postalCodes');
-        });
+        }, attempts: 3);
+    }
+
+    /**
+     * The countries the settlement leaves and enters, as they are now.
+     *
+     * @return list<int>
+     */
+    private function countries(?Settlement $settlement, int $newCountryId): array
+    {
+        if ($settlement === null) {
+            return [$newCountryId];
+        }
+
+        return [(int) Settlement::withTrashed()->whereKey($settlement->id)->value('country_id'), $newCountryId];
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    private function rejectInconsistentPlace(Settlement $settlement): void
+    {
+        $errors = SettlementPlace::errors($settlement->country_id, $settlement->region_id, $settlement->district_id);
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     /**

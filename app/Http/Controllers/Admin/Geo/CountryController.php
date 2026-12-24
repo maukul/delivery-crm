@@ -112,7 +112,7 @@ class CountryController extends Controller
 
     public function store(CountryRequest $request): RedirectResponse
     {
-        $country = Country::create($request->validated());
+        $country = $request->saving(fn (): Country => Country::create($request->validated()));
 
         return $this->saved($country);
     }
@@ -130,7 +130,7 @@ class CountryController extends Controller
 
     public function update(CountryRequest $request, Country $country): RedirectResponse
     {
-        $country->update($request->validated());
+        $request->saving(fn (): bool => $country->update($request->validated()));
 
         return $this->saved($country);
     }

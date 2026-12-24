@@ -4,10 +4,9 @@ namespace App\Http\Requests\Admin\Geo;
 
 use App\Http\Requests\Concerns\NormalizesTranslations;
 use App\Models\Geo\Country;
-use App\Models\Geo\District;
-use App\Models\Geo\Region;
 use App\Rules\PostalCode;
 use App\Support\Geo\GeoText;
+use App\Support\Geo\SettlementPlace;
 use App\Support\Translations\Translations;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -96,18 +95,14 @@ class SettlementRequest extends FormRequest
             $regionId = $this->input('region_id');
             $districtId = $this->input('district_id');
 
-            if ($regionId !== null && (int) Region::query()->whereKey($regionId)->value('country_id') !== (int) $this->input('country_id')) {
-                $validator->errors()->add('region_id', __('geo.settlement.region_country'));
-            }
+            $errors = SettlementPlace::errors(
+                (int) $this->input('country_id'),
+                $regionId === null ? null : (int) $regionId,
+                $districtId === null ? null : (int) $districtId,
+            );
 
-            if ($districtId === null) {
-                return;
-            }
-
-            if ($regionId === null) {
-                $validator->errors()->add('district_id', __('geo.settlement.district_without_region'));
-            } elseif ((int) District::query()->whereKey($districtId)->value('region_id') !== (int) $regionId) {
-                $validator->errors()->add('district_id', __('geo.settlement.district_region'));
+            foreach ($errors as $field => $message) {
+                $validator->errors()->add($field, $message);
             }
         }];
     }

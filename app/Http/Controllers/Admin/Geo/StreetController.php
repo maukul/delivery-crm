@@ -125,7 +125,7 @@ class StreetController extends Controller
 
     public function store(StreetRequest $request): RedirectResponse
     {
-        $street = Street::create($request->validated());
+        $street = $request->saving(fn (): Street => Street::create($request->validated()));
 
         return $this->saved($street);
     }
@@ -153,7 +153,7 @@ class StreetController extends Controller
 
     public function update(StreetRequest $request, Street $street): RedirectResponse
     {
-        $street->update($request->validated());
+        $request->saving(fn (): bool => $street->update($request->validated()));
 
         return $this->saved($street);
     }

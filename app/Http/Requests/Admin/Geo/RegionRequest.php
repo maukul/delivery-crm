@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Geo;
 
 use App\Http\Requests\Concerns\NormalizesTranslations;
+use App\Http\Requests\Concerns\RejectsConcurrentDuplicates;
 use App\Models\Geo\Region;
 use App\Rules\UniqueGeoName;
 use App\Support\Geo\GeoText;
@@ -18,7 +19,7 @@ use Illuminate\Validation\Rule;
  */
 class RegionRequest extends FormRequest
 {
-    use NormalizesTranslations;
+    use NormalizesTranslations, RejectsConcurrentDuplicates;
 
     /**
      * @var list<string>
