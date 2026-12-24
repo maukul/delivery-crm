@@ -5,6 +5,7 @@ namespace App\Support\Translations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -19,6 +20,11 @@ final class TranslationSearch
      * Queries shorter than this, after trimming, do not filter.
      */
     public const MIN_TERM_LENGTH = 3;
+
+    /**
+     * Up to this many matches are found first and sorted after; see paginate().
+     */
+    public const SORT_AFTER_UP_TO = 50_000;
 
     /**
      * Limit the query to records whose text in the locale contains the term.
@@ -58,6 +64,37 @@ final class TranslationSearch
 
         return $query->orderByRaw("{$expression} {$direction}")
             ->orderBy($query->getModel()->getQualifiedKeyName(), $direction);
+    }
+
+    /**
+     * A page of the query sorted as orderBy() does, for tables of many
+     * records.
+     *
+     * The database expects matches to be spread evenly over the alphabet and
+     * looks for them in the order of the sort index. Records with one popular
+     * name stand together, so it may read most of the table before the first
+     * of them. Few matches are therefore found first and sorted after; many
+     * are read in order, as sorting them all would take longer.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query  filtered, not ordered
+     * @return LengthAwarePaginator<int, TModel>
+     */
+    public static function paginate(Builder $query, string $column, string $direction, int $perPage, int $sortAfterUpTo = self::SORT_AFTER_UP_TO): LengthAwarePaginator
+    {
+        $total = $query->toBase()->getCountForPagination();
+
+        if ($total <= $sortAfterUpTo) {
+            $model = $query->getModel();
+
+            // PostgreSQL does not merge a subquery with an offset into the outer query.
+            $query = $model->newQueryWithoutScopes()
+                ->setEagerLoads($query->getEagerLoads())
+                ->fromSub($query->clone()->offset(0), $model->getTable());
+        }
+
+        return self::orderBy($query, $column, $direction)->paginate($perPage, total: $total);
     }
 
     /**
