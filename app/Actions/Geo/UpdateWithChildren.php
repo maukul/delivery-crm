@@ -2,8 +2,10 @@
 
 namespace App\Actions\Geo;
 
+use App\Models\Geo\Country;
 use App\Models\Geo\District;
 use App\Models\Geo\Region;
+use App\Support\Database\ActiveRecordLock;
 use App\Support\Geo\CountryLock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -13,7 +15,7 @@ use Inertia\Inertia;
  * Saves a region or a district from its form. When the parent changes, the
  * children move along in the same transaction, once the staff member has
  * confirmed their count. The record is read again once its countries are
- * locked, as another request may have moved it meanwhile.
+ * locked, as another request may have moved it meanwhile, to the trash too.
  *
  * Until then the form gets the `transfer` error and the count to send back
  * as `transfer_confirmed`, flashed as `transfer.count`.
@@ -30,13 +32,14 @@ final readonly class UpdateWithChildren
      */
     public function handle(Region|District $record, array $attributes, ?int $confirmed): array
     {
-        $parentField = $record instanceof Region ? 'country_id' : 'region_id';
+        [$parentField, $parentModel] = $record instanceof Region ? ['country_id', Country::class] : ['region_id', Region::class];
         $newParent = [$parentField => (int) $attributes[$parentField]];
 
         try {
-            return DB::transaction(function () use ($record, $attributes, $confirmed, $parentField, $newParent): array {
+            return DB::transaction(function () use ($record, $attributes, $confirmed, $parentField, $parentModel, $newParent): array {
                 CountryLock::forCurrentCountries(fn (): array => $this->countries($record, $newParent[$parentField]));
-                $record->refresh();
+                ActiveRecordLock::record($record);
+                ActiveRecordLock::parents([$parentField => [$parentModel, $newParent[$parentField]]]);
 
                 $moved = $this->transfer->confirm($record, $newParent, $confirmed, $parentField);
                 $record->update($attributes);
