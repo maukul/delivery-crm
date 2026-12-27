@@ -3,7 +3,11 @@
 namespace App\Actions\Geo;
 
 use App\Exceptions\Geo\DuplicateSettlement;
+use App\Models\Geo\Country;
+use App\Models\Geo\District;
+use App\Models\Geo\Region;
 use App\Models\Geo\Settlement;
+use App\Support\Database\ActiveRecordLock;
 use App\Support\Geo\CountryLock;
 use App\Support\Geo\SettlementDuplicates;
 use App\Support\Geo\SettlementParts;
@@ -22,7 +26,8 @@ use Inertia\Inertia;
  * to send back as `transfer_confirmed`, flashed as `transfer.count`.
  *
  * The settlement and its place are checked again once the countries are
- * locked, as another request may have moved them meanwhile.
+ * locked, as another request may have moved them meanwhile, to the trash
+ * too.
  */
 final readonly class SaveSettlement
 {
@@ -65,7 +70,17 @@ final readonly class SaveSettlement
             CountryLock::forCurrentCountries(fn (): array => $this->countries($existing, (int) $newPlace['country_id']));
 
             // Read or made anew in every attempt: a failed one leaves its model as if saved.
-            $settlement = $existing?->refresh() ?? new Settlement;
+            if ($existing !== null) {
+                ActiveRecordLock::record($existing);
+            }
+
+            ActiveRecordLock::parents([
+                'country_id' => [Country::class, $newPlace['country_id']],
+                'region_id' => [Region::class, $newPlace['region_id'] ?? null],
+                'district_id' => [District::class, $newPlace['district_id'] ?? null],
+            ]);
+
+            $settlement = $existing ?? new Settlement;
             $settlement->fill($attributes);
             $this->rejectInconsistentPlace($settlement);
             $moved = $this->transfer->confirm($settlement, $newPlace, $confirmed, 'region_id');

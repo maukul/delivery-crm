@@ -199,7 +199,8 @@ trait Trashable
         foreach ($this->trashConfiguration('trashParents') as $name) {
             /** @var BelongsTo<Model, $this> $relation */
             $relation = $this->{$name}();
-            $parent = $relation->withoutGlobalScope(SoftDeletingScope::class)->first();
+            // Locked, so the parent does not go to the trash before this record returns.
+            $parent = $relation->withoutGlobalScope(SoftDeletingScope::class)->lock('for key share')->first();
 
             if ($parent !== null && method_exists($parent, 'trashed') && $parent->trashed()) {
                 $title = method_exists($parent, 'trashTitle') ? $parent->trashTitle() : (string) $parent->getKey();

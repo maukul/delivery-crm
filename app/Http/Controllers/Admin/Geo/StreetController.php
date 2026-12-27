@@ -13,6 +13,7 @@ use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
+use App\Support\Database\ActiveRecordLock;
 use App\Support\Geo\GeoAbilities;
 use App\Support\Geo\GeoText;
 use App\Support\Geo\Lookup;
@@ -125,7 +126,11 @@ class StreetController extends Controller
 
     public function store(StreetRequest $request): RedirectResponse
     {
-        $street = $request->saving(fn (): Street => Street::create($request->validated()));
+        $street = $request->saving(function () use ($request): Street {
+            ActiveRecordLock::parents($request->parents());
+
+            return Street::create($request->validated());
+        });
 
         return $this->saved($street);
     }
@@ -153,7 +158,11 @@ class StreetController extends Controller
 
     public function update(StreetRequest $request, Street $street): RedirectResponse
     {
-        $request->saving(fn (): bool => $street->update($request->validated()));
+        $request->saving(function () use ($request, $street): void {
+            ActiveRecordLock::record($street);
+            ActiveRecordLock::parents($request->parents());
+            $street->update($request->validated());
+        });
 
         return $this->saved($street);
     }

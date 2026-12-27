@@ -14,6 +14,7 @@ use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
+use App\Support\Database\ActiveRecordLock;
 use App\Support\Geo\GeoAbilities;
 use App\Support\Geo\GeoText;
 use App\Support\Geo\Lookup;
@@ -113,7 +114,13 @@ class RegionController extends Controller
 
     public function store(RegionRequest $request): RedirectResponse
     {
-        $region = $request->saving(fn (): Region => Region::create($request->validated()));
+        $region = $request->saving(function () use ($request): Region {
+            ActiveRecordLock::parents([
+                'country_id' => [Country::class, $request->validated('country_id')],
+            ]);
+
+            return Region::create($request->validated());
+        });
 
         return $this->saved($region);
     }

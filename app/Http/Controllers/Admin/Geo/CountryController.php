@@ -12,6 +12,7 @@ use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
+use App\Support\Database\ActiveRecordLock;
 use App\Support\Geo\GeoAbilities;
 use App\Support\Geo\GeoText;
 use App\Support\Translations\TranslationSearch;
@@ -130,7 +131,10 @@ class CountryController extends Controller
 
     public function update(CountryRequest $request, Country $country): RedirectResponse
     {
-        $request->saving(fn (): bool => $country->update($request->validated()));
+        $request->saving(function () use ($request, $country): void {
+            ActiveRecordLock::record($country);
+            $country->update($request->validated());
+        });
 
         return $this->saved($country);
     }

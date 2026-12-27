@@ -14,6 +14,7 @@ use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
+use App\Support\Database\ActiveRecordLock;
 use App\Support\Geo\GeoAbilities;
 use App\Support\Geo\GeoText;
 use App\Support\Geo\Lookup;
@@ -123,7 +124,13 @@ class DistrictController extends Controller
 
     public function store(DistrictRequest $request): RedirectResponse
     {
-        $district = $request->saving(fn (): District => District::create($request->validated()));
+        $district = $request->saving(function () use ($request): District {
+            ActiveRecordLock::parents([
+                'region_id' => [Region::class, $request->validated('region_id')],
+            ]);
+
+            return District::create($request->validated());
+        });
 
         return $this->saved($district);
     }
