@@ -11,9 +11,11 @@ use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
+use App\Support\Database\ActiveRecordLock;
 use App\Support\Translations\TranslationSearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -112,7 +114,10 @@ class DeliveryTypeController extends Controller
 
     public function update(DeliveryTypeRequest $request, DeliveryType $deliveryType): RedirectResponse
     {
-        $deliveryType->update($request->validated());
+        DB::transaction(function () use ($request, $deliveryType): void {
+            ActiveRecordLock::record($deliveryType);
+            $deliveryType->update($request->validated());
+        });
 
         return $this->saved($deliveryType);
     }

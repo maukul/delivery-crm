@@ -1,6 +1,5 @@
 <?php
 
-use App\Actions\Trash\MoveToTrash;
 use App\Actions\Trash\RestoreFromTrash;
 use App\Models\Geo\Country;
 use App\Models\Geo\District;
@@ -21,26 +20,6 @@ beforeEach(function () {
     $this->lviv = Region::factory()->for($this->ukraine)->create(['name' => ['uk' => 'Львівська']]);
     $this->district = District::factory()->for($this->kyiv)->create(['name' => ['uk' => 'Броварський']]);
 });
-
-/**
- * Run the callback once, right after the first query whose SQL holds all the
- * parts: what another request committed at that moment.
- *
- * @param  list<string>  $parts
- */
-function meanwhile(array $parts, Closure $callback): void
-{
-    $done = false;
-
-    DB::listen(function (QueryExecuted $query) use ($parts, $callback, &$done): void {
-        if ($done || array_any($parts, fn (string $part): bool => ! str_contains($query->sql, $part))) {
-            return;
-        }
-
-        $done = true;
-        $callback();
-    });
-}
 
 /**
  * What another request committed while this one waited for the country.
@@ -126,15 +105,6 @@ it('locks the country its new region has just moved to', function () {
 
     expect($locked)->toBe([$this->ukraine->id, $this->poland->id]);
 });
-
-/**
- * Another request moves the record to the trash right after this one has
- * checked that the record is active, with a query that holds the text.
- */
-function trashedAfterTheCheck(Model $record, string $query): void
-{
-    meanwhile([$query, "from \"{$record->getTable()}\"", '"deleted_at" is null'], fn () => app(MoveToTrash::class)->handle($record::class, $record->getKey()));
-}
 
 it('does not create a record under a parent that went to the trash after the check', function (string $resource, string $model, string $field, Closure $parent, Closure $fields) {
     /** @var Model $record */

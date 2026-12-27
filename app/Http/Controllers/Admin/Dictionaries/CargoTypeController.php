@@ -10,9 +10,11 @@ use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
+use App\Support\Database\ActiveRecordLock;
 use App\Support\Translations\TranslationSearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -100,7 +102,10 @@ class CargoTypeController extends Controller
 
     public function update(CargoTypeRequest $request, CargoType $cargoType): RedirectResponse
     {
-        $cargoType->update($request->validated());
+        DB::transaction(function () use ($request, $cargoType): void {
+            ActiveRecordLock::record($cargoType);
+            $cargoType->update($request->validated());
+        });
 
         return $this->saved($cargoType);
     }

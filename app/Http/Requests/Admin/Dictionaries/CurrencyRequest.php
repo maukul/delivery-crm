@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin\Dictionaries;
 
+use App\Exceptions\CurrencyInUse;
 use App\Http\Requests\Concerns\NormalizesNumbers;
 use App\Http\Requests\Concerns\NormalizesTranslations;
 use App\Models\Currency;
@@ -108,7 +109,7 @@ class CurrencyRequest extends FormRequest
                 $services = $currency->services()->count();
 
                 if ($services > 0) {
-                    $validator->errors()->add('is_active', trans_choice('ui.dictionaries.currencies.in_use', $services, ['count' => $services]));
+                    $validator->errors()->add('is_active', (new CurrencyInUse($services))->translatedMessage());
                 }
             },
         ];

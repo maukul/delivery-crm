@@ -3,6 +3,7 @@
 namespace App\Support\Database;
 
 use App\Models\Contracts\HasTrash;
+use App\Models\Contracts\Selectable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,29 @@ final class ActiveRecordLock
 
         foreach ($parents as $field => [$model, $id]) {
             if ($id !== null && $model::query()->whereKey($id)->lock('for key share')->value('id') === null) {
+                throw ValidationException::withMessages([$field => __('validation.selectable')]);
+            }
+        }
+    }
+
+    /**
+     * Lock the parents a form may name only while they can be selected, such
+     * as active currencies; empty ones are skipped.
+     *
+     * The lock also holds off changes of the parent, not only its move to the
+     * trash, so nobody makes it unselectable before the save.
+     *
+     * @param  array<string, array{class-string<Model&Selectable>, int|string|null}>  $parents  model and id by form field
+     *
+     * @throws ValidationException under the field of a parent that cannot be selected
+     * @throws LogicException outside a transaction
+     */
+    public static function selectable(array $parents): void
+    {
+        self::requireTransaction();
+
+        foreach ($parents as $field => [$model, $id]) {
+            if ($id !== null && $model::selectableQuery()->whereKey($id)->lock('for share')->value('id') === null) {
                 throw ValidationException::withMessages([$field => __('validation.selectable')]);
             }
         }
