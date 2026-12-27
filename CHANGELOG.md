@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.17.1](https://github.com/maukul/delivery-crm/compare/v1.17.0...v1.17.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **geography:** keep parents out of the trash while a record is saved ([bbf851e](https://github.com/maukul/delivery-crm/commit/bbf851e8e2cc286c2865ff6912ed056e9c9c52b3))
+* **geography:** keep parents out of the trash while a record is saved ([f892377](https://github.com/maukul/delivery-crm/commit/f8923770e8317ba750fbe44b231ea84f7c63efbd))
+
 ## [1.17.0](https://github.com/maukul/delivery-crm/compare/v1.16.0...v1.17.0) (2026-12-24)
 
 
