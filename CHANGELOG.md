@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.2](https://github.com/maukul/delivery-crm/compare/v1.17.1...v1.17.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **dictionaries:** keep the currency of a service while it is saved ([6a6e020](https://github.com/maukul/delivery-crm/commit/6a6e02084955e46a70c26b210fa6fc36dc97b218))
+
 ## [1.17.1](https://github.com/maukul/delivery-crm/compare/v1.17.0...v1.17.1) (2026-12-27)
 
 
