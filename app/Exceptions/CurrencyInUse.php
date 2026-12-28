@@ -13,4 +13,9 @@ final class CurrencyInUse extends RuntimeException
     {
         parent::__construct("The currency is used by {$services} active services.");
     }
+
+    public function translatedMessage(): string
+    {
+        return trans_choice('ui.dictionaries.currencies.in_use', $this->services, ['count' => $this->services]);
+    }
 }

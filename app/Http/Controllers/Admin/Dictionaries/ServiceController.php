@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Dictionaries;
 use App\Enums\ServiceScope;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Dictionaries\ServiceRequest;
+use App\Models\Currency;
 use App\Models\Service;
 use App\Support\Admin\Abilities;
 use App\Support\Admin\CodeSearch;
@@ -12,11 +13,13 @@ use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
+use App\Support\Database\ActiveRecordLock;
 use App\Support\Dictionaries\DictionaryOptions;
 use App\Support\Translations\TranslationSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -117,7 +120,11 @@ class ServiceController extends Controller
 
     public function store(ServiceRequest $request): RedirectResponse
     {
-        $service = Service::create($request->validated());
+        $service = DB::transaction(function () use ($request): Service {
+            ActiveRecordLock::selectable(['currency_id' => [Currency::class, $request->validated('currency_id')]]);
+
+            return Service::create($request->validated());
+        });
 
         return $this->saved($service);
     }
@@ -146,7 +153,11 @@ class ServiceController extends Controller
 
     public function update(ServiceRequest $request, Service $service): RedirectResponse
     {
-        $service->update($request->validated());
+        DB::transaction(function () use ($request, $service): void {
+            ActiveRecordLock::record($service);
+            ActiveRecordLock::selectable(['currency_id' => [Currency::class, $request->validated('currency_id')]]);
+            $service->update($request->validated());
+        });
 
         return $this->saved($service);
     }

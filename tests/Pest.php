@@ -1,9 +1,13 @@
 <?php
 
+use App\Actions\Trash\MoveToTrash;
 use App\Exceptions\TrashActionDenied;
 use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Inertia\Support\SessionKey;
@@ -83,4 +87,33 @@ function trashDenial(Closure $action): TrashActionDenied
     }
 
     throw new RuntimeException('The action was not denied.');
+}
+
+/**
+ * Run the callback once, right after the first query whose SQL holds all the
+ * parts: what another request committed at that moment.
+ *
+ * @param  list<string>  $parts
+ */
+function meanwhile(array $parts, Closure $callback): void
+{
+    $done = false;
+
+    DB::listen(function (QueryExecuted $query) use ($parts, $callback, &$done): void {
+        if ($done || array_any($parts, fn (string $part): bool => ! str_contains($query->sql, $part))) {
+            return;
+        }
+
+        $done = true;
+        $callback();
+    });
+}
+
+/**
+ * Another request moves the record to the trash right after this one has
+ * checked that the record is active, with a query that holds the text.
+ */
+function trashedAfterTheCheck(Model $record, string $query): void
+{
+    meanwhile([$query, "from \"{$record->getTable()}\"", '"deleted_at" is null'], fn () => app(MoveToTrash::class)->handle($record::class, $record->getKey()));
 }

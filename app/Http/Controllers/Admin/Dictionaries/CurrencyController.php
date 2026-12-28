@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Dictionaries;
 
+use App\Exceptions\CurrencyInUse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Dictionaries\CurrencyRequest;
 use App\Models\Currency;
@@ -11,11 +12,14 @@ use App\Support\Admin\ListQuery;
 use App\Support\Admin\PageNumber;
 use App\Support\Admin\PermissionChecker;
 use App\Support\Admin\Toast;
+use App\Support\Database\ActiveRecordLock;
 use App\Support\Translations\TranslationSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -128,7 +132,15 @@ class CurrencyController extends Controller
 
     public function update(CurrencyRequest $request, Currency $currency): RedirectResponse
     {
-        $currency->update($request->validated());
+        try {
+            // The lock comes before the model counts the services of the currency, so none is added after that.
+            DB::transaction(function () use ($request, $currency): void {
+                ActiveRecordLock::record($currency);
+                $currency->update($request->validated());
+            });
+        } catch (CurrencyInUse $inUse) {
+            throw ValidationException::withMessages(['is_active' => $inUse->translatedMessage()]);
+        }
 
         return $this->saved($currency);
     }
