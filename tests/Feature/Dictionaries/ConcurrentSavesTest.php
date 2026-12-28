@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Trash\RestoreFromTrash;
 use App\Models\CargoType;
 use App\Models\Currency;
 use App\Models\DeliveryType;
@@ -81,6 +82,23 @@ it('keeps the currency as it is until the service is saved', function () {
     $this->put("/admin/services/{$service->id}", serviceForm($this->euro))->assertSessionHasNoErrors();
 
     expect($locked)->toBe([$outside + 1, $outside + 1]);
+});
+
+it('keeps the currency as it is until the service returns from the trash', function () {
+    $service = Service::factory()->for($this->euro)->create();
+    $service->delete();
+    $queries = [];
+    DB::listen(function (QueryExecuted $query) use (&$queries): void {
+        $queries[] = $query->sql;
+    });
+
+    app(RestoreFromTrash::class)->handle(Service::class, $service->id);
+
+    $locked = array_find_key($queries, fn (string $sql): bool => str_contains($sql, 'from "currencies"') && str_ends_with($sql, 'for share'));
+    $restored = array_find_key($queries, fn (string $sql): bool => str_starts_with($sql, 'update "services"'));
+
+    expect($locked)->not->toBeNull()
+        ->and($restored)->toBeGreaterThan($locked);
 });
 
 it('does not turn off a currency that a service took after the check', function () {
